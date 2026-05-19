@@ -143,7 +143,7 @@ export default function CreateArtworkModal({ onClose, artworkToEdit }: CreateArt
       <div 
         className="absolute inset-0 bg-black/80 backdrop-blur-xl" 
         onClick={onClose}
-      /><div className="bg-background w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 flex flex-col md:flex-row h-full md:h-[85vh] max-h-[90vh]">
+      /><div className="relative z-10 bg-background w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 flex flex-col md:flex-row h-full md:h-[85vh] max-h-[90vh]">
         
         {/* Left Side: Image Upload */}
         <div className="w-full md:w-1/2 bg-foreground/5 relative flex flex-col items-center justify-center min-h-[300px] p-6 gap-4">

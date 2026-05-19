@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Edit2, XCircle } from "lucide-react";
+import { Edit2, XCircle, Trash2 } from "lucide-react";
 
 type Props = {
   title: string; 
@@ -11,9 +11,10 @@ type Props = {
   posterUrl?: string;
   onEdit?: () => void;
   onCancel?: () => void;
+  onDelete?: () => void;
 }
 
-export default function TicketCard({ title, subtitle, date, tickets, extra, status, posterUrl, onEdit, onCancel }: Props) {
+export default function TicketCard({ title, subtitle, date, tickets, extra, status, posterUrl, onEdit, onCancel, onDelete }: Props) {
   return (
     <div style={{ opacity: status === 'past' ? 0.68 : 1 }} className="group">
       <div className="rounded-xl overflow-visible relative shadow-sm bg-ink transition-transform duration-300">
@@ -47,24 +48,34 @@ export default function TicketCard({ title, subtitle, date, tickets, extra, stat
               }`}>
                 {status === 'upcoming' ? 'À venir' : 'Passé'}
               </span>
-              {status === 'upcoming' && (
-                <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                {status === 'upcoming' ? (
+                  <>
+                    <button 
+                      onClick={onEdit}
+                      className="p-1.5 rounded-full bg-white/5 text-white/60 hover:bg-white/10 hover:text-white transition-colors"
+                      title="Modifier"
+                    >
+                      <Edit2 size={12} />
+                    </button>
+                    <button 
+                      onClick={onCancel}
+                      className="p-1.5 rounded-full bg-white/5 text-rose-500/60 hover:bg-rose-500/20 hover:text-rose-500 transition-colors"
+                      title="Annuler"
+                    >
+                      <XCircle size={12} />
+                    </button>
+                  </>
+                ) : (
                   <button 
-                    onClick={onEdit}
-                    className="p-1.5 rounded-full bg-white/5 text-white/60 hover:bg-white/10 hover:text-white transition-colors"
-                    title="Modifier"
-                  >
-                    <Edit2 size={12} />
-                  </button>
-                  <button 
-                    onClick={onCancel}
+                    onClick={onDelete}
                     className="p-1.5 rounded-full bg-white/5 text-rose-500/60 hover:bg-rose-500/20 hover:text-rose-500 transition-colors"
-                    title="Annuler"
+                    title="Supprimer"
                   >
-                    <XCircle size={12} />
+                    <Trash2 size={12} />
                   </button>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </div>
           <div className="flex items-center justify-between mt-2">

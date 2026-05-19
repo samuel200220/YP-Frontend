@@ -226,6 +226,30 @@ export default function ArtistDashboardPage() {
     });
   };
 
+  const handleDeleteEvent = async (id: string) => {
+    const event = eventsData?.find(e => e.id === id);
+    setConfirmState({
+      isOpen: true,
+      title: "Supprimer l'événement",
+      message: `Voulez-vous vraiment supprimer l'événement passé "${event?.name || ''}" ?`,
+      confirmLabel: "Supprimer",
+      isLoading: false,
+      onConfirm: async () => {
+        try {
+          setConfirmState(prev => ({ ...prev, isLoading: true }));
+          await EventsService.cancelEvent(id);
+          toast.success("Événement supprimé !");
+          queryClient.invalidateQueries({ queryKey: ['artist-events'] });
+          setConfirmState(prev => ({ ...prev, isOpen: false }));
+        } catch (err) {
+          toast.error(err, "Suppression d'événement");
+        } finally {
+          setConfirmState(prev => ({ ...prev, isLoading: false }));
+        }
+      }
+    });
+  };
+
   const handleRemoveArticleFromShop = async (article: Article) => {
     setConfirmState({
       isOpen: true,
@@ -502,6 +526,7 @@ export default function ArtistDashboardPage() {
                   posterUrl={evt.posterUrl}
                   onEdit={() => handleEditEvent(evt)}
                   onCancel={() => handleCancelEvent(evt.id!)}
+                  onDelete={() => handleDeleteEvent(evt.id!)}
                 />
               ))}
             </div>
