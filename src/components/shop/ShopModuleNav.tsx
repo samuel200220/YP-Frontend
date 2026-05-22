@@ -1,25 +1,26 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 
-type NavItem = { href: string; label: string };
+type NavItem = { href: string; labelKey: string };
 
 const buyerLinks: NavItem[] = [
-  { href: "/shop", label: "Boutique" },
-  { href: "/shop/cart", label: "Panier" },
-  { href: "/shop/checkout", label: "Checkout" },
-  { href: "/shop/confirmation", label: "Confirmation" },
-  { href: "/shop/purchases", label: "Achats" },
-  { href: "/shop/disputes", label: "Litiges" },
+  { href: "/shop", labelKey: "shop" },
+  { href: "/shop/cart", labelKey: "cart" },
+  { href: "/shop/checkout", labelKey: "checkout" },
+  { href: "/shop/confirmation", labelKey: "confirmation" },
+  { href: "/shop/purchases", labelKey: "purchases" },
+  { href: "/shop/disputes", labelKey: "disputes" },
 ];
 
 const artistLinks: NavItem[] = [
-  { href: "/artist/shop/listings", label: "Mises en vente" },
-  { href: "/artist/shop/orders", label: "Commandes recues" },
+  { href: "/artist/shop/listings", labelKey: "listings" },
+  { href: "/artist/shop/orders", labelKey: "orders" },
 ];
 
 function LinkChip({ item, pathname }: { item: NavItem; pathname: string }) {
+  const t = useTranslations("ShopModule");
   const active = pathname === item.href;
   return (
     <Link
@@ -30,19 +31,20 @@ function LinkChip({ item, pathname }: { item: NavItem; pathname: string }) {
           : "border-foreground/15 text-foreground/70 hover:border-accent hover:text-accent"
       }`}
     >
-      {item.label}
+      {t(item.labelKey)}
     </Link>
   );
 }
 
 export default function ShopModuleNav() {
   const pathname = usePathname();
+  const t = useTranslations("ShopModule");
 
   return (
     <aside className="mb-10 space-y-4">
       <div className="rounded-3xl border border-foreground/10 bg-background/70 p-5 backdrop-blur">
         <p className="mb-3 text-[11px] uppercase tracking-[0.35em] text-foreground/40">
-          Parcours Acheteur
+          {t("buyerJourney")}
         </p>
         <div className="flex flex-wrap gap-2">
           {buyerLinks.map((item) => (
@@ -52,7 +54,7 @@ export default function ShopModuleNav() {
       </div>
       <div className="rounded-3xl border border-foreground/10 bg-background/70 p-5 backdrop-blur">
         <p className="mb-3 text-[11px] uppercase tracking-[0.35em] text-foreground/40">
-          Parcours Artiste
+          {t("artistJourney")}
         </p>
         <div className="flex flex-wrap gap-2">
           {artistLinks.map((item) => (

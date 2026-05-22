@@ -1,9 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 
 export default function Footer() {
+  const t = useTranslations("Footer");
+
   return (
     <footer className="relative z-10 w-full overflow-hidden pt-20 pb-12 reveal">
       
@@ -29,20 +32,20 @@ export default function Footer() {
           {/* Bloc d'Impact (Newsletter) */}
           <div className="lg:col-span-5 flex flex-col gap-8">
             <h2 className="font-serif text-5xl md:text-7xl font-light mb-4 leading-none tracking-tighter">
-              Rejoignez <br/> <span className="italic font-normal">l'avant-garde.</span>
+              {t("headlineStart")} <br/> <span className="italic font-normal">{t("headlineAccent")}</span>
             </h2>
             <p className="text-foreground/50 font-light text-xl max-w-sm mb-8 leading-relaxed">
-              Soyez le premier à découvrir les nouvelles acquisitions et les talents qui feront demain.
+              {t("description")}
             </p>
             <form className="flex w-full max-w-md border-b-[1.5px] border-foreground/20 focus-within:border-accent transition-all duration-700 pb-4">
               <input 
                 type="email" 
-                placeholder="Votre adresse email" 
+                placeholder={t("emailPlaceholder")} 
                 className="flex-1 bg-transparent border-none outline-none text-xl text-foreground placeholder:text-foreground/20 font-light tracking-tight"
                 required
               />
               <button type="submit" className="text-xs font-bold uppercase tracking-[0.4em] hover:text-accent transition-colors">
-                S'inscrire
+                {t("subscribe")}
               </button>
             </form>
           </div>
@@ -51,32 +54,32 @@ export default function Footer() {
           <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-12 sm:gap-16">
             
             <div className="flex flex-col gap-6">
-              <h4 className="font-medium text-xs uppercase tracking-[0.3em] mb-4 text-foreground/30">Collections</h4>
+              <h4 className="font-medium text-xs uppercase tracking-[0.3em] mb-4 text-foreground/30">{t("collections")}</h4>
               <ul className="flex flex-col gap-4 font-serif text-lg italic">
-                <li><Link href="/galerie?category=peinture" className="text-foreground/70 hover:text-accent transition-colors">Peinture Classique</Link></li>
-                <li><Link href="/galerie?category=sculpture" className="text-foreground/70 hover:text-accent transition-colors">Sculpture d'Art</Link></li>
-                <li><Link href="/galerie?category=photographie" className="text-foreground/70 hover:text-accent transition-colors">Photographie</Link></li>
-                <li><Link href="/galerie?category=digital" className="text-foreground/70 hover:text-accent transition-colors">Digital Art</Link></li>
+                <li><Link href="/galerie?category=peinture" className="text-foreground/70 hover:text-accent transition-colors">{t("classicPainting")}</Link></li>
+                <li><Link href="/galerie?category=sculpture" className="text-foreground/70 hover:text-accent transition-colors">{t("sculpture")}</Link></li>
+                <li><Link href="/galerie?category=photographie" className="text-foreground/70 hover:text-accent transition-colors">{t("photography")}</Link></li>
+                <li><Link href="/galerie?category=digital" className="text-foreground/70 hover:text-accent transition-colors">{t("digitalArt")}</Link></li>
               </ul>
             </div>
 
             <div className="flex flex-col gap-6">
-              <h4 className="font-medium text-xs uppercase tracking-[0.3em] mb-4 text-foreground/30">Plateforme</h4>
+              <h4 className="font-medium text-xs uppercase tracking-[0.3em] mb-4 text-foreground/30">{t("platform")}</h4>
               <ul className="flex flex-col gap-4 text-sm font-bold uppercase tracking-widest">
-                <li><Link href="/artists" className="text-foreground/80 hover:text-accent transition-colors">Village des Artistes</Link></li>
-                <li><Link href="/events" className="text-foreground/80 hover:text-accent transition-colors">Vernissages</Link></li>
-                <li><Link href="/shop" className="text-foreground/80 hover:text-accent transition-colors">Boutique</Link></li>
-                <li><Link href="/about" className="text-foreground/80 hover:text-accent transition-colors">Manifesto</Link></li>
-                <li><Link href="/register" className="text-accent hover:text-foreground transition-colors">Devenir Artiste</Link></li>
+                <li><Link href="/artists" className="text-foreground/80 hover:text-accent transition-colors">{t("artistVillage")}</Link></li>
+                <li><Link href="/events" className="text-foreground/80 hover:text-accent transition-colors">{t("openings")}</Link></li>
+                <li><Link href="/shop" className="text-foreground/80 hover:text-accent transition-colors">{t("shop")}</Link></li>
+                <li><Link href="/about" className="text-foreground/80 hover:text-accent transition-colors">{t("manifesto")}</Link></li>
+                <li><Link href="/register" className="text-accent hover:text-foreground transition-colors">{t("becomeArtist")}</Link></li>
               </ul>
             </div>
 
             <div className="flex flex-col gap-6">
-              <h4 className="font-medium text-xs uppercase tracking-[0.3em] mb-4 text-foreground/30">Archives</h4>
+              <h4 className="font-medium text-xs uppercase tracking-[0.3em] mb-4 text-foreground/30">{t("archives")}</h4>
               <ul className="flex flex-col gap-4 text-sm font-light">
-                <li><Link href="/faq" className="text-foreground/60 hover:text-accent transition-colors">Aide & Support</Link></li>
-                <li><Link href="/terms" className="text-foreground/60 hover:text-accent transition-colors">Conditions</Link></li>
-                <li><Link href="/privacy" className="text-foreground/60 hover:text-accent transition-colors">Privacy</Link></li>
+                <li><Link href="/faq" className="text-foreground/60 hover:text-accent transition-colors">{t("support")}</Link></li>
+                <li><Link href="/terms" className="text-foreground/60 hover:text-accent transition-colors">{t("terms")}</Link></li>
+                <li><Link href="/privacy" className="text-foreground/60 hover:text-accent transition-colors">{t("privacy")}</Link></li>
               </ul>
             </div>
 
@@ -97,7 +100,7 @@ export default function Footer() {
             </div>
             <span className="font-serif text-2xl font-medium tracking-tighter">Yow<span className="text-accent italic">Painter</span></span>
           </div>
-          <p className="text-foreground/20 text-[10px] uppercase tracking-[0.5em] font-bold">© {new Date().getFullYear()} Art Without Walls.</p>
+          <p className="text-foreground/20 text-[10px] uppercase tracking-[0.5em] font-bold">© {new Date().getFullYear()} {t("rights")}</p>
         </div>
       </div>
     </footer>

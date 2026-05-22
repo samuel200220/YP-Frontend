@@ -11,7 +11,7 @@ async function mapEventResponseToEvent(res: EventResponse): Promise<Event> {
     // Essayer de récupérer le nom de l'artiste si artistId est présent
     let artistName = 'Artiste YP';
     let artistSlug = 'artiste';
-    
+
     if (res.artistId) {
         try {
             const artist = await ArtistsService.getArtistById(res.artistId);
@@ -53,7 +53,7 @@ export async function getPublicEvents(filters?: {
     artistId?: string;
 }): Promise<Event[]> {
     let responses: EventResponse[] = [];
-    
+
     if (filters?.artistId) {
         responses = await EventsService.getEventsByArtist(filters.artistId);
     } else if (filters?.search) {
@@ -91,7 +91,7 @@ export async function reserveTicket(eventId: string, data: {
     if (data.artistSlug) {
         localStorage.setItem('currentTenantSlug', data.artistSlug);
     }
-    
+
     // 2. Extraire explicitement le token du store si OpenAPI ne l'a pas encore (sécurité)
     // On importe useAuthStore uniquement à l'exécution pour éviter les cycles de dépendances
     try {
@@ -104,7 +104,7 @@ export async function reserveTicket(eventId: string, data: {
     } catch (e) {
         console.warn('API Events: Could not ensure token injection from store', e);
     }
-    
+
     try {
         const reservation = await EventsService.reserveEvent(eventId);
         if (!reservation.id) throw new Error("Erreur lors de la réservation");
@@ -115,7 +115,7 @@ export async function reserveTicket(eventId: string, data: {
                 // Sanitize phone number: remove all non-digits and add 237 prefix if it's 9 digits
                 const digitsOnly = data.phoneNumber.replace(/\D/g, '');
                 const formattedPhone = digitsOnly.length === 9 ? `237${digitsOnly}` : digitsOnly;
-                
+
                 const checkoutData = await EventsService.checkoutReservation(reservation.id, formattedPhone);
                 return {
                     ...reservation,
@@ -140,7 +140,7 @@ export async function reserveTicket(eventId: string, data: {
 export async function getMyTickets(eventId?: string): Promise<TicketReservation[]> {
     // Dans le cadre de la démo, on récupère les billets du localStorage
     if (typeof window === 'undefined') return [];
-    
+
     const tickets: TicketReservation[] = [];
     for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
@@ -157,7 +157,8 @@ export async function getMyTickets(eventId?: string): Promise<TicketReservation[
                         qrCodeData: ticket.qrCodeData || ticket.id,
                         isScanned: ticket.isScanned || false,
                         purchasedAt: ticket.purchasedAt || ticket.createdAt || new Date().toISOString(),
-                        price: ticket.price || 0
+                        price: ticket.price || 0,
+                        eventLocation: ''
                     });
                 }
             } catch (e) {
@@ -165,7 +166,7 @@ export async function getMyTickets(eventId?: string): Promise<TicketReservation[
             }
         }
     }
-    
+
     // Trier par date d'achat décroissante
     return tickets.sort((a, b) => new Date(b.purchasedAt).getTime() - new Date(a.purchasedAt).getTime());
 }

@@ -9,6 +9,7 @@ import { BuyerProfileService } from "@/lib/services/BuyerProfileService";
 import { uploadToCloudinary } from "@/lib/cloudinary";
 import { getApiErrorMessage } from "@/lib/api-error-handler";
 import { toast } from "@/lib/toast";
+import { useTranslations } from "next-intl";
 
 interface EditProfileModalProps {
   onClose: () => void;
@@ -17,6 +18,7 @@ interface EditProfileModalProps {
 export function EditProfileModal({ onClose }: EditProfileModalProps) {
   const user = useAuthStore((state) => state.user);
   const refreshProfile = useAuthStore((state) => state.refreshProfile);
+  const t = useTranslations("Dashboard");
   
   const fileInputRef = useRef<HTMLInputElement>(null);
   
@@ -104,12 +106,12 @@ export function EditProfileModal({ onClose }: EditProfileModalProps) {
 
       // Refresh the store and close modal
       await refreshProfile();
-      toast.success('Profil mis à jour !', 'Vos informations ont été enregistrées avec succès.');
+      toast.success(t('profileUpdatedToast'), t('profileUpdatedDesc'));
       onClose();
     } catch (err: any) {
       const message = getApiErrorMessage(err);
       setError(message);
-      toast.error(err, 'Mise à jour du profil');
+      toast.error(err, t('profileUpdateError'));
     } finally {
       setLoading(false);
     }
@@ -121,7 +123,7 @@ export function EditProfileModal({ onClose }: EditProfileModalProps) {
         
         {/* Header */}
         <div className="px-6 py-4 border-b border-foreground/10 flex items-center justify-between">
-          <h2 className="font-serif text-xl font-semibold">Modifier le profil</h2>
+          <h2 className="font-serif text-xl font-semibold">{t("editProfileTitle")}</h2>
           <button 
             onClick={onClose}
             className="w-8 h-8 rounded-full bg-foreground/5 flex items-center justify-center hover:bg-foreground/10 transition-colors"
@@ -173,58 +175,58 @@ export function EditProfileModal({ onClose }: EditProfileModalProps) {
               accept="image/*"
               className="hidden"
             />
-            <p className="text-xs text-foreground/50">Cliquez pour modifier (Max 5MB)</p>
+            <p className="text-xs text-foreground/50">{t("clickToModify")}</p>
           </div>
 
           {/* Form Fields */}
           <div className="space-y-4 max-h-[300px] overflow-y-auto px-1 -mx-1">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="text-[10px] font-medium text-foreground/60 uppercase tracking-widest">Prénom</label>
+                <label className="text-[10px] font-medium text-foreground/60 uppercase tracking-widest">{t("firstName")}</label>
                 <input 
                   type="text" 
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
                   className="w-full bg-transparent border-b border-foreground/10 py-2 outline-none focus:border-accent transition-colors text-sm font-light"
-                  placeholder="Votre prénom"
+                  placeholder={t("firstNamePlaceholder")}
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] font-medium text-foreground/60 uppercase tracking-widest">Nom</label>
+                <label className="text-[10px] font-medium text-foreground/60 uppercase tracking-widest">{t("lastName")}</label>
                 <input 
                   type="text" 
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
                   className="w-full bg-transparent border-b border-foreground/10 py-2 outline-none focus:border-accent transition-colors text-sm font-light"
-                  placeholder="Votre nom"
+                  placeholder={t("lastNamePlaceholder")}
                 />
               </div>
             </div>
 
             {isArtist && (
               <div className="space-y-1">
-                <label className="text-[10px] font-medium text-foreground/60 uppercase tracking-widest">Nom d'Artiste</label>
+                <label className="text-[10px] font-medium text-foreground/60 uppercase tracking-widest">{t("artistName")}</label>
                 <input 
                   type="text" 
                   value={artistName}
                   onChange={(e) => setArtistName(e.target.value)}
                   className="w-full bg-transparent border-b border-foreground/10 py-2 outline-none focus:border-accent transition-colors text-sm font-light"
-                  placeholder="Votre nom de scène"
+                  placeholder={t("artistNamePlaceholder")}
                 />
               </div>
             )}
 
             <div className="space-y-1">
-              <label className="text-[10px] font-medium text-foreground/60 uppercase tracking-widest">Bio / À propos</label>
+              <label className="text-[10px] font-medium text-foreground/60 uppercase tracking-widest">{t("bioLabel")}</label>
               <textarea 
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 rows={3}
                 className="w-full bg-foreground/5 border border-foreground/10 rounded-lg p-3 outline-none focus:border-accent transition-colors text-sm font-light resize-none"
-                placeholder={isArtist ? "Parlez-nous de votre style, vos inspirations..." : "Amateur d'art, collectionneur..."}
+                placeholder={isArtist ? t("artistBioPlaceholder") : t("buyerBioPlaceholder")}
               />
               <p className="text-[10px] text-right text-foreground/40 italic">
-                {isArtist ? "Mettez en avant votre univers artistique." : "Partagez votre passion pour l'art."}
+                {isArtist ? t("artistBioHelp") : t("buyerBioHelp")}
               </p>
             </div>
           </div>
@@ -236,14 +238,14 @@ export function EditProfileModal({ onClose }: EditProfileModalProps) {
               onClick={onClose}
               className="flex-1 py-3 px-4 border border-foreground/20 rounded-lg text-sm font-medium hover:bg-foreground/5 transition-colors"
             >
-              Annuler
+              {t("cancel")}
             </button>
             <button 
               type="submit" 
               disabled={loading}
               className="flex-1 py-3 px-4 bg-accent text-white rounded-lg text-sm font-bold shadow hover:bg-accent/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
             >
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Enregistrer"}
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : t("save")}
             </button>
           </div>
         </form>

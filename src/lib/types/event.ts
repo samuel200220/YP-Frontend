@@ -25,6 +25,7 @@ export interface Event {
 }
 
 export interface TicketReservation {
+    eventLocation: string;
     id: string;
     eventId: string;
     eventTitle: string;

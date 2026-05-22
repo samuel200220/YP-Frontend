@@ -4,6 +4,7 @@ import { SafeImage } from '@/components/ui/SafeImage'
 import Link from 'next/link'
 import { useState, useRef } from 'react'
 import type { Work } from './types'
+import { useTranslations } from 'next-intl'
 
 interface ArtworkPostProps {
   work: Work
@@ -24,6 +25,7 @@ interface ArtworkPostProps {
 }
 
 export default function ArtworkPost({ work, artist, onClick, onDelete, onEdit, onSell, onChangeStatus, inlineComments = false }: ArtworkPostProps) {
+  const t = useTranslations('Dashboard')
   const detailLink = `/${artist.slug || artist.username || 'gallery'}/gallery/${work.id}`
   const mainImage = work.imageUrls?.[0]
   const [liked, setLiked] = useState(false)
@@ -110,16 +112,16 @@ export default function ArtworkPost({ work, artist, onClick, onDelete, onEdit, o
                 onClick={e => { e.stopPropagation(); setExpanded(p => !p) }}
                 className="mt-1.5 text-[10px] font-black uppercase tracking-widest text-accent hover:text-accent/70 transition-colors"
               >
-                {expanded ? 'Voir moins ↑' : 'Voir plus ↓'}
+                {expanded ? t('seeLess') : t('seeMore')}
               </button>
             )}
           </div>
         )}
         {work.tags && work.tags.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mt-3">
-            {work.tags.map(t => (
-              <span key={t} className="text-[10px] font-bold text-accent/80 bg-accent/5 border border-accent/10 px-2.5 py-0.5 rounded-full uppercase tracking-widest">
-                #{t.replace(/^#/, '')}
+            {work.tags.map(tTag => (
+              <span key={tTag} className="text-[10px] font-bold text-accent/80 bg-accent/5 border border-accent/10 px-2.5 py-0.5 rounded-full uppercase tracking-widest">
+                #{tTag.replace(/^#/, '')}
               </span>
             ))}
           </div>
@@ -191,7 +193,7 @@ export default function ArtworkPost({ work, artist, onClick, onDelete, onEdit, o
           style={{ background: work.bg }}
           onClick={!inlineComments ? onClick : undefined}
         >
-          <span className="font-serif text-white/60 text-sm italic">Aucune image</span>
+          <span className="font-serif text-white/60 text-sm italic">{t("noImage")}</span>
         </div>
       )}
 
@@ -233,10 +235,10 @@ export default function ArtworkPost({ work, artist, onClick, onDelete, onEdit, o
                   color: work.status === 'PUBLISHED' ? '#10b981' : work.status === 'ON_SALE' ? '#6366f1' : 'currentColor'
                 }}
               >
-                <option value="DRAFT">Brouillon</option>
-                <option value="PUBLISHED">Publié</option>
-                <option value="ON_SALE">En Vente</option>
-                <option value="ARCHIVED">Archivé</option>
+                <option value="DRAFT">{t("status.draft")}</option>
+                <option value="PUBLISHED">{t("status.published")}</option>
+                <option value="ON_SALE">{t("status.onSale")}</option>
+                <option value="ARCHIVED">{t("status.archived")}</option>
               </select>
               <div className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-foreground/40 group-hover/status:text-accent transition-colors">
                 <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
@@ -250,7 +252,7 @@ export default function ArtworkPost({ work, artist, onClick, onDelete, onEdit, o
             <button 
               onClick={(e) => { e.stopPropagation(); onEdit(work.id); }}
               className="p-2 text-foreground/40 hover:text-foreground transition-colors"
-              title="Modifier"
+              title={t("edit")}
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
@@ -263,7 +265,7 @@ export default function ArtworkPost({ work, artist, onClick, onDelete, onEdit, o
             <button 
               onClick={(e) => { e.stopPropagation(); onSell(work.id); }}
               className="p-2 text-foreground/40 hover:text-accent transition-colors"
-              title="Mettre en vente"
+              title={t("putOnSale")}
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                 <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
@@ -280,7 +282,7 @@ export default function ArtworkPost({ work, artist, onClick, onDelete, onEdit, o
                 onDelete(work.id);
               }}
               className="p-2 text-foreground/40 hover:text-rose-500 transition-colors"
-              title="Supprimer"
+              title={t("delete")}
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                 <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6" />
@@ -303,7 +305,7 @@ export default function ArtworkPost({ work, artist, onClick, onDelete, onEdit, o
                 value={commentInput}
                 onChange={e => setCommentInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleSend()}
-                placeholder="Ajouter un commentaire…"
+                placeholder={t("addCommentPlaceholder")}
                 className="flex-1 bg-transparent outline-none text-[13px] text-foreground placeholder:text-foreground/30"
               />
             </div>

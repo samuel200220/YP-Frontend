@@ -1,5 +1,13 @@
+import createMiddleware from 'next-intl/middleware'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { routing } from './i18n/routing'
+
+const handleI18nRouting = createMiddleware(routing)
+
+function isSupportedLocale(segment: string | undefined) {
+  return routing.locales.some((locale) => locale === segment)
+}
 
 /**
  * Next.js 16 Proxy - Replaces the deprecated middleware convention.
@@ -13,31 +21,41 @@ export function proxy(request: NextRequest) {
   const baseDomain = process.env.NEXT_PUBLIC_BASE_DOMAIN || 'localhost:3000'
   
   if (hostname === baseDomain) {
-    return NextResponse.next()
+    return handleI18nRouting(request)
   }
 
   if (hostname.endsWith(`.${baseDomain}`)) {
     const slug = hostname.replace(`.${baseDomain}`, '')
     
     if (slug === 'www' || slug === 'admin') {
-      return NextResponse.next()
+      return handleI18nRouting(request)
+    }
+
+    const segments = url.pathname.split('/').filter(Boolean)
+    const locale = segments[0]
+
+    if (!isSupportedLocale(locale)) {
+      return handleI18nRouting(request)
     }
 
     const searchParams = url.searchParams.toString()
-    const path = `${url.pathname}${searchParams.length > 0 ? `?${searchParams}` : ''}`
+    const pathWithoutLocale = segments.slice(1).join('/')
+    const path = pathWithoutLocale.length > 0 ? `/${pathWithoutLocale}` : ''
     
-    if (url.pathname.startsWith(`/${slug}`)) {
+    if (segments[1] === slug) {
         return NextResponse.next()
     }
 
-    return NextResponse.rewrite(new URL(`/${slug}${path}`, request.url))
+    return NextResponse.rewrite(
+      new URL(`/${locale}/${slug}${path}${searchParams.length > 0 ? `?${searchParams}` : ''}`, request.url)
+    )
   }
 
-  return NextResponse.next()
+  return handleI18nRouting(request)
 }
 
 export const config = {
   matcher: [
-    '/((?!api|_next/static|_next/image|favicon.ico).*)',
+    '/((?!api|trpc|_next|_vercel|.*\\..*).*)',
   ],
 }

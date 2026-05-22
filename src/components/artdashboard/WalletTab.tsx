@@ -18,9 +18,13 @@ import {
 } from 'lucide-react'
 import { toast } from '@/lib/toast'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { useLocale, useTranslations } from 'next-intl'
 
 export default function WalletTab() {
   const queryClient = useQueryClient()
+  const locale = useLocale()
+  const t = useTranslations('Dashboard')
+  
   const [isWithdrawing, setIsWithdrawing] = useState(false)
   const [withdrawAmount, setWithdrawAmount] = useState('')
   const [isUpdatingSettings, setIsUpdatingSettings] = useState(false)
@@ -43,23 +47,23 @@ export default function WalletTab() {
     e.preventDefault()
     const amount = parseFloat(withdrawAmount)
     if (isNaN(amount) || amount <= 0) {
-      toast.error('Veuillez entrer un montant valide')
+      toast.error(t('invalidAmount'))
       return
     }
     if (amount > (balance?.balance || 0)) {
-      toast.error('Solde insuffisant')
+      toast.error(t('insufficientBalance'))
       return
     }
 
     setIsWithdrawing(true)
     try {
       await WalletPayoutService.requestPayout(amount)
-      toast.success('Demande de retrait envoyée !')
+      toast.success(t('payoutRequested'))
       setWithdrawAmount('')
       queryClient.invalidateQueries({ queryKey: ['wallet-balance'] })
       queryClient.invalidateQueries({ queryKey: ['wallet-transactions'] })
     } catch (err) {
-      toast.error(err, 'Erreur de retrait')
+      toast.error(err, t('payoutError'))
     } finally {
       setIsWithdrawing(false)
     }
@@ -68,16 +72,16 @@ export default function WalletTab() {
   const handleUpdateSettings = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!payoutPhone) {
-      toast.error('Numéro requis')
+      toast.error(t('phoneRequired'))
       return
     }
 
     setIsUpdatingSettings(true)
     try {
       await WalletPayoutService.updatePayoutSettings(payoutPhone, payoutNetwork)
-      toast.success('Informations de retrait mises à jour')
+      toast.success(t('payoutSettingsUpdated'))
     } catch (err) {
-      toast.error(err, 'Erreur de mise à jour')
+      toast.error(err, t('settingsUpdateError'))
     } finally {
       setIsUpdatingSettings(false)
     }
@@ -92,7 +96,7 @@ export default function WalletTab() {
           <div className="absolute top-0 right-0 p-8 opacity-[0.03] group-hover:opacity-[0.06] transition-opacity">
             <TrendingUp size={120} />
           </div>
-          <p className="text-[10px] uppercase tracking-[0.3em] font-black text-foreground/30 mb-4">Solde Disponible</p>
+          <p className="text-[10px] uppercase tracking-[0.3em] font-black text-foreground/30 mb-4">{t("availableBalance")}</p>
           {isBalanceLoading ? (
             <Skeleton className="h-12 w-3/4" />
           ) : (
@@ -102,7 +106,7 @@ export default function WalletTab() {
           )}
           <p className="text-[10px] text-foreground/40 mt-6 font-bold uppercase tracking-widest flex items-center gap-2">
             <CheckCircle2 size={12} className="text-emerald-500" />
-            Compte vérifié
+            {t("accountVerified")}
           </p>
         </div>
 
@@ -110,16 +114,16 @@ export default function WalletTab() {
         <div className="md:col-span-2 glass-elegant p-8 rounded-[2.5rem] border border-foreground/5 shadow-sm">
           <div className="flex flex-col md:flex-row gap-8 items-center">
             <div className="flex-1 space-y-4">
-              <h3 className="font-serif text-2xl italic">Demander un retrait</h3>
+              <h3 className="font-serif text-2xl italic">{t("requestWithdrawal")}</h3>
               <p className="text-xs text-foreground/50 font-light leading-relaxed">
-                Les fonds seront transférés sur votre compte Mobile Money configuré sous 24h.
+                {t("withdrawalNotice")}
               </p>
             </div>
             <form onSubmit={handleWithdraw} className="w-full md:w-auto flex gap-3">
               <div className="relative">
                 <input 
                   type="number" 
-                  placeholder="Montant"
+                  placeholder={t("amountPlaceholder")}
                   value={withdrawAmount}
                   onChange={(e) => setWithdrawAmount(e.target.value)}
                   className="bg-foreground/[0.03] border border-foreground/10 rounded-2xl px-6 py-4 text-sm font-bold w-full md:w-40 outline-none focus:border-accent transition-all"
@@ -132,7 +136,7 @@ export default function WalletTab() {
                 className="bg-foreground text-background px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-accent hover:text-white transition-all disabled:opacity-30 flex items-center gap-2"
               >
                 {isWithdrawing ? <Loader2 size={14} className="animate-spin" /> : <ArrowUpRight size={14} />}
-                Retirer
+                {t("withdraw")}
               </button>
             </form>
           </div>
@@ -143,8 +147,8 @@ export default function WalletTab() {
         {/* ── Transactions History ── */}
         <div className="lg:col-span-2 space-y-6">
           <div className="flex items-center justify-between px-2">
-            <h3 className="font-serif text-2xl">Historique des transactions</h3>
-            <span className="text-[10px] uppercase tracking-widest font-black text-foreground/20">Flux financier</span>
+            <h3 className="font-serif text-2xl">{t("transactionHistory")}</h3>
+            <span className="text-[10px] uppercase tracking-widest font-black text-foreground/20">{t("financialFlow")}</span>
           </div>
           
           <div className="space-y-3">
@@ -159,7 +163,7 @@ export default function WalletTab() {
             ) : !transactions || transactions.length === 0 ? (
               <div className="py-20 text-center glass-elegant rounded-[3rem] border-dashed border-2 border-foreground/5">
                 <AlertCircle size={40} className="mx-auto text-foreground/10 mb-4" />
-                <p className="text-sm text-foreground/30 font-light">Aucune transaction enregistrée pour le moment.</p>
+                <p className="text-sm text-foreground/30 font-light">{t("noTransactions")}</p>
               </div>
             ) : (
               transactions.map((tx) => (
@@ -172,13 +176,13 @@ export default function WalletTab() {
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center justify-between mb-1">
-                      <h4 className="font-bold text-sm">{tx.description || (tx.type === 'SALE' ? 'Vente d\'œuvre' : 'Retrait de fonds')}</h4>
+                      <h4 className="font-bold text-sm">{tx.description || (tx.type === 'SALE' ? t('artworkSale') : t('fundWithdrawal'))}</h4>
                       <span className={`font-mono text-sm font-bold ${tx.type === 'SALE' ? 'text-emerald-600' : 'text-amber-600'}`}>
                         {tx.type === 'SALE' ? '+' : '-'}{formatPrice(tx.amount || 0)}
                       </span>
                     </div>
                     <div className="flex items-center gap-4 text-[10px] text-foreground/30 font-bold uppercase tracking-widest">
-                      <span>{new Date(tx.createdAt!).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</span>
+                      <span>{new Date(tx.createdAt!).toLocaleDateString(locale === 'fr' ? 'fr-FR' : (locale === 'de' ? 'de-DE' : 'en-US'), { day: 'numeric', month: 'long' })}</span>
                       <span className="w-1 h-1 rounded-full bg-foreground/10"></span>
                       <span>Ref: {tx.id?.slice(0, 8)}</span>
                     </div>
@@ -196,19 +200,19 @@ export default function WalletTab() {
         <div className="space-y-6">
           <div className="flex items-center gap-3 px-2">
             <Settings size={20} className="text-accent" />
-            <h3 className="font-serif text-2xl">Paramètres</h3>
+            <h3 className="font-serif text-2xl">{t("settings")}</h3>
           </div>
 
           <div className="glass-elegant p-8 rounded-[2.5rem] border border-foreground/5 space-y-8">
             <div className="space-y-4">
               <div className="flex items-center gap-3 text-foreground/40 mb-2">
                 <CreditCard size={18} />
-                <span className="text-[10px] uppercase tracking-widest font-black">Méthode de retrait</span>
+                <span className="text-[10px] uppercase tracking-widest font-black">{t("withdrawalMethod")}</span>
               </div>
               
               <form onSubmit={handleUpdateSettings} className="space-y-6">
                 <div className="space-y-3">
-                  <label className="text-[10px] font-bold uppercase tracking-widest text-foreground/30 px-2">Réseau</label>
+                  <label className="text-[10px] font-bold uppercase tracking-widest text-foreground/30 px-2">{t("network")}</label>
                   <div className="grid grid-cols-2 gap-3">
                     {['ORANGE', 'MTN'].map((net) => (
                       <button
@@ -228,7 +232,7 @@ export default function WalletTab() {
                 </div>
 
                 <div className="space-y-3">
-                  <label className="text-[10px] font-bold uppercase tracking-widest text-foreground/30 px-2">Numéro de téléphone</label>
+                  <label className="text-[10px] font-bold uppercase tracking-widest text-foreground/30 px-2">{t("phoneNumber")}</label>
                   <div className="relative">
                     <Smartphone className="absolute left-4 top-1/2 -translate-y-1/2 text-foreground/20 w-4 h-4" />
                     <input 
@@ -246,7 +250,7 @@ export default function WalletTab() {
                   disabled={isUpdatingSettings}
                   className="w-full bg-foreground/[0.05] hover:bg-accent hover:text-white py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2 border border-foreground/5"
                 >
-                  {isUpdatingSettings ? <Loader2 size={14} className="animate-spin" /> : 'Enregistrer'}
+                  {isUpdatingSettings ? <Loader2 size={14} className="animate-spin" /> : t('save')}
                 </button>
               </form>
             </div>
@@ -255,7 +259,7 @@ export default function WalletTab() {
               <div className="p-4 bg-accent/5 rounded-2xl flex gap-4">
                 <AlertCircle className="text-accent shrink-0" size={18} />
                 <p className="text-[10px] text-accent/80 leading-relaxed font-medium">
-                  Assurez-vous que le numéro renseigné correspond à un compte Mobile Money actif à votre nom pour éviter tout rejet de virement.
+                  {t("walletWarning")}
                 </p>
               </div>
             </div>

@@ -1,17 +1,19 @@
 "use client";
 
-import Link from "next/link";
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { useAuthStore, getDashboardRoute } from "@/store/authStore";
-import { useRouter, usePathname } from "next/navigation";
 import { User, LogOut, ShoppingBag } from "lucide-react";
 import { useCartStore } from "@/store/cartStore";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 function ThemeToggle() {
   const { resolvedTheme, toggleTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const t = useTranslations("Navigation");
 
   // Évite le flash SSR
   useEffect(() => setMounted(true), []);
@@ -23,8 +25,8 @@ function ThemeToggle() {
     <button
       id="theme-toggle-btn"
       onClick={toggleTheme}
-      aria-label={isDark ? "Passer en mode clair" : "Passer en mode sombre"}
-      title={isDark ? "Mode clair" : "Mode sombre"}
+      aria-label={isDark ? t("switchToLight") : t("switchToDark")}
+      title={isDark ? t("lightMode") : t("darkMode")}
       className="relative w-9 h-9 flex items-center justify-center rounded-full border border-foreground/20 hover:border-accent hover:text-accent text-foreground/60 transition-all duration-300 hover:rotate-12 hover:scale-110"
     >
       {/* Icône animée : Soleil / Lune */}
@@ -61,6 +63,7 @@ function ThemeToggle() {
 export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
+  const t = useTranslations("Navigation");
   const [scrolled, setScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
   const { user, isAuthenticated, logout } = useAuthStore();
@@ -108,19 +111,19 @@ export default function Navbar() {
         <nav className="hidden lg:flex items-center gap-10">
           <div className="flex items-center gap-8 font-serif text-lg italic text-foreground/80 lowercase tracking-wide">
             <Link href="/galerie" className="hover:text-accent transition-colors relative group">
-              Collection
+              {t("collection")}
               <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-accent group-hover:w-full transition-all"></span>
             </Link>
             <Link href="/artists" className="hover:text-accent transition-colors relative group">
-              Artistes
+              {t("artists")}
               <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-accent group-hover:w-full transition-all"></span>
             </Link>
             <Link href="/events" className="hover:text-accent transition-colors relative group">
-              Evenements
+              {t("events")}
               <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-accent group-hover:w-full transition-all"></span>
             </Link>
             <Link href="/shop" className="hover:text-accent transition-colors relative group">
-              Boutique
+              {t("shop")}
               <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-accent group-hover:w-full transition-all"></span>
             </Link>
           </div>
@@ -133,7 +136,7 @@ export default function Navbar() {
           <Link 
             href="/cart" 
             className="relative p-2 text-foreground/60 hover:text-accent transition-all hover:scale-110"
-            title="Mon panier"
+            title={t("cart")}
           >
             <ShoppingBag size={20} />
             {mounted && itemCount > 0 && (
@@ -167,7 +170,7 @@ export default function Navbar() {
                 </div>
                 {!scrolled && (
                   <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-foreground/60 group-hover:text-accent">
-                    {user?.firstName || 'Profil'}
+                    {user?.firstName || t("profile")}
                   </span>
                 )}
               </Link>
@@ -177,17 +180,18 @@ export default function Navbar() {
                   router.push("/");
                 }}
                 className="p-2 text-foreground/40 hover:text-rose-500 transition-colors"
-                title="Déconnexion"
+                title={t("logout")}
               >
                 <LogOut size={18} />
               </button>
             </div>
           ) : (
             <>
-              <Link href="/login" className="text-xs uppercase tracking-[0.4em] font-bold text-foreground/70 border border-foreground/20 px-6 py-2.5 hover:border-accent hover:text-accent transition-all duration-300">Login</Link>
-              <Link href="/register" className={`bg-accent text-white px-8 py-3 text-xs uppercase tracking-[0.4em] font-bold hover:bg-foreground hover:shadow-xl transition-all shadow-md ${scrolled ? 'scale-90 opacity-90' : 'scale-100'}`}>S&apos;inscrire</Link>
+              <Link href="/login" className="text-xs uppercase tracking-[0.4em] font-bold text-foreground/70 border border-foreground/20 px-6 py-2.5 hover:border-accent hover:text-accent transition-all duration-300">{t("login")}</Link>
+              <Link href="/register" className={`bg-accent text-white px-8 py-3 text-xs uppercase tracking-[0.4em] font-bold hover:bg-foreground hover:shadow-xl transition-all shadow-md ${scrolled ? 'scale-90 opacity-90' : 'scale-100'}`}>{t("register")}</Link>
             </>
           )}
+          <LanguageSwitcher />
         </div>
 
       </div>

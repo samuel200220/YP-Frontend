@@ -15,7 +15,8 @@ import { Work } from '../artdashboard/types'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { Pagination } from '@/components/ui/Pagination'
 import Image from 'next/image'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
+import { useLocale, useTranslations } from 'next-intl'
 
 interface ArtistPublicSpaceProps {
   artist: ArtistResponse
@@ -33,6 +34,8 @@ const GRADIENTS = [
 ]
 
 export function ArtistPublicSpace({ artist, slug }: ArtistPublicSpaceProps) {
+  const locale = useLocale()
+  const t = useTranslations('ArtistSpace')
   const [activeTab, setActiveTab] = useState<TabType>('gallery')
   const [modal, setModal] = useState<{ dataset: Work[]; index: number } | null>(null)
   const [currentPage, setCurrentPage] = useState(1)
@@ -47,11 +50,11 @@ export function ArtistPublicSpace({ artist, slug }: ArtistPublicSpaceProps) {
   // Helpers pour les événements
   const getEventTypeName = (type?: string) => {
     switch (type) {
-      case 'EXHIBITION': return 'Exposition'
-      case 'WORKSHOP': return 'Atelier'
-      case 'AUCTION': return 'Vente aux enchères'
-      case 'MEETUP': return 'Rencontre'
-      default: return 'Événement'
+      case 'EXHIBITION': return t('eventTypes.EXHIBITION')
+      case 'WORKSHOP': return t('eventTypes.WORKSHOP')
+      case 'AUCTION': return t('eventTypes.AUCTION')
+      case 'MEETUP': return t('eventTypes.MEETUP')
+      default: return t('eventTypes.DEFAULT')
     }
   }
 
@@ -91,7 +94,7 @@ export function ArtistPublicSpace({ artist, slug }: ArtistPublicSpaceProps) {
     likes: w.likeCount || 0,
     comments: 0,
     shares: 0,
-    date: new Date(w.publishedAt || w.createdAt!).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }),
+    date: new Date(w.publishedAt || w.createdAt!).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }),
     desc: w.description || '',
     tags: w.tags || [],
     imageUrls: w.imageUrls || [],
@@ -113,9 +116,9 @@ export function ArtistPublicSpace({ artist, slug }: ArtistPublicSpaceProps) {
       <section className="sticky top-0 bg-background/80 backdrop-blur-xl z-20 border-y border-foreground/5 mb-12">
         <div className="max-w-[1400px] mx-auto px-6 sm:px-12 flex justify-center sm:justify-start gap-12">
           {[
-            { id: 'gallery' as TabType, label: 'Galerie' },
-            { id: 'shop' as TabType, label: 'Boutique' },
-            { id: 'events' as TabType, label: 'Expositions' },
+            { id: 'gallery' as TabType, label: t('tabs.gallery') },
+            { id: 'shop' as TabType, label: t('tabs.shop') },
+            { id: 'events' as TabType, label: t('tabs.events') },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -138,9 +141,9 @@ export function ArtistPublicSpace({ artist, slug }: ArtistPublicSpaceProps) {
         {activeTab === 'gallery' && (
           <div className="reveal">
             <div className="flex items-center gap-6 mb-12">
-              <h2 className="font-serif text-3xl md:text-4xl font-medium tracking-tight">Œuvres de l'artiste</h2>
+              <h2 className="font-serif text-3xl md:text-4xl font-medium tracking-tight">{t('artistWorks')}</h2>
               <div className="h-[1px] flex-1 bg-foreground/10"></div>
-              <span className="text-xs uppercase tracking-widest font-bold text-foreground/40">{WORKS.length} items</span>
+              <span className="text-xs uppercase tracking-widest font-bold text-foreground/40">{WORKS.length} {t('items')}</span>
             </div>
 
             {isLoadingWorks ? (
@@ -177,7 +180,7 @@ export function ArtistPublicSpace({ artist, slug }: ArtistPublicSpaceProps) {
                 )}
               </>
             ) : (
-              <EmptyState message="L'artiste n'a pas encore publié d'œuvres." />
+              <EmptyState message={t('emptyWorks')} />
             )}
           </div>
         )}
@@ -186,9 +189,9 @@ export function ArtistPublicSpace({ artist, slug }: ArtistPublicSpaceProps) {
         {activeTab === 'shop' && (
           <div className="reveal">
              <div className="flex items-center gap-6 mb-12">
-              <h2 className="font-serif text-3xl md:text-4xl font-medium tracking-tight">La Boutique</h2>
+              <h2 className="font-serif text-3xl md:text-4xl font-medium tracking-tight">{t('artistShop')}</h2>
               <div className="h-[1px] flex-1 bg-foreground/10"></div>
-              <span className="text-xs uppercase tracking-widest font-bold text-foreground/40">{(products || []).length} articles</span>
+              <span className="text-xs uppercase tracking-widest font-bold text-foreground/40">{(products || []).length} {t('articles')}</span>
             </div>
 
             {isLoadingProducts ? (
@@ -257,7 +260,7 @@ export function ArtistPublicSpace({ artist, slug }: ArtistPublicSpaceProps) {
                 )}
               </>
             ) : (
-              <EmptyState message="Aucun article en vente pour le moment." />
+              <EmptyState message={t('emptyProducts')} />
             )}
           </div>
         )}
@@ -266,9 +269,9 @@ export function ArtistPublicSpace({ artist, slug }: ArtistPublicSpaceProps) {
         {activeTab === 'events' && (
           <div className="reveal">
              <div className="flex items-center gap-6 mb-12">
-              <h2 className="font-serif text-3xl md:text-4xl font-medium tracking-tight">Expositions & Vernissages</h2>
+              <h2 className="font-serif text-3xl md:text-4xl font-medium tracking-tight">{t('artistEvents')}</h2>
               <div className="h-[1px] flex-1 bg-foreground/10"></div>
-              <span className="text-xs uppercase tracking-widest font-bold text-foreground/40">{(events || []).length} dates</span>
+              <span className="text-xs uppercase tracking-widest font-bold text-foreground/40">{(events || []).length} {t('dates')}</span>
             </div>
 
             {isLoadingEvents ? (
@@ -300,13 +303,13 @@ export function ArtistPublicSpace({ artist, slug }: ArtistPublicSpaceProps) {
                       <div className="relative z-10 space-y-6 md:space-y-8 max-w-3xl">
                         <div className="flex flex-wrap items-center gap-4">
                           <span className="bg-accent text-white px-5 py-1.5 text-[10px] font-black uppercase tracking-[0.3em] shadow-xl">
-                            {new Date(event.startDateTime!).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}
+                            {new Date(event.startDateTime!).toLocaleDateString(locale, { day: 'numeric', month: 'long' })}
                           </span>
                           <span className="bg-white/10 backdrop-blur-xl text-white border border-white/20 px-5 py-1.5 text-[10px] font-bold uppercase tracking-[0.3em]">
                             {getEventTypeName(event.type)}
                           </span>
                           <span className="bg-white/5 backdrop-blur-xl text-white/80 border border-white/10 px-5 py-1.5 text-[10px] font-bold uppercase tracking-[0.3em]">
-                            {event.ticketPrice === 0 ? 'Entrée Libre' : `${event.ticketPrice?.toLocaleString()} FCFA`}
+                            {event.ticketPrice === 0 ? t('freeEntry') : `${event.ticketPrice?.toLocaleString(locale)} FCFA`}
                           </span>
                         </div>
 
@@ -322,7 +325,7 @@ export function ArtistPublicSpace({ artist, slug }: ArtistPublicSpaceProps) {
                         <div className="pt-6 flex flex-wrap items-center gap-10">
                            <div className="flex items-center gap-3">
                               <span className="text-[11px] text-accent font-black uppercase tracking-[0.5em] group-hover:translate-x-4 transition-all duration-500">
-                                Réserver mon pass →
+                                {t('reservePass')}
                               </span>
                            </div>
                            <div className="h-[1px] w-12 bg-white/20 group-hover:w-20 transition-all duration-700" />
@@ -344,7 +347,7 @@ export function ArtistPublicSpace({ artist, slug }: ArtistPublicSpaceProps) {
                 )}
               </>
             ) : (
-              <EmptyState message="L'artiste n'a aucun événement prévu prochainement." />
+              <EmptyState message={t('emptyEvents')} />
             )}
           </div>
         )}
