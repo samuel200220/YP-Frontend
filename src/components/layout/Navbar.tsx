@@ -92,9 +92,9 @@ export default function Navbar() {
         <div className="flex-1 flex justify-start">
           <Link href="/" className="flex items-center gap-3 group">
             <div className={`relative transition-all duration-500 overflow-hidden ${scrolled || isPublicArtistPage || pathname === '/login' || pathname === '/register' || pathname?.includes('dashboard') ? 'w-14 h-14' : 'w-24 h-24'}`}>
-              <Image 
-                src="/images/logo.png" 
-                alt="YowPainter Logo" 
+              <Image
+                src="/images/logo.png"
+                alt="YowPainter Logo"
                 fill
                 sizes="100px"
                 className="object-contain scale-[2] transition-transform duration-500"
@@ -130,11 +130,11 @@ export default function Navbar() {
         </nav>
 
         {/* Actions (Droite) */}
-        <div className="flex-1 flex justify-end items-center gap-4 md:gap-6">
+        <div className="flex-1 flex justify-end items-center gap-4 md:gap-6 pl-6">
           <ThemeToggle />
-          
-          <Link 
-            href="/cart" 
+
+          <Link
+            href="/cart"
             className="relative p-2 text-foreground/60 hover:text-accent transition-all hover:scale-110"
             title={t("cart")}
           >
