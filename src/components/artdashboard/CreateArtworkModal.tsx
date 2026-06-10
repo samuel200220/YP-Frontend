@@ -98,6 +98,12 @@ export default function CreateArtworkModal({ onClose, artworkToEdit }: CreateArt
       const imageUrls = await Promise.all(
         images.map(async (img) => {
           if (img.isNew && img.file) {
+            try {
+              const uploaded = await ArtworksService.uploadArtworkImage({ file: img.file });
+              if (uploaded.imageUrl) return uploaded.imageUrl;
+            } catch (uploadError) {
+              console.warn('Upload kernel échoué, fallback Cloudinary:', uploadError);
+            }
             return await uploadToCloudinary(img.file);
           }
           return img.preview;

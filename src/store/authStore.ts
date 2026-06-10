@@ -2,15 +2,17 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { AuthResponse } from '@/lib/models/AuthResponse';
 import { AuthenticationService } from '@/lib/services/AuthenticationService';
+import { AdminAuthenticationService } from '@/lib/services/AdminAuthenticationService';
 import { ArtistsService } from '@/lib/services/ArtistsService';
 import { BuyerProfileService } from '@/lib/services/BuyerProfileService';
 import { LoginRequest } from '@/lib/models/LoginRequest';
 import { RegisterRequest } from '@/lib/models/RegisterRequest';
-import { OpenAPI } from '@/lib/core/OpenAPI';
+import type { AdminRegisterRequest } from '@/lib/models/AdminRegisterRequest';
 
 /** Returns the dashboard path based on the user role */
 export function getDashboardRoute(role?: string): string {
     if (role === 'ROLE_ARTIST') return '/artdashboard';
+    if (role === 'ROLE_ADMIN') return '/admindashboard';
     return '/amadashboard';
 }
 
@@ -28,14 +30,23 @@ interface AuthState {
     isAuthenticated: boolean;
     login: (credentials: LoginRequest) => Promise<AuthResponse>;
     register: (data: RegisterRequest) => Promise<AuthResponse>;
+    adminLogin: (credentials: LoginRequest) => Promise<AuthResponse>;
+    adminRegister: (data: AdminRegisterRequest) => Promise<AuthResponse>;
     refreshAccessToken: () => Promise<string | null>;
     refreshProfile: () => Promise<void>;
+    setActiveOrganization: (organizationId: string) => void;
     setAuth: (response: AuthResponse) => void;
-    logout: () => void;
+    logout: () => Promise<void>;
 }
 
 // Store the refresh promise to avoid multiple calls at once
 let refreshPromise: Promise<string | null> | null = null;
+
+function clearLegacyTenantStorage() {
+    if (typeof window !== 'undefined') {
+        localStorage.removeItem('currentTenantSlug');
+    }
+}
 
 export const useAuthStore = create<AuthState>()(
     persist(
@@ -53,14 +64,9 @@ export const useAuthStore = create<AuthState>()(
                     refreshToken: response.refreshToken || null,
                     isAuthenticated: !!response.accessToken,
                 });
-                // Fetch full profile after login
-                if (response.accessToken) {
-                    // Set currentTenantSlug if user is artist
-                    const extendedResponse = response as any;
-                    if (response.role === 'ROLE_ARTIST' && extendedResponse.slug) {
-                        localStorage.setItem('currentTenantSlug', extendedResponse.slug);
-                    }
+                clearLegacyTenantStorage();
 
+                if (response.accessToken) {
                     try {
                         await get().refreshProfile();
                     } catch (e) {
@@ -78,7 +84,8 @@ export const useAuthStore = create<AuthState>()(
                     refreshToken: response.refreshToken || null,
                     isAuthenticated: !!response.accessToken,
                 });
-                // Fetch full profile after registration
+                clearLegacyTenantStorage();
+
                 if (response.accessToken) {
                     try {
                         await get().refreshProfile();
@@ -89,19 +96,45 @@ export const useAuthStore = create<AuthState>()(
                 return response;
             },
 
+            adminLogin: async (credentials) => {
+                const response = await AdminAuthenticationService.login1(credentials);
+                set({
+                    user: response,
+                    token: response.accessToken || null,
+                    refreshToken: response.refreshToken || null,
+                    isAuthenticated: !!response.accessToken,
+                });
+                clearLegacyTenantStorage();
+                return response;
+            },
+
+            adminRegister: async (data) => {
+                const response = await AdminAuthenticationService.register1(data);
+                set({
+                    user: response,
+                    token: response.accessToken || null,
+                    refreshToken: response.refreshToken || null,
+                    isAuthenticated: !!response.accessToken,
+                });
+                clearLegacyTenantStorage();
+                return response;
+            },
+
             refreshAccessToken: async () => {
-                // Return ongoing promise if a refresh is already in progress
                 if (refreshPromise) return refreshPromise;
 
                 refreshPromise = (async () => {
                     const { refreshToken } = get();
                     if (!refreshToken) {
-                        get().logout();
+                        await get().logout();
                         return null;
                     }
 
                     try {
-                        const response = await AuthenticationService.refresh(refreshToken);
+                        const response = await AuthenticationService.refresh(
+                            refreshToken,
+                            { refreshToken },
+                        );
                         const newToken = response.accessToken || null;
                         const newRefreshToken = response.refreshToken || null;
 
@@ -112,13 +145,13 @@ export const useAuthStore = create<AuthState>()(
                             user: {
                                 ...get().user,
                                 ...response,
-                            }
+                            },
                         });
 
                         return newToken;
                     } catch (error) {
                         console.error('Failed to refresh token:', error);
-                        get().logout();
+                        await get().logout();
                         return null;
                     } finally {
                         refreshPromise = null;
@@ -132,6 +165,8 @@ export const useAuthStore = create<AuthState>()(
                 const { user } = get();
                 if (!user) return;
 
+                if (user.role === 'ROLE_ADMIN') return;
+
                 try {
                     if (user.role === 'ROLE_ARTIST') {
                         const profile = await ArtistsService.getMyProfile();
@@ -144,14 +179,9 @@ export const useAuthStore = create<AuthState>()(
                                 profilePictureUrl: profile.profilePictureUrl ?? state.user?.profilePictureUrl,
                                 artistName: profile.artistName ?? state.user?.artistName,
                                 bio: profile.bio ?? state.user?.bio,
-                                slug: profile.slug ?? (state.user as any)?.slug,
+                                slug: profile.slug ?? state.user?.slug,
                             },
                         }));
-                        
-                        // Sync tenant slug for API headers
-                        if (profile.slug) {
-                            localStorage.setItem('currentTenantSlug', profile.slug);
-                        }
                     } else {
                         const profile = await BuyerProfileService.getMe();
                         set((state) => ({
@@ -170,6 +200,14 @@ export const useAuthStore = create<AuthState>()(
                 }
             },
 
+            setActiveOrganization: (organizationId) => {
+                set((state) => ({
+                    user: state.user
+                        ? { ...state.user, organizationId }
+                        : state.user,
+                }));
+            },
+
             setAuth: (response) => {
                 set({
                     user: response,
@@ -179,7 +217,18 @@ export const useAuthStore = create<AuthState>()(
                 });
             },
 
-            logout: () => {
+            logout: async () => {
+                const { refreshToken } = get();
+
+                if (refreshToken) {
+                    try {
+                        await AuthenticationService.logout({ refreshToken });
+                    } catch (e) {
+                        console.warn('Logout API call failed:', e);
+                    }
+                }
+
+                clearLegacyTenantStorage();
                 set({
                     user: null,
                     token: null,
@@ -190,11 +239,9 @@ export const useAuthStore = create<AuthState>()(
         }),
         {
             name: 'yowpainter-auth',
-            onRehydrateStorage: () => (state) => {
-                // We rely on initializeApi() dynamic token getter,
-                // so we do not overwrite OpenAPI.TOKEN here anymore.
+            onRehydrateStorage: () => () => {
+                clearLegacyTenantStorage();
             },
         }
     )
 );
-

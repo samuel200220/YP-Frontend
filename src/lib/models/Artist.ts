@@ -15,21 +15,23 @@ export type Artist = {
     createdAt?: string;
     resetToken?: string;
     resetTokenExpiry?: string;
+    kernelUserId?: string;
     slug?: string;
     artistName?: string;
     bannerUrl?: string;
     location?: string;
     status?: string;
     tenantId?: string;
+    organizationId?: string;
     payoutPhone?: string;
     payoutNetwork?: string;
-    accountNonExpired?: boolean;
-    credentialsNonExpired?: boolean;
+    enabled?: boolean;
+    password?: string;
     accountNonLocked?: boolean;
     authorities?: Array<GrantedAuthority>;
     username?: string;
-    password?: string;
-    enabled?: boolean;
+    accountNonExpired?: boolean;
+    credentialsNonExpired?: boolean;
 };
 export namespace Artist {
     export enum role {

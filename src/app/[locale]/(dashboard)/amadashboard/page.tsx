@@ -10,8 +10,8 @@ import { BuyerProfileService } from '@/lib/services/BuyerProfileService'
 import { ShopOrdersService } from '@/lib/services/ShopOrdersService'
 import { getMyTickets } from '@/lib/api/events'
 import Link from 'next/link'
-import { LogOut, User } from 'lucide-react'
-import { useRouter } from 'next/navigation'
+import { LogOut, User, Loader2 } from 'lucide-react'
+import { useRequireRole } from '@/hooks/useRequireRole'
 import Navbar from '@/components/layout/Navbar'
 import { Skeleton, SkeletonCircle } from '@/components/ui/Skeleton'
 import { formatPrice } from '@/lib/utils'
@@ -525,13 +525,13 @@ const GRADIENTS = [
 ]
 
 export default function AmateurDashboardPage() {
-  const router = useRouter()
   const locale = useLocale()
   const t = useTranslations('Dashboard')
   const [tab, setTab] = useState<Tab>('likes')
   const [modal, setModal] = useState<ModalState>(null)
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false)
   const { user, logout } = useAuthStore()
+  const { isReady } = useRequireRole('ROLE_BUYER', '/login')
 
   // 1. Profil
   const { data: profile, isLoading: isProfileLoading } = useQuery({
@@ -593,6 +593,14 @@ export default function AmateurDashboardPage() {
       icon: <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24"><path d="M2 9a2 2 0 0 1 0-4V3h20v2a2 2 0 0 1 0 4v2a2 2 0 0 1 0 4v2H2v-2a2 2 0 0 1 0-4V9z" /></svg>,
     },
   ]
+
+  if (!isReady) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="animate-spin text-accent" size={32} />
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground antialiased font-sans canvas-texture canvas-grain relative selection:bg-accent/30">

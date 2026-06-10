@@ -7,11 +7,13 @@ import TicketCard from '@/components/artdashboard/TicketCard'
 import PostModal from '@/components/artdashboard/PostModal'
 import ArtworkPost from '@/components/artdashboard/ArtworkPost'
 import { useAuthStore } from '@/store/authStore'
+import { useRequireRole } from '@/hooks/useRequireRole'
 import { EditProfileModal } from '@/components/dashboard/EditProfileModal'
+import { OrganizationSwitcher } from '@/components/dashboard/OrganizationSwitcher'
 import { AnimatedBlob } from '@/components/ui/AnimatedBlob'
 import { AbstractShapes } from '@/components/ui/AbstractShapes'
 import Link from 'next/link'
-import { LogOut, User } from 'lucide-react'
+import { LogOut, User, Loader2 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { toast } from '@/lib/toast'
 import Navbar from '@/components/layout/Navbar'
@@ -85,6 +87,7 @@ export default function ArtistDashboardPage() {
   const locale = useLocale()
   const t = useTranslations('Dashboard')
   const { user, logout } = useAuthStore()
+  const { isReady } = useRequireRole('ROLE_ARTIST', '/login')
   const displayName = user?.artistName || `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'Artiste'
   const [tab, setTab] = useState<Tab>('oeuvres')
   const [currentPage, setCurrentPage] = useState(1)
@@ -328,6 +331,14 @@ export default function ArtistDashboardPage() {
     { id: 'portefeuille', label: t('wallet'), icon: <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4" /><path d="M4 6v12c0 1.1.9 2 2 2h14v-4" /><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z" /></svg> },
   ]
 
+  if (!isReady) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="animate-spin text-accent" size={32} />
+      </div>
+    )
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground antialiased font-sans canvas-texture canvas-grain relative selection:bg-accent/30">
       {/* ── Ambient Backgrounds artistiques ── */}
@@ -373,6 +384,12 @@ export default function ArtistDashboardPage() {
 
                 </div>
                 <div className="text-sm text-foreground/50 font-mono tracking-tight">@{user?.email?.split('@')[0] || 'artiste'}</div>
+                {user?.organizations && user.organizations.length > 0 && (
+                  <OrganizationSwitcher
+                    organizations={user.organizations}
+                    activeOrganizationId={user.organizationId}
+                  />
+                )}
                 <p className="text-sm md:text-base leading-relaxed text-foreground/70 max-w-2xl font-light mt-2 border-l-2 border-accent/30 pl-4">
                   {user?.bio || t("artistDefaultBio")}
                 </p>

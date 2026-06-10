@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
 import GalerieClient from "./GalerieClient";
 import { ArtworksService } from "@/lib/services/ArtworksService";
+import { configureServerApi } from "@/lib/serverApiInit";
 import { getTranslations } from "next-intl/server";
 
 export const generateMetadata = async ({
@@ -28,6 +29,8 @@ export default async function GaleriePage(
         searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
     }
 ) {
+    configureServerApi();
+
     const searchParams = await props.searchParams;
     const queryClient = new QueryClient();
 

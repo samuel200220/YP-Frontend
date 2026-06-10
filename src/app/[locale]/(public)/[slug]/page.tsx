@@ -1,11 +1,10 @@
 import type { Metadata } from 'next'
 import { ArtistsService } from '@/lib/services/ArtistsService'
 import ArtistSpaceContent from './ArtistSpaceContent'
-import { OpenAPI } from '@/lib/core/OpenAPI'
+import { configureServerApi } from '@/lib/serverApiInit'
 import { getTranslations } from 'next-intl/server'
 
-// Ensure the OpenAPI BASE is set for server-side fetches
-OpenAPI.BASE = process.env.NEXT_PUBLIC_API_URL || 'https://yowpainter-backend.onrender.com'
+configureServerApi()
 
 interface ArtistPageProps {
   params: Promise<{ locale: string; slug: string }>

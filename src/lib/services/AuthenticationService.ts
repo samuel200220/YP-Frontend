@@ -5,6 +5,7 @@
 import type { AuthResponse } from '../models/AuthResponse';
 import type { ForgotPasswordRequest } from '../models/ForgotPasswordRequest';
 import type { LoginRequest } from '../models/LoginRequest';
+import type { RefreshTokenRequest } from '../models/RefreshTokenRequest';
 import type { RegisterRequest } from '../models/RegisterRequest';
 import type { ResetPasswordRequest } from '../models/ResetPasswordRequest';
 import type { CancelablePromise } from '../core/CancelablePromise';
@@ -46,11 +47,13 @@ export class AuthenticationService {
     /**
      * Rafraichir le token JWT
      * @param refreshToken
+     * @param requestBody
      * @returns AuthResponse OK
      * @throws ApiError
      */
     public static refresh(
-        refreshToken: string,
+        refreshToken?: string,
+        requestBody?: RefreshTokenRequest,
     ): CancelablePromise<AuthResponse> {
         return __request(OpenAPI, {
             method: 'POST',
@@ -58,17 +61,24 @@ export class AuthenticationService {
             query: {
                 'refreshToken': refreshToken,
             },
+            body: requestBody,
+            mediaType: 'application/json',
         });
     }
     /**
      * Se deconnecter
+     * @param requestBody
      * @returns any OK
      * @throws ApiError
      */
-    public static logout(): CancelablePromise<any> {
+    public static logout(
+        requestBody?: RefreshTokenRequest,
+    ): CancelablePromise<any> {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/api/auth/logout',
+            body: requestBody,
+            mediaType: 'application/json',
         });
     }
     /**

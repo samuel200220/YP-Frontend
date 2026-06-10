@@ -3,6 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { ArtworkCreateRequest } from '../models/ArtworkCreateRequest';
+import type { ArtworkImageUploadResponse } from '../models/ArtworkImageUploadResponse';
 import type { ArtworkResponse } from '../models/ArtworkResponse';
 import type { CommentRequest } from '../models/CommentRequest';
 import type { CommentResponse } from '../models/CommentResponse';
@@ -109,6 +110,24 @@ export class ArtworksService {
             url: '/api/artworks',
             body: requestBody,
             mediaType: 'application/json',
+        });
+    }
+    /**
+     * Uploader une image d'oeuvre via le kernel (mode kernel uniquement)
+     * @param formData
+     * @returns ArtworkImageUploadResponse OK
+     * @throws ApiError
+     */
+    public static uploadArtworkImage(
+        formData?: {
+            file: Blob;
+        },
+    ): CancelablePromise<ArtworkImageUploadResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/artworks/images/upload',
+            formData: formData,
+            mediaType: 'multipart/form-data',
         });
     }
     /**

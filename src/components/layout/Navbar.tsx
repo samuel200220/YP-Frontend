@@ -176,8 +176,7 @@ export default function Navbar() {
               </Link>
               <button
                 onClick={() => {
-                  logout();
-                  router.push("/");
+                  void logout().then(() => router.push('/'));
                 }}
                 className="p-2 text-foreground/40 hover:text-rose-500 transition-colors"
                 title={t("logout")}

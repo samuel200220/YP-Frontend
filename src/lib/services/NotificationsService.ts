@@ -24,7 +24,7 @@ export class NotificationsService {
      * @returns any OK
      * @throws ApiError
      */
-    public static markAsRead(
+    public static markAsRead1(
         id: string,
     ): CancelablePromise<any> {
         return __request(OpenAPI, {

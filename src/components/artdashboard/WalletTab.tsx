@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { WalletPayoutService } from '@/lib/services/WalletPayoutService'
 import { formatPrice } from '@/lib/utils'
-import { Wallet, WalletTransaction as WT } from '@/lib/models/WalletTransaction'
+import type { Wallet } from '@/lib/models/Wallet'
+import { WalletTransaction as WT } from '@/lib/models/WalletTransaction'
 import { 
   TrendingUp, 
   ArrowUpRight, 

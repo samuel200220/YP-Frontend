@@ -1,6 +1,5 @@
 'use client'
 
-import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useParams, useRouter } from 'next/navigation'
 import Image from 'next/image'
@@ -13,16 +12,6 @@ import { TicketReservation } from '@/components/events/TicketReservation'
 export default function EventDetailPage() {
   const { slug, id } = useParams() as { slug: string; id: string }
   const router = useRouter()
-
-  // Définir le contexte tenant dans localStorage pour les appels API (multitenant)
-  useEffect(() => {
-    if (slug) {
-      localStorage.setItem('currentTenantSlug', slug)
-    }
-    return () => {
-      localStorage.removeItem('currentTenantSlug')
-    }
-  }, [slug])
 
   const { data: event, isLoading, error } = useQuery({
     queryKey: ['event-detail', slug, id],

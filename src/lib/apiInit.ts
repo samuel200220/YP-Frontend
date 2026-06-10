@@ -1,6 +1,7 @@
 "use client";
 
 import { OpenAPI } from './core/OpenAPI';
+import { API_BASE_URL } from './apiConfig';
 
 /**
  * Initialise le client API.
@@ -30,7 +31,7 @@ function isTokenExpired(token: string): boolean {
 export function initializeApi() {
     if (typeof window === 'undefined') return;
 
-    OpenAPI.BASE = process.env.NEXT_PUBLIC_API_URL || 'https://yowpainter-backend.onrender.com';
+    OpenAPI.BASE = API_BASE_URL;
 
     // Injection dynamique du token (sécurisée pour le SSR)
     OpenAPI.TOKEN = async () => {
@@ -64,14 +65,21 @@ export function initializeApi() {
         return '';
     };
 
-    // Injection dynamique du header Tenant
+    // Contexte organisation kernel (commerce, fichiers, notifications)
     OpenAPI.HEADERS = async (): Promise<Record<string, string>> => {
-        if (typeof window !== 'undefined') {
-            const tenantSlug = localStorage.getItem('currentTenantSlug');
-            if (tenantSlug) {
-                return { 'X-Tenant-ID': tenantSlug };
-            }
+        if (typeof window === 'undefined') return {};
+
+        try {
+            const storage = localStorage.getItem('yowpainter-auth');
+            if (!storage) return {};
+
+            const parsed = JSON.parse(storage);
+            const orgId = parsed.state?.user?.organizationId;
+            if (orgId) return { 'X-Organization-Id': orgId };
+        } catch (e) {
+            console.warn('Failed to parse auth storage for org header', e);
         }
+
         return {};
     };
 }
