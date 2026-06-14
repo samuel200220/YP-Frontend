@@ -23,6 +23,8 @@ import { Work, Article } from '@/components/artdashboard/types'
 import CreateArtworkModal from '@/components/artdashboard/CreateArtworkModal'
 import CreateEventModal from '@/components/artdashboard/CreateEventModal'
 import CreateArticleModal from '@/components/artdashboard/CreateArticleModal'
+import CreateActuModal from '@/components/artdashboard/CreateActuModal'
+import ActuCard from '@/components/artdashboard/ActuCard'
 import ConfirmModal from '@/components/ui/ConfirmModal'
 import WalletTab from '@/components/artdashboard/WalletTab'
 
@@ -31,6 +33,7 @@ import { ArtistsService } from '@/lib/services/ArtistsService'
 import { ArtworksService } from '@/lib/services/ArtworksService'
 import { ShopOrdersService } from '@/lib/services/ShopOrdersService'
 import { EventsService } from '@/lib/services/EventsService'
+import { ActuService } from '@/lib/services/ActuService'
 import { useLocale, useTranslations } from 'next-intl'
 
 /* ─────────────────────────────────────────────
@@ -60,7 +63,7 @@ const GRADIENTS = [
 ]
 
 /* ── Petits composants inline ── */
-type Tab = 'oeuvres' | 'articles' | 'evenements' | 'portefeuille'
+type Tab = 'oeuvres' | 'articles' | 'evenements' | 'actu' | 'portefeuille'
 type ModalState = { dataset: (Work | Article)[]; index: number } | null
 
 function PlusIcon() {
@@ -103,6 +106,7 @@ export default function ArtistDashboardPage() {
   const [isCreateArtworkOpen, setIsCreateArtworkOpen] = useState(false)
   const [isCreateEventOpen, setIsCreateEventOpen] = useState(false)
   const [isCreateArticleOpen, setIsCreateArticleOpen] = useState(false)
+  const [isCreateActuOpen, setIsCreateActuOpen] = useState(false)
   const [itemToEdit, setItemToEdit] = useState<any>(null)
   const [confirmState, setConfirmState] = useState<{
     isOpen: boolean;
@@ -160,6 +164,13 @@ export default function ArtistDashboardPage() {
     enabled: !!user && tab === 'evenements',
   })
 
+  // 5. Actualités
+  const { data: actuData, isLoading: isActuLoading } = useQuery({
+    queryKey: ['artist-actu', user?.id],
+    queryFn: () => ActuService.getMyActu(),
+    enabled: !!user && tab === 'actu',
+  })
+
   const queryClient = useQueryClient();
 
   const handleEditArtwork = (work: any) => {
@@ -172,6 +183,11 @@ export default function ArtistDashboardPage() {
   const handleEditEvent = (evt: any) => {
     setItemToEdit(evt);
     setIsCreateEventOpen(true);
+  };
+
+  const handleEditActu = (actu: any) => {
+    setItemToEdit(actu);
+    setIsCreateActuOpen(true);
   };
 
   const handleSellArtwork = (work: any) => {
@@ -246,6 +262,32 @@ export default function ArtistDashboardPage() {
           setConfirmState(prev => ({ ...prev, isOpen: false }));
         } catch (err) {
           toast.error(err, "Suppression d'événement");
+        } finally {
+          setConfirmState(prev => ({ ...prev, isLoading: false }));
+        }
+      }
+    });
+  };
+
+  const handleDeleteActu = async (actu: any) => {
+    setConfirmState({
+      isOpen: true,
+      title: t("deleteActuTitle"),
+      message: t("deleteActuConfirm", { title: actu.title || t("actuUntitled") }),
+      confirmLabel: t("deleteLabel"),
+      isLoading: false,
+      onConfirm: async () => {
+        try {
+          setConfirmState(prev => ({ ...prev, isLoading: true }));
+          await ActuService.deleteActu(actu.id);
+          toast.success(t("deleteActuSuccess"));
+          queryClient.invalidateQueries({ queryKey: ['artist-actu'] });
+          if (user?.slug) {
+            queryClient.invalidateQueries({ queryKey: ['artist-public-actu', user.slug] });
+          }
+          setConfirmState(prev => ({ ...prev, isOpen: false }));
+        } catch (err) {
+          toast.error(err, t("actuDeleteError"));
         } finally {
           setConfirmState(prev => ({ ...prev, isLoading: false }));
         }
@@ -328,6 +370,7 @@ export default function ArtistDashboardPage() {
     { id: 'oeuvres', label: t('artworks'), icon: <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" /><rect x="6" y="6" width="12" height="12" rx="1" /></svg> },
     { id: 'articles', label: t('articles'), icon: <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /><line x1="3" y1="6" x2="21" y2="6" /><path d="M16 10a4 4 0 0 1-8 0" /></svg> },
     { id: 'evenements', label: t('events'), icon: <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24"><path d="M2 9a2 2 0 0 1 0-4V3h20v2a2 2 0 0 1 0 4v2a2 2 0 0 1 0 4v2H2v-2a2 2 0 0 1 0-4V9z" /></svg> },
+    { id: 'actu', label: t('actu'), icon: <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z" /><path d="M3 9h18" /><path d="M9 21V9" /></svg> },
     { id: 'portefeuille', label: t('wallet'), icon: <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4" /><path d="M4 6v12c0 1.1.9 2 2 2h14v-4" /><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z" /></svg> },
   ]
 
@@ -453,6 +496,7 @@ export default function ArtistDashboardPage() {
           <div className="ml-auto flex items-center pr-4">
             {tab === 'oeuvres' && <CreateBtn label={t('newArtwork')} onClick={() => { setItemToEdit(null); setIsCreateArtworkOpen(true); }} />}
             {tab === 'evenements' && <CreateBtn label={t('newEvent')} onClick={() => { setItemToEdit(null); setIsCreateEventOpen(true); }} />}
+            {tab === 'actu' && <CreateBtn label={t('newActu')} onClick={() => { setItemToEdit(null); setIsCreateActuOpen(true); }} />}
           </div>
         </div>
       </nav>
@@ -562,6 +606,45 @@ export default function ArtistDashboardPage() {
             )}
           </div>
         )}
+        {tab === 'actu' && (
+          <div className="space-y-10">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {isActuLoading ? (
+                Array.from({ length: ITEMS_PER_PAGE }).map((_, i) => (
+                  <Skeleton key={i} className="h-48 w-full rounded-xl" />
+                ))
+              ) : (actuData || []).slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE).map(actu => (
+                <ActuCard
+                  key={actu.id}
+                  actu={actu}
+                  date={
+                    actu.publishedAt || actu.createdAt
+                      ? new Date(actu.publishedAt || actu.createdAt!).toLocaleDateString(
+                          locale === 'fr' ? 'fr-FR' : locale === 'de' ? 'de-DE' : 'en-US',
+                          { day: 'numeric', month: 'long', year: 'numeric' }
+                        )
+                      : 'N/A'
+                  }
+                  onEdit={() => handleEditActu(actu)}
+                  onDelete={() => handleDeleteActu(actu)}
+                />
+              ))}
+            </div>
+
+            {(!isActuLoading && (!actuData || actuData.length === 0)) && (
+              <p className="text-center py-12 text-muted text-sm">{t("noActu")}</p>
+            )}
+
+            {actuData && actuData.length > ITEMS_PER_PAGE && (
+              <Pagination
+                currentPage={currentPage}
+                totalPages={Math.ceil(actuData.length / ITEMS_PER_PAGE)}
+                onPageChange={setCurrentPage}
+                className="pt-12"
+              />
+            )}
+          </div>
+        )}
         {tab === 'portefeuille' && <WalletTab />}
       </div>
 
@@ -599,6 +682,12 @@ export default function ArtistDashboardPage() {
         <CreateArticleModal 
           onClose={() => { setIsCreateArticleOpen(false); setItemToEdit(null); }} 
           artwork={itemToEdit}
+        />
+      )}
+      {isCreateActuOpen && (
+        <CreateActuModal
+          onClose={() => { setIsCreateActuOpen(false); setItemToEdit(null); }}
+          actuToEdit={itemToEdit}
         />
       )}
 

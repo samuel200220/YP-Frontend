@@ -133,6 +133,12 @@ export function ArtistPublicSpace({ artist, slug }: ArtistPublicSpaceProps) {
               )}
             </button>
           ))}
+          <Link
+            href={`/${slug}/actu`}
+            className="py-6 text-xs uppercase tracking-[0.3em] font-bold transition-all relative text-foreground/40 hover:text-accent"
+          >
+            {t('tabs.actu')}
+          </Link>
         </div>
       </section>
 
