@@ -8,6 +8,7 @@ import type { LoginRequest } from '../models/LoginRequest';
 import type { RefreshTokenRequest } from '../models/RefreshTokenRequest';
 import type { RegisterRequest } from '../models/RegisterRequest';
 import type { ResetPasswordRequest } from '../models/ResetPasswordRequest';
+import type { ProfileImageUploadResponse } from '../models/ProfileImageUploadResponse';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
@@ -122,6 +123,24 @@ export class AuthenticationService {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/api/auth/roles',
+        });
+    }
+    /**
+     * Uploader un avatar temporaire avant inscription
+     * @param formData
+     * @returns ProfileImageUploadResponse OK
+     * @throws ApiError
+     */
+    public static uploadRegistrationAvatar(
+        formData?: {
+            file: Blob;
+        },
+    ): CancelablePromise<ProfileImageUploadResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/auth/register/avatar',
+            formData: formData,
+            mediaType: 'multipart/form-data',
         });
     }
 }

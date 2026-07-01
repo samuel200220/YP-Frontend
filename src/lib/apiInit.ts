@@ -34,7 +34,7 @@ export function initializeApi() {
     OpenAPI.BASE = API_BASE_URL;
 
     // Injection dynamique du token (sécurisée pour le SSR)
-    OpenAPI.TOKEN = async () => {
+    OpenAPI.TOKEN = async (options?: any) => {
         if (typeof window !== 'undefined') {
             try {
                 const storage = localStorage.getItem('yowpainter-auth');
@@ -42,8 +42,12 @@ export function initializeApi() {
                     const parsed = JSON.parse(storage);
                     let token = parsed.state?.token || '';
 
+                    // Ne pas rafraîchir le token si on appelle des endpoints d'authentification
+                    const url = options?.url || '';
+                    const isAuthEndpoint = url.includes('/api/auth/') || url.includes('/api/admin/auth/');
+
                     // Si le token est expiré, on tente de le rafraîchir
-                    if (token && isTokenExpired(token)) {
+                    if (token && isTokenExpired(token) && !isAuthEndpoint) {
                         try {
                             // Import dynamique pour éviter les cycles de dépendances
                             const { useAuthStore } = await import('@/store/authStore');

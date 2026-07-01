@@ -81,6 +81,7 @@ export default function ArtworkCard({ artwork, isLoggedIn = false }: ArtworkCard
                             src={"/images/placeholder.png"}
                             alt={artwork.artistName || "Unknown Artist"}
                             fill
+                            sizes="32px"
                             className="object-cover"
                         />
                     </div>

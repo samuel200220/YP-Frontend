@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Configuration
-API_URL="https://yowpainter-backend.onrender.com/api/events"
+API_URL="http://localhost:8090/api/events"
 JSON_FILE="events_seed.json"
 TENANT_ID="mr-d-ie46g"
 

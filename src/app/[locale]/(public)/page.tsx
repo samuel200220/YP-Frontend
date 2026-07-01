@@ -154,7 +154,13 @@ export default function Home() {
           <div className="md:col-span-7 lg:col-span-8 group cursor-pointer reveal">
             <div className="relative w-full aspect-[16/10] art-frame bg-white p-4 transition-all duration-700 mb-8 border border-foreground/5">
               <div className="relative w-full h-full overflow-hidden">
-                  <Image src="/images/african-art-v2.png" alt={t("largeArtworkAlt")} fill className="object-cover transition-transform duration-[2s] group-hover:scale-105" />
+                  <Image
+                    src="/images/african-art-v2.png"
+                    alt={t("largeArtworkAlt")}
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 70vw, 800px"
+                    className="object-cover transition-transform duration-[2s] group-hover:scale-105"
+                  />
                 {/* Overlay dégradé — lisible en mode clair ET sombre */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
                 <div className="absolute inset-0 flex flex-col justify-end p-10 opacity-0 group-hover:opacity-100 transition-all duration-700 translate-y-10 group-hover:translate-y-0">
@@ -176,7 +182,13 @@ export default function Home() {
               </svg>
               <div className="relative w-full h-32 md:h-40 art-frame bg-white p-3 shadow-2xl overflow-hidden">
                 <div className="relative w-full h-full overflow-hidden">
-                  <Image src="/images/african-art-v2.png" alt={t("panoramaAlt")} fill className="object-cover transition-transform duration-[4s] group-hover:scale-105" />
+                  <Image
+                    src="/images/african-art-v2.png"
+                    alt={t("panoramaAlt")}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 900px"
+                    className="object-cover transition-transform duration-[4s] group-hover:scale-105"
+                  />
                   <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-center p-8">
                     <span className="text-white text-sm uppercase tracking-[0.4em] font-medium">{t("panoramaTitle")}</span>
                   </div>
@@ -190,7 +202,13 @@ export default function Home() {
             <div className="group cursor-pointer mb-20">
               <div className="relative w-full aspect-[3/5] art-frame bg-white p-4 mb-6 shadow-xl">
                 <div className="relative w-full h-full overflow-hidden">
-                  <Image src="/images/african-art-v2.png" alt={t("verticalAlt")} fill className="object-cover grayscale group-hover:grayscale-0 transition-all duration-1000" />
+                  <Image
+                    src="/images/african-art-v2.png"
+                    alt={t("verticalAlt")}
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 40vw, 400px"
+                    className="object-cover grayscale group-hover:grayscale-0 transition-all duration-1000"
+                  />
                 </div>
               </div>
               <div className="flex justify-between items-end">

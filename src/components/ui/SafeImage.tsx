@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Image, { ImageProps } from 'next/image';
 
 interface SafeImageProps extends ImageProps {
@@ -17,13 +17,15 @@ export function SafeImage({
   fallbackSrc = '/images/placeholder.png', 
   ...props 
 }: SafeImageProps) {
+  const [prevSrc, setPrevSrc] = useState(src);
   const [imgSrc, setImgSrc] = useState(src);
   const [error, setError] = useState(false);
 
-  useEffect(() => {
+  if (src !== prevSrc) {
+    setPrevSrc(src);
     setImgSrc(src);
     setError(false);
-  }, [src]);
+  }
 
   return (
     <Image

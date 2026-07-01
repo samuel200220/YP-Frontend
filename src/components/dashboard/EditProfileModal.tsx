@@ -6,7 +6,7 @@ import { Camera, X, Loader2 } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
 import { ArtistsService } from "@/lib/services/ArtistsService";
 import { BuyerProfileService } from "@/lib/services/BuyerProfileService";
-import { uploadToCloudinary } from "@/lib/cloudinary";
+import { FilesService } from "@/lib/services/FilesService";
 import { getApiErrorMessage } from "@/lib/api-error-handler";
 import { toast } from "@/lib/toast";
 import { useTranslations } from "next-intl";
@@ -71,9 +71,10 @@ export function EditProfileModal({ onClose }: EditProfileModalProps) {
     try {
       let avatarUrl = user?.profilePictureUrl || "";
 
-      // Upload image to Cloudinary if changed
+      // Upload image to Kernel if changed
       if (avatar) {
-        avatarUrl = await uploadToCloudinary(avatar);
+        const res = await FilesService.uploadProfilePicture({ file: avatar });
+        avatarUrl = res.imageUrl || "";
       } else if (!avatarPreview) {
         // If avatar was removed
         avatarUrl = "";

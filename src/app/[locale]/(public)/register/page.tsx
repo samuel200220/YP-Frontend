@@ -4,7 +4,7 @@ import { useState, useRef } from "react";
 import Image from "next/image";
 import { AnimatedBlob } from "@/components/ui/AnimatedBlob";
 import { useAuthStore, getDashboardRoute } from "@/store/authStore";
-import { uploadToCloudinary } from "@/lib/cloudinary";
+import { AuthenticationService } from "@/lib/services/AuthenticationService";
 import { RegisterRequest } from "@/lib/models/RegisterRequest";
 import { slugify } from "@/lib/utils";
 import { Eye, EyeOff, Loader2, Camera, X } from "lucide-react";
@@ -60,7 +60,8 @@ export default function RegisterPage() {
       let avatarUrl = "";
       if (avatar) {
         try {
-          avatarUrl = await uploadToCloudinary(avatar);
+          const res = await AuthenticationService.uploadRegistrationAvatar({ file: avatar });
+          avatarUrl = res.imageUrl || "";
         } catch (uploadErr) {
           toast.error(uploadErr, t("uploadTitle"));
           throw new Error(t("uploadError"));

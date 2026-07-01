@@ -6,7 +6,7 @@ import Image from "next/image";
 import { Camera, X, Loader2, Plus, Calendar, MapPin, Users, Tag } from "lucide-react";
 import { EventsService } from "@/lib/services/EventsService";
 import { EventCreateRequest } from "@/lib/models/EventCreateRequest";
-import { uploadToCloudinary } from "@/lib/cloudinary";
+import { FilesService } from "@/lib/services/FilesService";
 import { getApiErrorMessage } from "@/lib/api-error-handler";
 import { toast } from "@/lib/toast";
 import { useQueryClient } from "@tanstack/react-query";
@@ -82,7 +82,8 @@ export default function CreateEventModal({ onClose, eventToEdit }: CreateEventMo
       let finalImageUrl = eventToEdit?.posterUrl || undefined;
 
       if (imageFile) {
-        finalImageUrl = await uploadToCloudinary(imageFile);
+        const res = await FilesService.uploadFile({ file: imageFile }, "EVENT_POSTER");
+        finalImageUrl = res.imageUrl || undefined;
       }
 
       // Sanitize the request body: only include optional fields if they have a value

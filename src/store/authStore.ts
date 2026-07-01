@@ -229,12 +229,44 @@ export const useAuthStore = create<AuthState>()(
                 }
 
                 clearLegacyTenantStorage();
+
+                // Supprimer tous les cookies sauf NEXT_LOCALE pour garder la langue
+                if (typeof document !== 'undefined') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i];
+                        const eqPos = cookie.indexOf('=');
+                        const name = eqPos > -1 ? cookie.substring(0, eqPos).trim() : cookie.trim();
+                        if (name && name !== 'NEXT_LOCALE') {
+                            document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+                        }
+                    }
+                }
+
+                // Vider le sessionStorage
+                if (typeof sessionStorage !== 'undefined') {
+                    sessionStorage.clear();
+                }
+
+                const role = get().user?.role;
+
                 set({
                     user: null,
                     token: null,
                     refreshToken: null,
                     isAuthenticated: false,
                 });
+
+                // Rediriger physiquement pour forcer le nettoyage du cache React Query et des états en mémoire
+                if (typeof window !== 'undefined') {
+                    const loginPath = role === 'ROLE_ADMIN' ? '/admin/login' : '/login';
+                    const pathSegments = window.location.pathname.split('/');
+                    const potentialLocale = pathSegments[1];
+                    const locales = ['fr', 'en', 'de'];
+                    const currentLocale = locales.includes(potentialLocale) ? potentialLocale : 'fr';
+                    
+                    window.location.href = `/${currentLocale}${loginPath}`;
+                }
             },
         }),
         {

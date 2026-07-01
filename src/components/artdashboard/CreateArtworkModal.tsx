@@ -6,7 +6,6 @@ import Image from "next/image";
 import { Camera, X, Loader2, Plus, Trash2 } from "lucide-react";
 import { ArtworksService } from "@/lib/services/ArtworksService";
 import { ArtworkCreateRequest } from "@/lib/models/ArtworkCreateRequest";
-import { uploadToCloudinary } from "@/lib/cloudinary";
 import { getApiErrorMessage } from "@/lib/api-error-handler";
 import { toast } from "@/lib/toast";
 import { useQueryClient } from "@tanstack/react-query";
@@ -98,13 +97,11 @@ export default function CreateArtworkModal({ onClose, artworkToEdit }: CreateArt
       const imageUrls = await Promise.all(
         images.map(async (img) => {
           if (img.isNew && img.file) {
-            try {
-              const uploaded = await ArtworksService.uploadArtworkImage({ file: img.file });
-              if (uploaded.imageUrl) return uploaded.imageUrl;
-            } catch (uploadError) {
-              console.warn('Upload kernel échoué, fallback Cloudinary:', uploadError);
+            const uploaded = await ArtworksService.uploadArtworkImage({ file: img.file });
+            if (!uploaded.imageUrl) {
+              throw new Error("L'upload de l'image a échoué.");
             }
-            return await uploadToCloudinary(img.file);
+            return uploaded.imageUrl;
           }
           return img.preview;
         })

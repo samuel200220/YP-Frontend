@@ -216,7 +216,23 @@ export const sendRequest = async (
 
     onCancel(() => controller.abort());
 
-    return await fetch(url, request);
+    console.log("URL :", url);
+    console.log("METHOD :", request.method);
+    console.log("HEADERS :", request.headers);
+    console.log("BODY :", request.body);
+
+    try {
+        return await fetch(url, request);
+    } catch (fetchError: any) {
+        console.error("Fetch Error details:", {
+            url,
+            method: request.method,
+            error: fetchError,
+            message: fetchError?.message,
+            stack: fetchError?.stack
+        });
+        throw fetchError;
+    }
 };
 
 export const getResponseHeader = (response: Response, responseHeader?: string): string | undefined => {

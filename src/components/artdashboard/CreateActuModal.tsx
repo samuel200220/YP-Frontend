@@ -7,7 +7,7 @@ import { Camera, X, Loader2, Plus, Film, ImageIcon } from 'lucide-react'
 import { ActuService } from '@/lib/services/ActuService'
 import { ActuCreateRequest } from '@/lib/models/ActuCreateRequest'
 import { ActuResponse } from '@/lib/models/ActuResponse'
-import { uploadToCloudinary } from '@/lib/cloudinary'
+import { FilesService } from '@/lib/services/FilesService'
 import { getApiErrorMessage } from '@/lib/api-error-handler'
 import { toast } from '@/lib/toast'
 import { useQueryClient } from '@tanstack/react-query'
@@ -85,11 +85,11 @@ export default function CreateActuModal({ onClose, actuToEdit }: CreateActuModal
     }
 
     if (!isEditMode) {
-      if (isVideo && !videoFile && !actuToEdit?.videoUrl) {
+      if (isVideo && !videoFile) {
         setError(t('actuVideoRequired'))
         return
       }
-      if (!isVideo && !imageFile && !actuToEdit?.imageUrl) {
+      if (!isVideo && !imageFile) {
         setError(t('actuImageRequired'))
         return
       }
@@ -103,11 +103,13 @@ export default function CreateActuModal({ onClose, actuToEdit }: CreateActuModal
       let finalVideoUrl = actuToEdit?.videoUrl || undefined
 
       if (imageFile) {
-        finalImageUrl = await uploadToCloudinary(imageFile, 'image')
+        const res = await FilesService.uploadFile({ file: imageFile }, "ACTU_MEDIA")
+        finalImageUrl = res.imageUrl || undefined
       }
 
       if (videoFile) {
-        finalVideoUrl = await uploadToCloudinary(videoFile, 'video')
+        const res = await FilesService.uploadFile({ file: videoFile }, "ACTU_MEDIA")
+        finalVideoUrl = res.imageUrl || undefined
       }
 
       const requestBody: ActuCreateRequest = {

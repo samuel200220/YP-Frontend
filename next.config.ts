@@ -24,7 +24,26 @@ const nextConfig: NextConfig = {
         hostname: 'img.freepik.com',
         pathname: '/**',
       },
+      {
+        protocol: 'http',
+        hostname: 'localhost',
+        port: '8090',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'yowpainter-backend.onrender.com',
+        pathname: '/**',
+      },
     ],
+  },
+  async rewrites() {
+    return [
+      {
+        source: '/api/files/:path*',
+        destination: `${process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'development' ? 'http://localhost:8090' : 'https://yowpainter-backend.onrender.com')}/api/files/:path*`,
+      },
+    ];
   },
 };
 
