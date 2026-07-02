@@ -4,14 +4,18 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { ChevronLeft, ChevronRight, Play } from 'lucide-react'
 import { ActuResponse } from '@/lib/models/ActuResponse'
+import { LandingActuItem } from '@/lib/models/LandingActuItem'
 import { cn } from '@/lib/utils'
+import { Link } from '@/i18n/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 
 interface ActuCarouselProps {
-  items: ActuResponse[]
+  items: Array<ActuResponse | LandingActuItem>
+  autoPlay?: boolean
+  showArtist?: boolean
 }
 
-export function ActuCarousel({ items }: ActuCarouselProps) {
+export function ActuCarousel({ items, autoPlay = false, showArtist = false }: ActuCarouselProps) {
   const locale = useLocale()
   const t = useTranslations('Actu')
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -21,6 +25,8 @@ export function ActuCarousel({ items }: ActuCarouselProps) {
 
   const current = items[currentIndex]
   const isVideo = current.mediaType === ActuResponse.mediaType.VIDEO || !!current.videoUrl
+  const artistSlug = showArtist ? (current as LandingActuItem).artistSlug : undefined
+  const artistName = showArtist ? (current as LandingActuItem).artistName : undefined
 
   const goTo = useCallback((index: number) => {
     if (index >= 0 && index < items.length) {
@@ -30,8 +36,18 @@ export function ActuCarousel({ items }: ActuCarouselProps) {
   }, [items.length])
 
   const go = useCallback((dir: number) => {
+    if (autoPlay) {
+      setCurrentIndex((prev) => {
+        const next = prev + dir
+        if (next < 0) return items.length - 1
+        if (next >= items.length) return 0
+        return next
+      })
+      setIsPlaying(false)
+      return
+    }
     goTo(currentIndex + dir)
-  }, [currentIndex, goTo])
+  }, [autoPlay, currentIndex, goTo, items.length])
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -48,6 +64,17 @@ export function ActuCarousel({ items }: ActuCarouselProps) {
       videoRef.current.currentTime = 0
     }
   }, [currentIndex])
+
+  useEffect(() => {
+    if (!autoPlay || items.length <= 1) return
+
+    const interval = window.setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1 >= items.length ? 0 : prev + 1))
+      setIsPlaying(false)
+    }, 6000)
+
+    return () => window.clearInterval(interval)
+  }, [autoPlay, items.length])
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return ''
@@ -140,7 +167,15 @@ export function ActuCarousel({ items }: ActuCarouselProps) {
         </div>
 
         {/* Commentaire */}
-        <div className="p-8 md:p-12 bg-white/40 dark:bg-black/40 backdrop-blur-sm border-t border-foreground/5">
+        <div className="p-8 md:p-12 bg-card-elevated dark:bg-card-surface backdrop-blur-sm border-t border-foreground/5 dark:border-[var(--card-surface-border)]">
+          {artistName && artistSlug && (
+            <Link
+              href={`/${artistSlug}/actu`}
+              className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] font-bold text-accent hover:text-foreground transition-colors mb-4"
+            >
+              {artistName}
+            </Link>
+          )}
           {current.title && (
             <h3 className="font-serif text-2xl md:text-3xl font-light mb-4 tracking-tight">
               {current.title}
@@ -161,7 +196,7 @@ export function ActuCarousel({ items }: ActuCarouselProps) {
           <>
             <button
               onClick={() => go(-1)}
-              disabled={currentIndex === 0}
+              disabled={!autoPlay && currentIndex === 0}
               className={cn(
                 'absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 flex items-center justify-center',
                 'bg-white/20 dark:bg-black/40 backdrop-blur-xl border border-white/30',
@@ -174,7 +209,7 @@ export function ActuCarousel({ items }: ActuCarouselProps) {
             </button>
             <button
               onClick={() => go(1)}
-              disabled={currentIndex === items.length - 1}
+              disabled={!autoPlay && currentIndex === items.length - 1}
               className={cn(
                 'absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 flex items-center justify-center',
                 'bg-white/20 dark:bg-black/40 backdrop-blur-xl border border-white/30',

@@ -21,7 +21,7 @@ export default function BagCard({ article, onClick, onRemove }: BagCardProps) {
         className={`relative rounded-xl -mt-0.5 overflow-hidden shadow-sm group-hover:shadow-xl transition-all duration-500 ${article.sold ? 'opacity-70' : ''} ${onClick ? 'cursor-pointer' : ''}`}
         onClick={onClick}
       >
-        <div className="w-full aspect-square flex items-center justify-center font-display text-sm text-white/80 relative bg-ink">
+        <div className="w-full aspect-square flex items-center justify-center font-display text-sm text-card-surface-fg/80 relative bg-card-surface">
           {article.imageUrl ? (
             <Image 
               src={article.imageUrl} 
@@ -36,8 +36,8 @@ export default function BagCard({ article, onClick, onRemove }: BagCardProps) {
             </div>
           )}
         </div>
-        <div className="bg-ink px-3 py-2.5 flex flex-col gap-1">
-          <div className="text-sm font-serif text-white truncate w-full" title={article.title}>
+        <div className="bg-card-surface px-3 py-2.5 flex flex-col gap-1">
+          <div className="text-sm font-serif text-card-surface-fg truncate w-full" title={article.title}>
             {article.title}
           </div>
           <div className="flex items-center justify-between">

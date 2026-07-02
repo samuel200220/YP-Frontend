@@ -79,7 +79,7 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const isPublicArtistPage = pathname !== '/' && !['/login', '/register', '/galerie', '/artists', '/events', '/shop', '/amadashboard', '/artdashboard'].some(path => pathname?.startsWith(path));
+  const isPublicArtistPage = pathname !== '/' && !['/login', '/register', '/galerie', '/artists', '/events', '/actualites', '/shop', '/amadashboard', '/artdashboard'].some(path => pathname?.startsWith(path));
 
   return (
     <header
@@ -120,6 +120,10 @@ export default function Navbar() {
             </Link>
             <Link href="/events" className="hover:text-accent transition-colors relative group">
               {t("events")}
+              <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-accent group-hover:w-full transition-all"></span>
+            </Link>
+            <Link href="/actualites" className="hover:text-accent transition-colors relative group">
+              {t("news")}
               <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-accent group-hover:w-full transition-all"></span>
             </Link>
             <Link href="/shop" className="hover:text-accent transition-colors relative group">

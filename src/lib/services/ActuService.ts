@@ -1,8 +1,10 @@
 import type { ActuCreateRequest } from '../models/ActuCreateRequest';
 import type { ActuResponse } from '../models/ActuResponse';
+import type { LandingActuItem } from '../models/LandingActuItem';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
+import { ArtistsService } from './ArtistsService';
 
 export class ActuService {
     /**
@@ -69,5 +71,42 @@ export class ActuService {
                 artistSlug,
             },
         });
+    }
+
+    /**
+     * Récupérer les dernières actualités publiques (tous artistes confondus)
+     */
+    public static async getLatestPublicActu(limit = 10): Promise<Array<LandingActuItem>> {
+        const artists = await ArtistsService.searchArtists('');
+        const artistsWithSlug = artists.filter((artist) => artist.slug).slice(0, 20);
+
+        const batches = await Promise.all(
+            artistsWithSlug.map(async (artist) => {
+                try {
+                    const news = await ActuService.getActuByArtistSlug(artist.slug!);
+                    const artistName =
+                        artist.artistName ||
+                        `${artist.firstName ?? ''} ${artist.lastName ?? ''}`.trim();
+
+                    return news.map((item) => ({
+                        ...item,
+                        artistSlug: artist.slug,
+                        artistName,
+                    }));
+                } catch {
+                    return [];
+                }
+            }),
+        );
+
+        const sorted = batches
+            .flat()
+            .sort(
+                (a, b) =>
+                    new Date(b.publishedAt || b.createdAt || 0).getTime() -
+                    new Date(a.publishedAt || a.createdAt || 0).getTime(),
+            );
+
+        return limit != null ? sorted.slice(0, limit) : sorted;
     }
 }

@@ -6,6 +6,7 @@
     "collection": "Sammlung",
     "artists": "Kuenstler",
     "events": "Events",
+    "news": "Neuigkeiten",
     "shop": "Shop",
     "cart": "Mein Warenkorb",
     "profile": "Profil",
@@ -107,13 +108,29 @@
     "panoramaMeta": "Kuenstlerisches Panorama, Kollektion 2024",
     "category": "Abstraktion",
     "verticalTitle": "Praezises Gleichgewicht",
-    "verticalAlt": "Vertikales Werk"
+    "verticalAlt": "Vertikales Werk",
+    "noArtworks": "Derzeit sind keine Werke verfuegbar."
   },
   "LandingArtists": {
     "title": "Das Dorf der Kreativen.",
     "description": "Hunderte internationale Talente haben ihre eigene Galerie auf YowPainter. Entdecken Sie ihre Welten.",
     "cta": "Alle Kuenstler ansehen",
     "empty": "Die Galerie bereitet sich vor... Unsere ersten Kuenstler kommen bald."
+  },
+  "LandingNews": {
+    "breadcrumb": "Neuigkeiten",
+    "titleMain": "Die",
+    "titleAccent": "Neuigkeiten",
+    "description": "Hinter den Kulissen, Neuigkeiten und Inspiration von Kreativen auf der Plattform.",
+    "cta": "Alle Neuigkeiten ansehen"
+  },
+  "AllActu": {
+    "metadataTitle": "Neuigkeiten | YowPainter",
+    "metadataDescription": "Entdecken Sie alle Neuigkeiten und Hintergruende der YowPainter-Kuenstler.",
+    "breadcrumb": "Neuigkeiten",
+    "titleMain": "Alle",
+    "titleAccent": "Neuigkeiten",
+    "description": "Folgen Sie den Hintergruenden, Neuigkeiten und Inspirationen unserer Kreativen."
   },
   "Artists": {
     "titleStart": "Unsere",

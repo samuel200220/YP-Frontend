@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { LandingArtists } from "@/components/layout/LandingArtists";
+import { LandingNews } from "@/components/layout/LandingNews";
+import { LandingAcquisitions } from "@/components/layout/LandingAcquisitions";
 import { useTranslations } from "next-intl";
 
 export default function Home() {
@@ -134,108 +136,10 @@ export default function Home() {
       </div>
 
       {/* 2. PÉPITES ARTISTIQUES: MASONRY ASYMÉTRIQUE */}
-      <section className="w-full max-w-[1400px] mx-auto px-6 sm:px-12 mt-20 z-10 relative">
-        <div className="flex flex-col md:flex-row justify-between items-end mb-16 border-b border-foreground/5 pb-10">
-          <div className="relative group">
-            <span className="w-24 h-[2px] bg-accent absolute -top-10 left-0 transition-all duration-700 group-hover:w-40"></span>
-            <h2 className="font-serif text-6xl md:text-7xl font-light mb-6 text-foreground tracking-tighter">{t("newTitleStart")} <span className="italic font-normal">{t("newTitleAccent")}</span></h2>
-            <p className="text-foreground/40 font-light text-2xl max-w-md leading-tight">{t("newDescription")}</p>
-          </div>
-          <Link href="/galerie" className="group flex items-center gap-4 text-xs font-bold uppercase tracking-[0.3em] text-accent hover:text-foreground transition-all mt-10 md:mt-0">
-            <span className="border-b border-accent/30 group-hover:border-foreground pb-2">{t("browseGallery")}</span>
-            <span className="text-2xl transition-transform group-hover:translate-x-3">&rarr;</span>
-          </Link>
-        </div>
+      <LandingAcquisitions />
 
-        {/* Grille Masonry Audacieuse */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-y-16 md:gap-x-12 lg:gap-x-20">
-
-          {/* Colonne 1 : Grande oeuvre stable */}
-          <div className="md:col-span-7 lg:col-span-8 group cursor-pointer reveal">
-            <div className="relative w-full aspect-[16/10] art-frame bg-white p-4 transition-all duration-700 mb-8 border border-foreground/5">
-              <div className="relative w-full h-full overflow-hidden">
-                  <Image
-                    src="/images/african-art-v2.png"
-                    alt={t("largeArtworkAlt")}
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 70vw, 800px"
-                    className="object-cover transition-transform duration-[2s] group-hover:scale-105"
-                  />
-                {/* Overlay dégradé — lisible en mode clair ET sombre */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
-                <div className="absolute inset-0 flex flex-col justify-end p-10 opacity-0 group-hover:opacity-100 transition-all duration-700 translate-y-10 group-hover:translate-y-0">
-                  <span className="text-white text-4xl font-serif mb-2 drop-shadow-lg">{t("largeArtworkTitle")}</span>
-                  <span className="text-white/90 uppercase tracking-widest text-sm drop-shadow">{t("largeArtworkMeta")}</span>
-                </div>
-              </div>
-            </div>
-            <div className="flex items-baseline gap-4">
-              <span className="font-serif text-3xl">01</span>
-              <div className="h-[1px] flex-1 bg-foreground/10"></div>
-              <span className="text-foreground/40 font-light italic">{t("artistName")}</span>
-            </div>
-
-            {/* Oeuvre Panoramique (Déplacée à gauche) */}
-            <div className="group cursor-pointer relative mt-20 -translate-x-6 md:-translate-x-12 w-full md:w-[110%] z-20">
-              <svg className="absolute -top-10 -left-10 w-40 h-20 text-accent/15 -z-10 group-hover:scale-110 transition-transform duration-1000" viewBox="0 0 200 100">
-                <path d="M10 50 L190 50" fill="none" stroke="currentColor" strokeWidth="0.5" strokeDasharray="10 5" />
-              </svg>
-              <div className="relative w-full h-32 md:h-40 art-frame bg-white p-3 shadow-2xl overflow-hidden">
-                <div className="relative w-full h-full overflow-hidden">
-                  <Image
-                    src="/images/african-art-v2.png"
-                    alt={t("panoramaAlt")}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 900px"
-                    className="object-cover transition-transform duration-[4s] group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-center p-8">
-                    <span className="text-white text-sm uppercase tracking-[0.4em] font-medium">{t("panoramaTitle")}</span>
-                  </div>
-                </div>
-              </div>
-              <p className="mt-4 text-[10px] uppercase tracking-[0.5em] font-bold text-foreground/40 text-left">{t("panoramaMeta")}</p>
-            </div>
-          </div>
-
-          <div className="md:col-span-5 lg:col-span-4 md:-translate-y-20 reveal reveal-delay-2">
-            <div className="group cursor-pointer mb-20">
-              <div className="relative w-full aspect-[3/5] art-frame bg-white p-4 mb-6 shadow-xl">
-                <div className="relative w-full h-full overflow-hidden">
-                  <Image
-                    src="/images/african-art-v2.png"
-                    alt={t("verticalAlt")}
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 40vw, 400px"
-                    className="object-cover grayscale group-hover:grayscale-0 transition-all duration-1000"
-                  />
-                </div>
-              </div>
-              <div className="flex justify-between items-end">
-                <div className="flex flex-col">
-                  <span className="text-xs uppercase tracking-widest text-accent mb-2">{t("category")}</span>
-                  <h3 className="font-serif text-2xl font-medium">{t("verticalTitle")}</h3>
-                </div>
-                <span className="text-lg font-medium">1 450 €</span>
-              </div>
-            </div>
-
-            {/* Retour de l'Étoile Tournante (Élément Décoratif à droite) */}
-            <div className="relative mt-12 flex justify-end pr-12 group cursor-help">
-              <div className="relative">
-                <svg className="w-32 h-32 text-accent/20 animate-spin-slow opacity-80" viewBox="0 0 100 100">
-                  <path d="M50 10 L60 40 L90 50 L60 60 L50 90 L40 60 L10 50 L40 40 Z" fill="currentColor" />
-                </svg>
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="text-[10px] uppercase tracking-[0.4em] font-black text-foreground/40 rotate-12">Y-P</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
+      {/* ACTUALITÉS : Fil d'Ariane & Carrousel */}
+      <LandingNews />
 
       {/* 3. LE HUB DES ARTISTES: Présentation solennelle & Annuaire */}
       <section className="relative z-10 w-full bg-foreground text-background mt-24 py-20 px-6 sm:px-12 overflow-hidden">

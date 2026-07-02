@@ -17,7 +17,7 @@ type Props = {
 export default function TicketCard({ title, subtitle, date, tickets, extra, status, posterUrl, onEdit, onCancel, onDelete }: Props) {
   return (
     <div style={{ opacity: status === 'past' ? 0.68 : 1 }} className="group">
-      <div className="rounded-xl overflow-visible relative shadow-sm bg-ink transition-transform duration-300">
+      <div className="rounded-xl overflow-visible relative shadow-sm bg-card-surface transition-transform duration-300">
         <div className="w-full rounded-t-xl overflow-hidden relative" style={{ aspectRatio: '16/7' }}>
           {posterUrl ? (
             <Image 
@@ -39,8 +39,8 @@ export default function TicketCard({ title, subtitle, date, tickets, extra, stat
           <div className="border-t border-dashed border-white/[0.12] mb-2"/>
           <div className="flex items-start justify-between gap-2">
             <div>
-              <div className="text-[13px] text-cream font-medium leading-snug mb-0.5">{title}</div>
-              <div className="text-[11px] text-light opacity-65">{date}</div>
+              <div className="text-[13px] text-card-surface-fg font-medium leading-snug mb-0.5">{title}</div>
+              <div className="text-[11px] text-card-surface-muted">{date}</div>
             </div>
             <div className="flex flex-col items-end gap-2">
               <span className={`text-[9px] px-2 py-0.5 rounded-full uppercase tracking-wider font-medium flex-shrink-0 mt-0.5 ${

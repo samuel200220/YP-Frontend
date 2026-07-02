@@ -11,6 +11,13 @@
   --accent-light: #E8B4A8;
 
   --muted: #9A8880;
+
+  /* Surfaces cartes — restent sombres en mode clair ET sombre */
+  --card-surface: #1E1C1A;
+  --card-surface-fg: #F0EDE8;
+  --card-surface-muted: rgba(240, 237, 232, 0.55);
+  --card-surface-border: rgba(240, 237, 232, 0.1);
+  --card-elevated: rgba(255, 255, 255, 0.55);
 }
 
 @theme inline {
@@ -22,6 +29,10 @@
   --color-ink:    var(--foreground);
   --color-light:  var(--accent-light);
   --color-muted:  var(--muted);
+  --color-card-surface: var(--card-surface);
+  --color-card-surface-fg: var(--card-surface-fg);
+  --color-card-surface-muted: var(--card-surface-muted);
+  --color-card-elevated: var(--card-elevated);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
 }
@@ -33,6 +44,11 @@
     --foreground: #F5F4F0;
     --accent: #D48878;
     --accent-light: #8A4B3D;
+    --card-surface: #1A1918;
+    --card-surface-fg: #E3E0DA;
+    --card-surface-muted: rgba(227, 224, 218, 0.5);
+    --card-surface-border: rgba(227, 224, 218, 0.08);
+    --card-elevated: #1C1B19;
   }
 }
 
@@ -42,6 +58,11 @@ html.dark {
   --foreground: #F5F4F0;
   --accent: #D48878;
   --accent-light: #8A4B3D;
+  --card-surface: #1A1918;
+  --card-surface-fg: #E3E0DA;
+  --card-surface-muted: rgba(227, 224, 218, 0.5);
+  --card-surface-border: rgba(227, 224, 218, 0.08);
+  --card-elevated: #1C1B19;
 }
 
 html.light {
@@ -49,6 +70,11 @@ html.light {
   --foreground: #141210;
   --accent: #C26D5C;
   --accent-light: #E8B4A8;
+  --card-surface: #1E1C1A;
+  --card-surface-fg: #F0EDE8;
+  --card-surface-muted: rgba(240, 237, 232, 0.55);
+  --card-surface-border: rgba(240, 237, 232, 0.1);
+  --card-elevated: rgba(255, 255, 255, 0.55);
 }
 
 /* Transition fluide lors du changement de thème */
@@ -192,6 +218,25 @@ body {
   100% {
     transform: translate(2%, 3%) rotate(2deg);
   }
+}
+
+@keyframes landing-news-marquee {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.landing-news-track {
+  animation: landing-news-marquee var(--marquee-duration, 32s) linear infinite;
+  will-change: transform;
+}
+
+.landing-news-track.is-paused {
+  animation-play-state: paused;
 }
 
 /* Texture subtile type "Toile / Grain Papier" persistante */

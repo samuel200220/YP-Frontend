@@ -6,6 +6,7 @@
     "collection": "Collection",
     "artists": "Artistes",
     "events": "Evenements",
+    "news": "Actualites",
     "shop": "Boutique",
     "cart": "Mon panier",
     "profile": "Profil",
@@ -107,13 +108,29 @@
     "panoramaMeta": "Panorama Artistique, Collection 2024",
     "category": "Abstraction",
     "verticalTitle": "Equilibre Precis",
-    "verticalAlt": "Oeuvre verticale"
+    "verticalAlt": "Oeuvre verticale",
+    "noArtworks": "Aucune oeuvre disponible pour le moment."
   },
   "LandingArtists": {
     "title": "Le Village des Createurs.",
     "description": "Des centaines de talents internationaux possedent leur propre galerie sur YowPainter. Explorez leurs univers.",
     "cta": "Voir tous les artistes",
     "empty": "La galerie se prepare... Nos premiers artistes arrivent bientot."
+  },
+  "LandingNews": {
+    "breadcrumb": "Actualites",
+    "titleMain": "Les",
+    "titleAccent": "Actualites",
+    "description": "Coulisses, nouveautes et inspirations des createurs de la plateforme.",
+    "cta": "Voir toutes les actualites"
+  },
+  "AllActu": {
+    "metadataTitle": "Actualites | YowPainter",
+    "metadataDescription": "Decouvrez toutes les actualites et coulisses des artistes YowPainter.",
+    "breadcrumb": "Actualites",
+    "titleMain": "Toutes les",
+    "titleAccent": "Actualites",
+    "description": "Suivez les coulisses, nouveautes et inspirations de nos createurs."
   },
   "Artists": {
     "titleStart": "Nos",

@@ -16,7 +16,7 @@ export default function ActuCard({ actu, date, onEdit, onDelete }: Props) {
 
   return (
     <div className="group">
-      <div className="rounded-xl overflow-visible relative shadow-sm bg-ink transition-transform duration-300 hover:-translate-y-1">
+      <div className="rounded-xl overflow-visible relative shadow-sm bg-card-surface transition-transform duration-300 hover:-translate-y-1">
         <div className="w-full rounded-t-xl overflow-hidden relative" style={{ aspectRatio: '16/9' }}>
           {actu.imageUrl ? (
             <>
@@ -52,10 +52,10 @@ export default function ActuCard({ actu, date, onEdit, onDelete }: Props) {
 
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <div className="text-[13px] text-cream font-medium leading-snug mb-0.5 truncate">
+              <div className="text-[13px] text-card-surface-fg font-medium leading-snug mb-0.5 truncate">
                 {actu.title || t('actuUntitled')}
               </div>
-              <div className="text-[11px] text-light opacity-65">{date}</div>
+              <div className="text-[11px] text-card-surface-muted">{date}</div>
             </div>
             <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
               <button

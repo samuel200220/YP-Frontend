@@ -6,6 +6,7 @@
     "collection": "Collection",
     "artists": "Artists",
     "events": "Events",
+    "news": "News",
     "shop": "Shop",
     "cart": "My cart",
     "profile": "Profile",
@@ -107,13 +108,29 @@
     "panoramaMeta": "Artistic Panorama, 2024 Collection",
     "category": "Abstraction",
     "verticalTitle": "Precise Balance",
-    "verticalAlt": "Vertical artwork"
+    "verticalAlt": "Vertical artwork",
+    "noArtworks": "No artworks available at the moment."
   },
   "LandingArtists": {
     "title": "The Creators' Village.",
     "description": "Hundreds of international talents have their own gallery on YowPainter. Explore their worlds.",
     "cta": "See all artists",
     "empty": "The gallery is getting ready... Our first artists are arriving soon."
+  },
+  "LandingNews": {
+    "breadcrumb": "News",
+    "titleMain": "Latest",
+    "titleAccent": "News",
+    "description": "Behind the scenes, updates, and inspiration from creators across the platform.",
+    "cta": "See all news"
+  },
+  "AllActu": {
+    "metadataTitle": "News | YowPainter",
+    "metadataDescription": "Discover all news and behind-the-scenes from YowPainter artists.",
+    "breadcrumb": "News",
+    "titleMain": "All",
+    "titleAccent": "News",
+    "description": "Follow the behind-the-scenes, updates, and inspiration from our creators."
   },
   "Artists": {
     "titleStart": "Our",
