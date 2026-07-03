@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ArtworksService } from '@/lib/services/ArtworksService'
 import { useParams, useRouter } from 'next/navigation'
@@ -30,6 +31,13 @@ export default function ArtworkDetailPage() {
   })
 
   const associatedProduct = products?.find(p => p.artworkId === id)
+
+  const mediaItems = [
+    ...(artwork?.imageUrls || []).map((url: string) => ({ type: 'image' as const, url })),
+    ...(artwork?.videoUrls || []).map((url: string) => ({ type: 'video' as const, url }))
+  ];
+  const [activeMediaIdx, setActiveMediaIdx] = useState(0)
+  const currentMedia = mediaItems[activeMediaIdx]
 
   const isLoading = isArtworkLoading
   const error = artworkError
@@ -72,17 +80,69 @@ export default function ArtworkDetailPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24">
           
-          {/* Image Section */}
+          {/* Image/Video Section */}
           <div className="relative aspect-square md:aspect-[4/5] bg-white p-4 shadow-2xl border border-foreground/5 transform -rotate-1 group">
-             <div className="relative h-full w-full overflow-hidden">
-                <Image 
-                  src={artwork.imageUrls?.[0] || '/images/placeholder.png'} 
-                  alt={artwork.title || ''} 
-                  fill 
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  className="object-cover"
-                />
+             <div className="relative h-full w-full overflow-hidden bg-foreground/[0.02]">
+                {currentMedia ? (
+                  currentMedia.type === 'image' ? (
+                    <Image 
+                      key={currentMedia.url}
+                      src={currentMedia.url} 
+                      alt={artwork.title || ''} 
+                      fill 
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-contain p-2 animate-in fade-in duration-300"
+                    />
+                  ) : (
+                    <video 
+                      key={currentMedia.url}
+                      src={currentMedia.url} 
+                      controls 
+                      playsInline 
+                      className="w-full h-full object-contain z-10 animate-in fade-in duration-300"
+                      preload="metadata"
+                    />
+                  )
+                ) : (
+                  <Image 
+                    src="/images/placeholder.png" 
+                    alt={artwork.title || ''} 
+                    fill 
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    className="object-cover"
+                  />
+                )}
              </div>
+
+             {/* Slider Navigation */}
+             {mediaItems.length > 1 && (
+               <>
+                 <button 
+                   onClick={() => setActiveMediaIdx(p => (p > 0 ? p - 1 : mediaItems.length - 1))}
+                   className="absolute left-6 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/70 backdrop-blur-md shadow-md border border-foreground/5 flex items-center justify-center text-foreground hover:bg-white hover:scale-105 transition-all z-20"
+                 >
+                   <ChevronLeft className="w-5 h-5" />
+                 </button>
+                 <button 
+                   onClick={() => setActiveMediaIdx(p => (p < mediaItems.length - 1 ? p + 1 : 0))}
+                   className="absolute right-6 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/70 backdrop-blur-md shadow-md border border-foreground/5 flex items-center justify-center text-foreground hover:bg-white hover:scale-105 transition-all z-20"
+                 >
+                   <ChevronLeft className="w-5 h-5 rotate-180" />
+                 </button>
+
+                 {/* Dots */}
+                 <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-1.5 z-20 bg-black/35 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
+                   {mediaItems.map((_, idx) => (
+                     <button
+                       key={idx}
+                       onClick={() => setActiveMediaIdx(idx)}
+                       className={`h-1.5 rounded-full transition-all duration-300 ${idx === activeMediaIdx ? 'w-5 bg-white' : 'w-1.5 bg-white/40'}`}
+                     />
+                   ))}
+                 </div>
+               </>
+             )}
+
              {/* Signature effect */}
              <div className="absolute bottom-10 right-10 font-serif italic text-foreground/20 text-xl pointer-events-none">
                 {artwork.artistName}

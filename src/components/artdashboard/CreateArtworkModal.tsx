@@ -17,7 +17,8 @@ interface CreateArtworkModalProps {
 
 export default function CreateArtworkModal({ onClose, artworkToEdit }: CreateArtworkModalProps) {
   const queryClient = useQueryClient();
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const videoInputRef = useRef<HTMLInputElement>(null);
   const [mounted, setMounted] = useState(false);
   
   const [title, setTitle] = useState(artworkToEdit?.title || "");
@@ -32,9 +33,47 @@ export default function CreateArtworkModal({ onClose, artworkToEdit }: CreateArt
   const [tags, setTags] = useState<string[]>(artworkToEdit?.tags || []);
   const [tagInput, setTagInput] = useState("");
   
-  const [images, setImages] = useState<{ file?: File; preview: string; isNew: boolean }[]>(
-    artworkToEdit?.imageUrls?.map((url: string) => ({ preview: url, isNew: false })) || []
-  );
+  interface UploadedMedia {
+    id: string;
+    type: 'image' | 'video';
+    file?: File;
+    preview: string;
+    progress: number;
+    status: 'uploading' | 'completed' | 'error';
+    url?: string;
+    isNew: boolean;
+  }
+
+  const [mediaList, setMediaList] = useState<UploadedMedia[]>(() => {
+    const list: UploadedMedia[] = [];
+    if (artworkToEdit?.imageUrls) {
+      artworkToEdit.imageUrls.forEach((url: string, i: number) => {
+        list.push({
+          id: `img-${i}`,
+          type: 'image',
+          preview: url,
+          progress: 100,
+          status: 'completed',
+          url: url,
+          isNew: false
+        });
+      });
+    }
+    if (artworkToEdit?.videoUrls) {
+      artworkToEdit.videoUrls.forEach((url: string, i: number) => {
+        list.push({
+          id: `vid-${i}`,
+          type: 'video',
+          preview: url,
+          progress: 100,
+          status: 'completed',
+          url: url,
+          isNew: false
+        });
+      });
+    }
+    return list;
+  });
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -46,30 +85,118 @@ export default function CreateArtworkModal({ onClose, artworkToEdit }: CreateArt
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = "auto";
+      // Cleanup object URLs to avoid memory leaks
+      mediaList.forEach(m => {
+        if (m.isNew && m.preview.startsWith('blob:')) {
+          URL.revokeObjectURL(m.preview);
+        }
+      });
     };
   }, []);
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length > 0) {
-      if (images.length + files.length > 5) {
-        toast.error("Limite atteinte", "Maximum 5 images autorisées.");
-        return;
+  const startUpload = async (mediaId: string, file: File, type: 'image' | 'video') => {
+    try {
+      if (type === 'image') {
+        const res = await ArtworksService.uploadArtworkImageWithProgress(file, (percent) => {
+          setMediaList(prev => prev.map(m => m.id === mediaId ? { ...m, progress: percent } : m));
+        });
+        if (!res.imageUrl) throw new Error("Upload response was empty");
+        setMediaList(prev => prev.map(m => m.id === mediaId ? { ...m, status: 'completed', progress: 100, url: res.imageUrl } : m));
+      } else {
+        const res = await ArtworksService.uploadArtworkVideoWithProgress(file, (percent) => {
+          setMediaList(prev => prev.map(m => m.id === mediaId ? { ...m, progress: percent } : m));
+        });
+        if (!res.videoUrl) throw new Error("Upload response was empty");
+        setMediaList(prev => prev.map(m => m.id === mediaId ? { ...m, status: 'completed', progress: 100, url: res.videoUrl } : m));
       }
-
-      files.forEach(file => {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          setImages(prev => [...prev, { file, preview: reader.result as string, isNew: true }]);
-        };
-        reader.readAsDataURL(file);
-      });
+    } catch (err) {
+      console.error("Upload error:", err);
+      toast.error(err, type === 'image' ? "Upload Image" : "Upload Vidéo");
+      setMediaList(prev => prev.map(m => m.id === mediaId ? { ...m, status: 'error' } : m));
     }
-    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  const removeImage = (index: number) => {
-    setImages(prev => prev.filter((_, i) => i !== index));
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    const currentImagesCount = mediaList.filter(m => m.type === 'image').length;
+    if (currentImagesCount + files.length > 5) {
+      toast.error("Limite atteinte", "Maximum 5 images autorisées.");
+      return;
+    }
+
+    files.forEach(file => {
+      const mediaId = `new-img-${Math.random().toString(36).substr(2, 9)}`;
+      const preview = URL.createObjectURL(file);
+      
+      const newMedia: UploadedMedia = {
+        id: mediaId,
+        type: 'image',
+        file,
+        preview,
+        progress: 0,
+        status: 'uploading',
+        isNew: true
+      };
+
+      setMediaList(prev => [...prev, newMedia]);
+      startUpload(mediaId, file, 'image');
+    });
+
+    if (imageInputRef.current) imageInputRef.current.value = "";
+  };
+
+  const handleVideoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    const currentVideosCount = mediaList.filter(m => m.type === 'video').length;
+    if (currentVideosCount + files.length > 3) {
+      toast.error("Limite atteinte", "Maximum 3 vidéos autorisées.");
+      return;
+    }
+
+    const allowedExtensions = ['mp4', 'mov', 'webm', 'ogg'];
+    const maxBytes = 50 * 1024 * 1024; // 50MB
+
+    for (const file of files) {
+      const ext = file.name.split('.').pop()?.toLowerCase();
+      if (!ext || !allowedExtensions.includes(ext)) {
+        toast.error("Format non supporté", "Veuillez choisir un fichier MP4, MOV, WEBM ou OGG.");
+        return;
+      }
+      if (file.size > maxBytes) {
+        toast.error("Fichier trop lourd", "Les vidéos doivent faire moins de 50 Mo.");
+        return;
+      }
+    }
+
+    files.forEach(file => {
+      const mediaId = `new-vid-${Math.random().toString(36).substr(2, 9)}`;
+      const preview = URL.createObjectURL(file);
+
+      const newMedia: UploadedMedia = {
+        id: mediaId,
+        type: 'video',
+        file,
+        preview,
+        progress: 0,
+        status: 'uploading',
+        isNew: true
+      };
+
+      setMediaList(prev => [...prev, newMedia]);
+      startUpload(mediaId, file, 'video');
+    });
+
+    if (videoInputRef.current) videoInputRef.current.value = "";
+  };
+
+  const removeMedia = (id: string) => {
+    setMediaList(prev => {
+      const item = prev.find(m => m.id === id);
+      if (item && item.isNew && item.preview.startsWith('blob:')) {
+        URL.revokeObjectURL(item.preview);
+      }
+      return prev.filter(m => m.id !== id);
+    });
   };
 
   const handleAddTag = () => {
@@ -83,10 +210,21 @@ export default function CreateArtworkModal({ onClose, artworkToEdit }: CreateArt
     setTags(tags.filter(t => t !== tagToRemove));
   };
 
+  const isAnyUploading = mediaList.some(m => m.status === 'uploading');
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (images.length === 0) {
+
+    const imageUrls = mediaList.filter(m => m.type === 'image' && m.status === 'completed').map(m => m.url!);
+    const videoUrls = mediaList.filter(m => m.type === 'video' && m.status === 'completed').map(m => m.url!);
+
+    if (imageUrls.length === 0) {
       setError("Une image est requise pour l'œuvre.");
+      return;
+    }
+
+    if (isAnyUploading) {
+      setError("Veuillez attendre la fin des uploads en cours.");
       return;
     }
 
@@ -94,19 +232,6 @@ export default function CreateArtworkModal({ onClose, artworkToEdit }: CreateArt
     setError(null);
 
     try {
-      const imageUrls = await Promise.all(
-        images.map(async (img) => {
-          if (img.isNew && img.file) {
-            const uploaded = await ArtworksService.uploadArtworkImage({ file: img.file });
-            if (!uploaded.imageUrl) {
-              throw new Error("L'upload de l'image a échoué.");
-            }
-            return uploaded.imageUrl;
-          }
-          return img.preview;
-        })
-      );
-
       const requestBody: ArtworkCreateRequest = {
         title,
         description: description.trim() || undefined,
@@ -115,6 +240,7 @@ export default function CreateArtworkModal({ onClose, artworkToEdit }: CreateArt
         dimensions: dimensions.trim() || undefined,
         tags,
         imageUrls,
+        videoUrls,
       };
 
       if (isEditMode) {
@@ -146,88 +272,169 @@ export default function CreateArtworkModal({ onClose, artworkToEdit }: CreateArt
       <div 
         className="absolute inset-0 bg-black/80 backdrop-blur-xl" 
         onClick={onClose}
-      /><div className="relative z-10 bg-background w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 flex flex-col md:flex-row h-full md:h-[85vh] max-h-[90vh]">
+      />
+      <div className="relative z-10 bg-background w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 flex flex-col md:flex-row h-full md:h-[85vh] max-h-[90vh]">
         
-        {/* Left Side: Image Upload */}
-        <div className="w-full md:w-1/2 bg-foreground/5 relative flex flex-col items-center justify-center min-h-[300px] p-6 gap-4">
-          {images.length > 0 ? (
-            <div className="w-full h-full flex flex-col gap-4">
-              {/* Main Preview */}
-              <div className="relative flex-1 bg-white/50 rounded-2xl overflow-hidden group border border-foreground/5">
-                <Image src={images[0].preview} alt="Preview" fill className="object-contain p-4" />
-                <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
-                  <button 
-                    type="button" 
-                    onClick={() => fileInputRef.current?.click()}
-                    className="p-3 bg-white text-ink rounded-full shadow-lg hover:scale-110 transition-transform"
-                  >
-                    <Camera size={20} />
-                  </button>
-                  <button 
-                    type="button" 
-                    onClick={() => removeImage(0)}
-                    className="p-3 bg-red-500 text-white rounded-full shadow-lg hover:scale-110 transition-transform"
-                  >
-                    <Trash2 size={20} />
-                  </button>
-                </div>
-              </div>
-              
-              {/* Thumbnails */}
-              {images.length > 1 && (
-                <div className="grid grid-cols-4 gap-3 shrink-0">
-                  {images.slice(1).map((img, i) => (
-                    <div key={i} className="relative aspect-square bg-white/50 rounded-xl overflow-hidden group border border-foreground/5">
-                      <Image src={img.preview} alt="Thumbnail" fill className="object-cover" />
+        {/* Left Side: Media Upload & Previews */}
+        <div className="w-full md:w-1/2 bg-foreground/5 relative flex flex-col p-6 gap-6 overflow-y-auto custom-scrollbar">
+          
+          {/* Section: Images */}
+          <div className="space-y-3">
+            <div className="flex justify-between items-center">
+              <label className="text-[10px] font-bold text-foreground/45 uppercase tracking-[0.2em]">Images (Max 5)</label>
+              <button 
+                type="button"
+                onClick={() => imageInputRef.current?.click()}
+                disabled={mediaList.filter(m => m.type === 'image').length >= 5}
+                className="text-xs text-accent font-medium hover:underline disabled:opacity-30 disabled:no-underline"
+              >
+                + Ajouter des images
+              </button>
+            </div>
+            
+            <div className="grid grid-cols-3 gap-3">
+              {mediaList.filter(m => m.type === 'image').map((media) => (
+                <div key={media.id} className="relative aspect-square bg-foreground/5 rounded-xl overflow-hidden border border-foreground/10 group">
+                  <Image src={media.preview} alt="Artwork Preview" fill className="object-cover" />
+                  
+                  {/* Progress overlay */}
+                  {media.status === 'uploading' && (
+                    <div className="absolute inset-0 bg-black/60 backdrop-blur-sm flex flex-col items-center justify-center p-3 text-white">
+                      <span className="text-[10px] uppercase font-bold tracking-widest mb-1.5 text-center">Upload...</span>
+                      <div className="w-full bg-white/20 h-1.5 rounded-full overflow-hidden">
+                        <div className="bg-accent h-full transition-all duration-300" style={{ width: `${media.progress}%` }}></div>
+                      </div>
+                      <span className="text-[10px] font-mono mt-1">{media.progress}%</span>
+                    </div>
+                  )}
+
+                  {/* Error overlay */}
+                  {media.status === 'error' && (
+                    <div className="absolute inset-0 bg-red-950/80 backdrop-blur-sm flex flex-col items-center justify-center p-2 text-red-200 text-center">
+                      <span className="text-[10px] font-bold uppercase mb-1">Échec</span>
                       <button 
                         type="button" 
-                        onClick={() => removeImage(i + 1)}
-                        className="absolute inset-0 bg-red-500/80 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                        onClick={() => media.file && startUpload(media.id, media.file, 'image')}
+                        className="text-[9px] underline uppercase tracking-wider font-semibold hover:text-white"
                       >
-                        <Trash2 size={16} />
+                        Réessayer
                       </button>
                     </div>
-                  ))}
-                  {images.length < 5 && (
+                  )}
+
+                  {/* Hover Delete Action */}
+                  {media.status !== 'uploading' && (
                     <button 
                       type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="aspect-square rounded-xl border-2 border-dashed border-foreground/20 flex items-center justify-center text-foreground/40 hover:text-accent hover:border-accent hover:bg-accent/5 transition-all"
+                      onClick={() => removeMedia(media.id)}
+                      className="absolute inset-0 bg-red-500/80 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                     >
-                      <Plus size={20} />
+                      <Trash2 size={18} />
                     </button>
                   )}
                 </div>
-              )}
-              {images.length === 1 && (
-                <button 
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="w-full py-4 rounded-xl border-2 border-dashed border-foreground/20 flex items-center justify-center gap-2 text-foreground/40 hover:text-accent hover:border-accent hover:bg-accent/5 transition-all text-xs font-bold uppercase tracking-widest"
+              ))}
+              
+              {mediaList.filter(m => m.type === 'image').length === 0 && (
+                <div 
+                  onClick={() => imageInputRef.current?.click()}
+                  className="col-span-3 border-2 border-dashed border-foreground/10 hover:border-accent hover:bg-accent/5 rounded-xl aspect-[3/1] flex flex-col items-center justify-center cursor-pointer transition-all text-foreground/40 gap-1.5"
                 >
-                  <Plus size={16} /> Ajouter une image
-                </button>
+                  <Plus size={20} />
+                  <span className="text-xs font-medium">Ajouter une image</span>
+                </div>
               )}
             </div>
-          ) : (
-            <div 
-              onClick={() => fileInputRef.current?.click()}
-              className="flex flex-col items-center gap-4 cursor-pointer hover:text-accent transition-colors p-12 text-center"
-            >
-              <div className="w-20 h-20 rounded-full bg-foreground/5 border-2 border-dashed border-foreground/20 flex items-center justify-center">
-                <Plus size={32} />
-              </div>
-              <div>
-                <p className="font-serif text-lg font-medium">Ajouter des images</p>
-                <p className="text-xs text-foreground/40 mt-1 uppercase tracking-widest">JPG, PNG, WEBP (Max 5 images)</p>
-              </div>
+          </div>
+
+          {/* Section: Vidéos */}
+          <div className="space-y-3">
+            <div className="flex justify-between items-center">
+              <label className="text-[10px] font-bold text-foreground/45 uppercase tracking-[0.2em]">Vidéos (Max 3)</label>
+              <button 
+                type="button"
+                onClick={() => videoInputRef.current?.click()}
+                disabled={mediaList.filter(m => m.type === 'video').length >= 3}
+                className="text-xs text-accent font-medium hover:underline disabled:opacity-30 disabled:no-underline"
+              >
+                + Ajouter des vidéos
+              </button>
             </div>
-          )}
+
+            <div className="grid grid-cols-2 gap-3">
+              {mediaList.filter(m => m.type === 'video').map((media) => (
+                <div key={media.id} className="relative aspect-video bg-black rounded-xl overflow-hidden border border-foreground/10 group">
+                  <video 
+                    src={media.preview} 
+                    className="w-full h-full object-cover" 
+                    preload="metadata" 
+                    playsInline 
+                    muted 
+                  />
+                  
+                  {/* Progress overlay */}
+                  {media.status === 'uploading' && (
+                    <div className="absolute inset-0 bg-black/60 backdrop-blur-sm flex flex-col items-center justify-center p-3 text-white">
+                      <span className="text-[10px] uppercase font-bold tracking-widest mb-1.5 text-center">Upload Vidéo...</span>
+                      <div className="w-full bg-white/20 h-1.5 rounded-full overflow-hidden">
+                        <div className="bg-accent h-full transition-all duration-300" style={{ width: `${media.progress}%` }}></div>
+                      </div>
+                      <span className="text-[10px] font-mono mt-1">{media.progress}%</span>
+                    </div>
+                  )}
+
+                  {/* Error overlay */}
+                  {media.status === 'error' && (
+                    <div className="absolute inset-0 bg-red-950/80 backdrop-blur-sm flex flex-col items-center justify-center p-2 text-red-200 text-center">
+                      <span className="text-[10px] font-bold uppercase mb-1">Échec</span>
+                      <button 
+                        type="button" 
+                        onClick={() => media.file && startUpload(media.id, media.file, 'video')}
+                        className="text-[9px] underline uppercase tracking-wider font-semibold hover:text-white"
+                      >
+                        Réessayer
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Hover Delete Action */}
+                  {media.status !== 'uploading' && (
+                    <button 
+                      type="button"
+                      onClick={() => removeMedia(media.id)}
+                      className="absolute inset-0 bg-red-500/80 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <Trash2 size={18} />
+                    </button>
+                  )}
+                </div>
+              ))}
+
+              {mediaList.filter(m => m.type === 'video').length === 0 && (
+                <div 
+                  onClick={() => videoInputRef.current?.click()}
+                  className="col-span-2 border-2 border-dashed border-foreground/10 hover:border-accent hover:bg-accent/5 rounded-xl aspect-[4/1] flex flex-col items-center justify-center cursor-pointer transition-all text-foreground/40 gap-1.5"
+                >
+                  <Plus size={20} />
+                  <span className="text-xs font-medium">Ajouter une vidéo</span>
+                </div>
+              )}
+            </div>
+          </div>
+
           <input 
             type="file" 
-            ref={fileInputRef} 
+            ref={imageInputRef} 
             onChange={handleImageChange} 
             accept="image/*" 
+            multiple
+            className="hidden" 
+          />
+          <input 
+            type="file" 
+            ref={videoInputRef} 
+            onChange={handleVideoChange} 
+            accept="video/*" 
             multiple
             className="hidden" 
           />
@@ -363,10 +570,10 @@ export default function CreateArtworkModal({ onClose, artworkToEdit }: CreateArt
             </button>
             <button 
               onClick={(e) => handleSubmit(e as any)}
-              disabled={loading}
+              disabled={loading || isAnyUploading}
               className="flex-[2] py-4 px-6 bg-ink text-white rounded-xl text-sm font-bold uppercase tracking-widest shadow-xl hover:bg-accent transition-all disabled:opacity-50 flex items-center justify-center gap-2"
             >
-              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : (isEditMode ? "Mettre à jour" : "Publier l'œuvre")}
+              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : (isAnyUploading ? "Upload en cours..." : (isEditMode ? "Mettre à jour" : "Publier l'œuvre"))}
             </button>
           </div>
         </div>

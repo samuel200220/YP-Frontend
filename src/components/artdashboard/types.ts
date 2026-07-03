@@ -12,6 +12,7 @@ export type Work = {
   tags: string[];
   status?: 'DRAFT' | 'PUBLISHED' | 'ON_SALE' | 'SUSPENDED' | 'SOLD' | 'ARCHIVED' | 'DELETED';
   imageUrls?: string[];
+  videoUrls?: string[];
 };
 
 export type Article = {

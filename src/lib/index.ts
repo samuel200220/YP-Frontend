@@ -14,6 +14,7 @@ export type { ArtistResponse } from './models/ArtistResponse';
 export type { ArtistUpdateRequest } from './models/ArtistUpdateRequest';
 export { ArtworkCreateRequest } from './models/ArtworkCreateRequest';
 export type { ArtworkImageUploadResponse } from './models/ArtworkImageUploadResponse';
+export type { ArtworkVideoUploadResponse } from './models/ArtworkVideoUploadResponse';
 export { ArtworkResponse } from './models/ArtworkResponse';
 export type { AuthResponse } from './models/AuthResponse';
 export type { BuyerProfileResponse } from './models/BuyerProfileResponse';

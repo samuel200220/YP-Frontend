@@ -332,7 +332,7 @@ export default function ArtistDashboardPage() {
   const WORKS: Work[] = (worksData || []).map((w, index) => ({
     id: w.id!,
     title: w.title!,
-    type: w.imageUrls && w.imageUrls.length > 0 ? 'image' : 'video',
+    type: w.videoUrls && w.videoUrls.length > 0 ? 'video' : 'image',
     bg: GRADIENTS[index % GRADIENTS.length],
     likes: w.likeCount || 0,
     comments: 0,
@@ -342,6 +342,7 @@ export default function ArtistDashboardPage() {
     tags: w.tags || [],
     status: w.status,
     imageUrls: w.imageUrls || [],
+    videoUrls: w.videoUrls || [],
   }))
 
   const ARTICLES: Article[] = (articlesData || []).map((p, index) => ({

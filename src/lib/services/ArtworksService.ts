@@ -4,6 +4,7 @@
 /* eslint-disable */
 import type { ArtworkCreateRequest } from '../models/ArtworkCreateRequest';
 import type { ArtworkImageUploadResponse } from '../models/ArtworkImageUploadResponse';
+import type { ArtworkVideoUploadResponse } from '../models/ArtworkVideoUploadResponse';
 import type { ArtworkResponse } from '../models/ArtworkResponse';
 import type { CommentRequest } from '../models/CommentRequest';
 import type { CommentResponse } from '../models/CommentResponse';
@@ -302,5 +303,115 @@ export class ArtworksService {
             body: requestBody,
             mediaType: 'application/json',
         });
+    }
+
+    /**
+     * Uploader une vidéo d'oeuvre via le kernel
+     * @param formData
+     * @returns ArtworkVideoUploadResponse OK
+     * @throws ApiError
+     */
+    public static uploadArtworkVideo(
+        formData?: {
+            file: Blob;
+        },
+    ): CancelablePromise<ArtworkVideoUploadResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/artworks/videos/upload',
+            formData: formData,
+            mediaType: 'multipart/form-data',
+        });
+    }
+
+    /**
+     * Upload custom function using XMLHttpRequest to support upload progress tracking
+     */
+    public static async uploadFileWithProgress<T>(
+        url: string,
+        file: Blob,
+        onProgress: (percent: number) => void
+    ): Promise<T> {
+        return new Promise<T>(async (resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+            const fullUrl = `${OpenAPI.BASE || ''}${url}`;
+            
+            xhr.open('POST', fullUrl, true);
+
+            // Fetch Token
+            let token = '';
+            if (typeof OpenAPI.TOKEN === 'function') {
+                token = await (OpenAPI.TOKEN as any)();
+            } else if (typeof OpenAPI.TOKEN === 'string') {
+                token = OpenAPI.TOKEN;
+            }
+            if (token) {
+                xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+            }
+
+            // Fetch Headers
+            if (typeof OpenAPI.HEADERS === 'function') {
+                const headers = await (OpenAPI.HEADERS as any)();
+                if (headers) {
+                    for (const [key, value] of Object.entries(headers)) {
+                        xhr.setRequestHeader(key, value as string);
+                    }
+                }
+            } else if (OpenAPI.HEADERS) {
+                for (const [key, value] of Object.entries(OpenAPI.HEADERS)) {
+                    xhr.setRequestHeader(key, value as string);
+                }
+            }
+
+            xhr.upload.onprogress = (event) => {
+                if (event.lengthComputable) {
+                    const percent = Math.round((event.loaded / event.total) * 100);
+                    onProgress(percent);
+                }
+            };
+
+            xhr.onload = () => {
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    try {
+                        const response = JSON.parse(xhr.responseText);
+                        resolve(response);
+                    } catch (e) {
+                        resolve(xhr.responseText as any);
+                    }
+                } else {
+                    reject(new Error(`Upload failed with status: ${xhr.status} ${xhr.statusText}`));
+                }
+            };
+
+            xhr.onerror = () => {
+                reject(new Error('Network error during file upload'));
+            };
+
+            const formData = new FormData();
+            formData.append('file', file);
+            xhr.send(formData);
+        });
+    }
+
+    public static async uploadArtworkImageWithProgress(
+        file: Blob,
+        onProgress: (percent: number) => void
+    ): Promise<ArtworkImageUploadResponse> {
+        return this.uploadFileWithProgress<ArtworkImageUploadResponse>(
+            '/api/artworks/images/upload',
+            file,
+            onProgress
+        );
+    }
+
+    public static async uploadArtworkVideoWithProgress(
+        file: Blob,
+        onProgress: (percent: number) => void
+    ): Promise<ArtworkVideoUploadResponse> {
+        return this.uploadFileWithProgress<ArtworkVideoUploadResponse>(
+            '/api/artworks/videos/upload',
+            file,
+            onProgress
+        );
     }
 }

@@ -16,6 +16,7 @@ export type ArtworkResponse = {
     viewCount?: number;
     likeCount?: number;
     imageUrls?: Array<string>;
+    videoUrls?: Array<string>;
     publishedAt?: string;
     createdAt?: string;
 };

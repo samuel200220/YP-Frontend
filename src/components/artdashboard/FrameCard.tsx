@@ -3,6 +3,8 @@ import type { Work } from './types'
 
 export default function FrameCard({ work, onClick }: { work: Work; onClick: () => void }) {
   const mainImage = work.imageUrls?.[0]
+  const hasVideos = work.videoUrls && work.videoUrls.length > 0
+  const mainVideo = work.videoUrls?.[0]
 
   return (
     <div className="cursor-pointer group" onClick={onClick}>
@@ -17,6 +19,23 @@ export default function FrameCard({ work, onClick }: { work: Work; onClick: () =
                 sizes="(max-width: 768px) 50vw, 25vw"
                 className="object-cover transition-transform duration-700 hover:scale-[1.03]" 
               />
+            ) : mainVideo ? (
+              <div className="relative w-full h-full bg-black">
+                <video 
+                  src={mainVideo} 
+                  className="object-cover w-full h-full opacity-90 transition-transform duration-700 hover:scale-[1.03]" 
+                  preload="metadata" 
+                  muted 
+                  playsInline 
+                />
+                <div className="absolute inset-0 flex items-center justify-center bg-black/10">
+                  <div className="w-8 h-8 rounded-full bg-white/10 border border-white/20 flex items-center justify-center backdrop-blur-sm shadow-md">
+                    <svg className="w-3.5 h-3.5 text-white ml-0.5 fill-current" viewBox="0 0 24 24">
+                      <polygon points="5 3 19 12 5 21 5 3"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
             ) : (
               <div
                 className="absolute inset-0 flex items-center justify-center font-display text-xs text-white/80 text-center p-2"
@@ -42,12 +61,12 @@ export default function FrameCard({ work, onClick }: { work: Work; onClick: () =
               </span>
             </div>
             {/* video badge */}
-            {work.type === 'video' && (
-              <div className="absolute top-1.5 right-1.5 flex items-center gap-1 bg-black/60 text-white/80 text-[10px] px-1.5 py-0.5 rounded backdrop-blur-sm">
-                <svg className="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24">
+            {hasVideos && (
+              <div className="absolute top-2 right-2 flex items-center gap-1 bg-black/60 text-white/80 text-[9px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider backdrop-blur-sm">
+                <svg className="w-2.5 h-2.5 fill-current" viewBox="0 0 24 24">
                   <polygon points="5 3 19 12 5 21 5 3"/>
                 </svg>
-                {work.duration}
+                <span>Vidéo</span>
               </div>
             )}
           </div>

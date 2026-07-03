@@ -89,7 +89,7 @@ export function ArtistPublicSpace({ artist, slug }: ArtistPublicSpaceProps) {
   const WORKS: Work[] = (worksData || []).map((w, index) => ({
     id: w.id!,
     title: w.title!,
-    type: w.imageUrls && w.imageUrls.length > 0 ? 'image' : 'video',
+    type: (w.videoUrls && w.videoUrls.length > 0) ? 'video' : 'image',
     bg: GRADIENTS[index % GRADIENTS.length],
     likes: w.likeCount || 0,
     comments: 0,
@@ -98,6 +98,7 @@ export function ArtistPublicSpace({ artist, slug }: ArtistPublicSpaceProps) {
     desc: w.description || '',
     tags: w.tags || [],
     imageUrls: w.imageUrls || [],
+    videoUrls: w.videoUrls || [],
   }))
 
   const paginatedWorks = WORKS.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)

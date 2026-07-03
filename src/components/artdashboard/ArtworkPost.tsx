@@ -24,10 +24,67 @@ interface ArtworkPostProps {
   inlineComments?: boolean
 }
 
+function MediaCell({ item, alt, showPlayButton = true }: { item: { type: 'image' | 'video'; url: string }; alt: string; showPlayButton?: boolean }) {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  
+  if (item.type === 'image') {
+    return (
+      <SafeImage
+        src={item.url}
+        alt={alt}
+        fill
+        className="object-cover transition-transform duration-500 group-hover:scale-105"
+      />
+    )
+  } else {
+    return (
+      <div 
+        className="relative w-full h-full bg-black flex items-center justify-center group/cell overflow-hidden"
+        onMouseEnter={() => {
+          if (videoRef.current) {
+            videoRef.current.play().catch(() => {})
+          }
+        }}
+        onMouseLeave={() => {
+          if (videoRef.current) {
+            videoRef.current.pause()
+            videoRef.current.currentTime = 0
+          }
+        }}
+      >
+        <video
+          ref={videoRef}
+          src={item.url}
+          className="object-cover w-full h-full opacity-90 transition-transform duration-700 group-hover/cell:scale-105"
+          preload="metadata"
+          muted
+          playsInline
+          loop
+        />
+        {showPlayButton && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/15 group-hover/cell:bg-black/35 transition-colors duration-300">
+            <div className="w-10 h-10 rounded-full bg-white/20 border border-white/30 flex items-center justify-center backdrop-blur-md shadow-md transform group-hover/cell:scale-110 transition-all duration-300">
+              <svg className="w-4.5 h-4.5 text-white ml-0.5 fill-current" viewBox="0 0 24 24">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+            </div>
+          </div>
+        )}
+      </div>
+    )
+  }
+}
+
 export default function ArtworkPost({ work, artist, onClick, onDelete, onEdit, onSell, onChangeStatus, inlineComments = false }: ArtworkPostProps) {
   const t = useTranslations('Dashboard')
   const detailLink = `/${artist.slug || artist.username || 'gallery'}/gallery/${work.id}`
   const mainImage = work.imageUrls?.[0]
+  const hasVideos = work.videoUrls && work.videoUrls.length > 0
+  const mainVideo = work.videoUrls?.[0]
+  const mediaItems = [
+    ...(work.imageUrls || []).map(url => ({ type: 'image' as const, url })),
+    ...(work.videoUrls || []).map(url => ({ type: 'video' as const, url }))
+  ]
   const [liked, setLiked] = useState(false)
   const [likes, setLikes] = useState(work.likes)
   const [expanded, setExpanded] = useState(false)
@@ -128,8 +185,8 @@ export default function ArtworkPost({ work, artist, onClick, onDelete, onEdit, o
         )}
       </div>
 
-      {/* ── Image(s) ── */}
-      {work.imageUrls && work.imageUrls.length > 0 ? (
+      {/* ── Image(s) / Vidéo(s) ── */}
+      {mediaItems.length > 0 ? (
         <Link
           href={detailLink}
           className={`px-4 pb-3 ${onClick ? 'cursor-pointer' : ''}`}
@@ -140,45 +197,48 @@ export default function ArtworkPost({ work, artist, onClick, onDelete, onEdit, o
             }
           }}
         >
-          <div className="relative w-full aspect-[4/3] overflow-hidden rounded-xl border border-foreground/8 bg-foreground/[0.03]">
-            {work.imageUrls.length === 1 ? (
-              <SafeImage
-                src={work.imageUrls[0]}
-                alt={work.title}
-                fill
-                sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover"
-              />
-            ) : work.imageUrls.length === 2 ? (
+          <div className="relative w-full aspect-[4/3] overflow-hidden rounded-xl border border-foreground/8 bg-foreground/[0.03] group/video">
+            {hasVideos && (
+              <div className="absolute top-3 right-3 bg-black/60 text-white text-[9px] px-2.5 py-1 rounded-full uppercase tracking-widest font-bold backdrop-blur-md border border-white/10 z-10 flex items-center gap-1 shadow-md">
+                <svg className="w-2.5 h-2.5 fill-current" viewBox="0 0 24 24">
+                  <polygon points="5 3 19 12 5 21 5 3"/>
+                </svg>
+                <span>Vidéo</span>
+              </div>
+            )}
+
+            {mediaItems.length === 1 ? (
+              <MediaCell item={mediaItems[0]} alt={work.title} />
+            ) : mediaItems.length === 2 ? (
               <div className="grid grid-cols-2 h-full gap-1">
-                {work.imageUrls.map((url, i) => (
+                {mediaItems.map((item, i) => (
                   <div key={i} className="relative h-full">
-                    <SafeImage src={url} alt={`${work.title} ${i + 1}`} fill className="object-cover" />
+                    <MediaCell item={item} alt={`${work.title} ${i + 1}`} />
                   </div>
                 ))}
               </div>
-            ) : work.imageUrls.length === 3 ? (
+            ) : mediaItems.length === 3 ? (
               <div className="grid grid-cols-2 h-full gap-1">
                 <div className="relative h-full">
-                  <SafeImage src={work.imageUrls[0]} alt={`${work.title} 1`} fill className="object-cover" />
+                  <MediaCell item={mediaItems[0]} alt={`${work.title} 1`} />
                 </div>
                 <div className="grid grid-rows-2 h-full gap-1">
                   <div className="relative h-full">
-                    <SafeImage src={work.imageUrls[1]} alt={`${work.title} 2`} fill className="object-cover" />
+                    <MediaCell item={mediaItems[1]} alt={`${work.title} 2`} />
                   </div>
                   <div className="relative h-full">
-                    <SafeImage src={work.imageUrls[2]} alt={`${work.title} 3`} fill className="object-cover" />
+                    <MediaCell item={mediaItems[2]} alt={`${work.title} 3`} />
                   </div>
                 </div>
               </div>
             ) : (
               <div className="grid grid-cols-2 grid-rows-2 h-full gap-1">
-                {work.imageUrls.slice(0, 4).map((url, i) => (
+                {mediaItems.slice(0, 4).map((item, i) => (
                   <div key={i} className="relative h-full">
-                    <SafeImage src={url} alt={`${work.title} ${i + 1}`} fill className="object-cover" />
-                    {i === 3 && work.imageUrls!.length > 4 && (
-                      <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] flex items-center justify-center">
-                        <span className="text-white font-bold text-lg">+{work.imageUrls!.length - 4}</span>
+                    <MediaCell item={item} alt={`${work.title} ${i + 1}`} showPlayButton={i !== 3 || mediaItems.length <= 4} />
+                    {i === 3 && mediaItems.length > 4 && (
+                      <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] flex items-center justify-center z-10">
+                        <span className="text-white font-bold text-lg">+{mediaItems.length - 4}</span>
                       </div>
                     )}
                   </div>

@@ -37,7 +37,12 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
   const [updatingStatus, setUpdatingStatus] = useState(false)
   
   const item                  = dataset[idx] as any
-  const isVideo               = item.type === 'video'
+  const mediaItems = [
+    ...(item.imageUrls || (item.imageUrl ? [item.imageUrl] : [])).map((url: string) => ({ type: 'image' as const, url })),
+    ...(item.videoUrls || []).map((url: string) => ({ type: 'video' as const, url }))
+  ];
+
+  const currentMedia = mediaItems[currentImgIdx];
 
   // Fetch real comments
   const { data: realComments, isLoading: isCommentsLoading } = useQuery({
@@ -52,7 +57,7 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
     setMounted(true)
     setLiked(false)
     setLikes(item.likes)
-    setCurrentImgIdx(0) // Reset image index when switching artworks
+    setCurrentImgIdx(0) // Reset media index when switching artworks
     if (bodyRef.current) bodyRef.current.scrollTop = 0
   }, [idx, item])
 
@@ -60,14 +65,14 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
     const fn = (e: KeyboardEvent) => {
       if (e.key === 'Escape')     onClose()
       if (e.key === 'ArrowLeft') {
-        if (item.imageUrls && item.imageUrls.length > 1 && currentImgIdx > 0) {
+        if (mediaItems.length > 1 && currentImgIdx > 0) {
           setCurrentImgIdx(p => p - 1)
         } else {
           go(-1)
         }
       }
       if (e.key === 'ArrowRight') {
-        if (item.imageUrls && item.imageUrls.length > 1 && currentImgIdx < item.imageUrls.length - 1) {
+        if (mediaItems.length > 1 && currentImgIdx < mediaItems.length - 1) {
           setCurrentImgIdx(p => p + 1)
         } else {
           go(1)
@@ -87,9 +92,9 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
   }
 
   const goImg = (dir: number) => {
-    if (!item.imageUrls) return
+    if (mediaItems.length === 0) return
     const n = currentImgIdx + dir
-    if (n >= 0 && n < item.imageUrls.length) setCurrentImgIdx(n)
+    if (n >= 0 && n < mediaItems.length) setCurrentImgIdx(n)
   }
 
   const toggleLike = () => {
@@ -164,8 +169,8 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
               const dy = e.changedTouches[0].clientY - touchY.current;
               
               if (Math.abs(dx) > 50) {
-                // Horizontal swipe -> scroll images of the SAME artwork
-                if (item.imageUrls && item.imageUrls.length > 1) {
+                // Horizontal swipe -> scroll media of the SAME artwork
+                if (mediaItems.length > 1) {
                   goImg(dx > 0 ? -1 : 1)
                 }
               } else if (Math.abs(dy) > 50) {
@@ -182,10 +187,10 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
             )}
 
             {/* Background Blur Effect (Ultra-premium) */}
-            {item.imageUrls?.[currentImgIdx] && (
+            {currentMedia && currentMedia.type === 'image' && (
               <div className="absolute inset-0 z-0 overflow-hidden">
                 <Image 
-                  src={item.imageUrls[currentImgIdx]} 
+                  src={currentMedia.url} 
                   alt="" 
                   fill 
                   className="object-cover blur-[100px] scale-125 opacity-60 transition-all duration-1000" 
@@ -194,39 +199,50 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
               </div>
             )}
 
-            {/* Main Image Container */}
-            {item.imageUrls?.[currentImgIdx] ? (
+            {/* Main Media Container */}
+            {currentMedia ? (
               <div className="relative w-full h-full flex items-center justify-center overflow-hidden z-10 p-8">
-                <Image 
-                  key={item.imageUrls[currentImgIdx]}
-                  src={item.imageUrls[currentImgIdx]} 
-                  alt={item.title} 
-                  fill 
-                  sizes="50vw"
-                  className="object-contain p-4 drop-shadow-[0_20px_50px_rgba(0,0,0,0.3)] animate-in fade-in zoom-in-95 duration-500" 
-                />
+                {currentMedia.type === 'image' ? (
+                  <Image 
+                    key={currentMedia.url}
+                    src={currentMedia.url} 
+                    alt={item.title} 
+                    fill 
+                    sizes="50vw"
+                    className="object-contain p-4 drop-shadow-[0_20px_50px_rgba(0,0,0,0.3)] animate-in fade-in zoom-in-95 duration-500" 
+                  />
+                ) : (
+                  <video 
+                    key={currentMedia.url}
+                    src={currentMedia.url} 
+                    controls 
+                    playsInline 
+                    className="max-h-full max-w-full rounded-xl shadow-2xl z-20 animate-in fade-in zoom-in-95 duration-500" 
+                    preload="metadata"
+                  />
+                )}
                 
                 {/* Internal Navigation Buttons */}
-                {item.imageUrls.length > 1 && (
+                {mediaItems.length > 1 && (
                   <>
                     <button 
                       onClick={(e) => { e.stopPropagation(); goImg(-1); }}
                       disabled={currentImgIdx === 0}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white opacity-0 group-hover/img:opacity-100 transition-all hover:bg-white/20 disabled:hidden"
+                      className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white opacity-0 group-hover/img:opacity-100 transition-all hover:bg-white/20 disabled:hidden z-30"
                     >
                       <svg viewBox="0 0 24 24" className="w-5 h-5"><polyline points="15 18 9 12 15 6" fill="none" stroke="currentColor" strokeWidth={2.5} /></svg>
                     </button>
                     <button 
                       onClick={(e) => { e.stopPropagation(); goImg(1); }}
-                      disabled={currentImgIdx === item.imageUrls.length - 1}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white opacity-0 group-hover/img:opacity-100 transition-all hover:bg-white/20 disabled:hidden"
+                      disabled={currentImgIdx === mediaItems.length - 1}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white opacity-0 group-hover/img:opacity-100 transition-all hover:bg-white/20 disabled:hidden z-30"
                     >
                       <svg viewBox="0 0 24 24" className="w-5 h-5"><polyline points="9 6 15 12 9 18" fill="none" stroke="currentColor" strokeWidth={2.5} /></svg>
                     </button>
                     
                     {/* Dots Indicators */}
-                    <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-1.5 z-20">
-                      {item.imageUrls.map((_: any, i: number) => (
+                    <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-1.5 z-30">
+                      {mediaItems.map((_: any, i: number) => (
                         <div 
                           key={i} 
                           className={`h-1 rounded-full transition-all duration-300 ${i === currentImgIdx ? 'w-6 bg-white' : 'w-1.5 bg-white/30'}`} 
@@ -243,18 +259,8 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
               </div>
             )}
 
-            {isVideo && (
-              <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
-                <div className="w-16 h-16 rounded-full bg-white/10 border-2 border-white/20 flex items-center justify-center backdrop-blur-md shadow-2xl">
-                  <svg className="w-7 h-7 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
-                    <polygon points="5 3 19 12 5 21 5 3"/>
-                  </svg>
-                </div>
-              </div>
-            )}
-            
             <div className="absolute top-4 left-4 bg-black/40 text-white/90 text-[10px] px-3 py-1 rounded-full uppercase tracking-[0.2em] backdrop-blur-md border border-white/10 z-20 font-bold">
-              {isVideo ? '▶ Vidéo' : 'Œuvre'}
+              {currentMedia?.type === 'video' ? '▶ Vidéo' : 'Œuvre'}
             </div>
           </div>
 

@@ -10,6 +10,7 @@ export type ArtworkCreateRequest = {
     dimensions?: string;
     tags?: Array<string>;
     imageUrls?: Array<string>;
+    videoUrls?: Array<string>;
 };
 export namespace ArtworkCreateRequest {
     export enum technique {

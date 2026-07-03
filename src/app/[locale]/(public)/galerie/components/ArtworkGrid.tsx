@@ -33,7 +33,7 @@ function ArtworkPostWithArtist({ artwork, index, artistData, locale, artistFallb
     const work: Work = {
         id: artwork.id!,
         title: artwork.title!,
-        type: artwork.imageUrls && artwork.imageUrls.length > 0 ? 'image' : 'video',
+        type: (artwork.videoUrls && artwork.videoUrls.length > 0) ? 'video' : 'image',
         bg: GRADIENTS[index % GRADIENTS.length],
         likes: artwork.likeCount || 0,
         comments: 0,
@@ -44,6 +44,7 @@ function ArtworkPostWithArtist({ artwork, index, artistData, locale, artistFallb
         desc: artwork.description || '',
         tags: artwork.tags || [],
         imageUrls: artwork.imageUrls || [],
+        videoUrls: artwork.videoUrls || [],
         // pas de status → pas de badge
     }
 
@@ -107,7 +108,7 @@ export default function ArtworkGrid({ artworks, isLoading }: ArtworkGridProps) {
                     return {
                         id: artwork.id!,
                         title: artwork.title!,
-                        type: artwork.imageUrls && artwork.imageUrls.length > 0 ? 'image' : 'video',
+                        type: (artwork.videoUrls && artwork.videoUrls.length > 0) ? 'video' : 'image',
                         bg: GRADIENTS[i % GRADIENTS.length],
                         likes: artwork.likeCount || 0,
                         comments: 0,
@@ -118,6 +119,7 @@ export default function ArtworkGrid({ artworks, isLoading }: ArtworkGridProps) {
                         desc: artwork.description || '',
                         tags: artwork.tags || [],
                         imageUrls: artwork.imageUrls || [],
+                        videoUrls: artwork.videoUrls || [],
                     };
                 });
                 setModal({ dataset, index: e.detail.index });
