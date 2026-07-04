@@ -114,6 +114,10 @@ export default function Navbar() {
               {t("collection")}
               <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-accent group-hover:w-full transition-all"></span>
             </Link>
+            <Link href="/atelier" className="hover:text-accent transition-colors relative group">
+              {t("atelier")}
+              <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-accent group-hover:w-full transition-all"></span>
+            </Link>
             <Link href="/artists" className="hover:text-accent transition-colors relative group">
               {t("artists")}
               <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-accent group-hover:w-full transition-all"></span>

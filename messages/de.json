@@ -3,6 +3,7 @@
     "brand": "YowPainter"
   },
   "Navigation": {
+    "atelier": "Atelier",
     "collection": "Sammlung",
     "artists": "Kuenstler",
     "events": "Events",
