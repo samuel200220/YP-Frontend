@@ -125,6 +125,20 @@
     "description": "Coulisses, nouveautes et inspirations des createurs de la plateforme.",
     "cta": "Voir toutes les actualites"
   },
+  "LandingAtelier": {
+    "eyebrow": "Apprentissage",
+    "titleMain": "L'Art s'",
+    "titleAccent": "apprend.",
+    "subtitle": "Fiches, techniques et parcours pour progresser a votre rythme.",
+    "description": "Passionne de peinture ? Plongez dans notre atelier numerique : fiches pratiques, roadmaps guidees et outils interactifs pour transformer votre curiosite en maitrise.",
+    "feature1": "Fiches techniques",
+    "feature2": "Parcours guides",
+    "feature3": "Canvas interactif",
+    "cta": "Entrer dans l'atelier",
+    "handAlt": "Main d'artiste couverte de peinture",
+    "brushesAlt": "Pinceaux de peinture",
+    "sideLabel": "Creative Workshop"
+  },
   "AllActu": {
     "metadataTitle": "Actualites | YowPainter",
     "metadataDescription": "Decouvrez toutes les actualites et coulisses des artistes YowPainter.",

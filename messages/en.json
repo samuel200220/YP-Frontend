@@ -125,6 +125,20 @@
     "description": "Behind the scenes, updates, and inspiration from creators across the platform.",
     "cta": "See all news"
   },
+  "LandingAtelier": {
+    "eyebrow": "Learning",
+    "titleMain": "Art is",
+    "titleAccent": "learned.",
+    "subtitle": "Guides, techniques and paths to progress at your own pace.",
+    "description": "Passionate about painting? Step into our digital studio: practical guides, guided roadmaps and interactive tools to turn curiosity into mastery.",
+    "feature1": "Technique guides",
+    "feature2": "Guided paths",
+    "feature3": "Interactive canvas",
+    "cta": "Enter the studio",
+    "handAlt": "Artist hand covered in paint",
+    "brushesAlt": "Paint brushes",
+    "sideLabel": "Creative Workshop"
+  },
   "AllActu": {
     "metadataTitle": "News | YowPainter",
     "metadataDescription": "Discover all news and behind-the-scenes from YowPainter artists.",

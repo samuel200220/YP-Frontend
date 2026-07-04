@@ -125,6 +125,20 @@
     "description": "Hinter den Kulissen, Neuigkeiten und Inspiration von Kreativen auf der Plattform.",
     "cta": "Alle Neuigkeiten ansehen"
   },
+  "LandingAtelier": {
+    "eyebrow": "Lernen",
+    "titleMain": "Kunst wird",
+    "titleAccent": "gelernt.",
+    "subtitle": "Anleitungen, Techniken und Lernpfade in Ihrem eigenen Tempo.",
+    "description": "Leidenschaftlich fuer Malerei? Tauchen Sie in unser digitales Atelier ein: praktische Anleitungen, gefuehrte Roadmaps und interaktive Werkzeuge.",
+    "feature1": "Technik-Anleitungen",
+    "feature2": "Gefuehrte Pfade",
+    "feature3": "Interaktive Leinwand",
+    "cta": "Atelier betreten",
+    "handAlt": "Kuenstlerhand mit Farbe",
+    "brushesAlt": "Malpinsel",
+    "sideLabel": "Creative Workshop"
+  },
   "AllActu": {
     "metadataTitle": "Neuigkeiten | YowPainter",
     "metadataDescription": "Entdecken Sie alle Neuigkeiten und Hintergruende der YowPainter-Kuenstler.",

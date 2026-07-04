@@ -3,6 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { LandingArtists } from "@/components/layout/LandingArtists";
 import { LandingNews } from "@/components/layout/LandingNews";
 import { LandingAcquisitions } from "@/components/layout/LandingAcquisitions";
+import { LandingAtelier } from "@/components/layout/LandingAtelier";
 import { useTranslations } from "next-intl";
 
 export default function Home() {
@@ -99,22 +100,16 @@ export default function Home() {
           {/* Composition Image Héro (Audacieuse) */}
           <div className="w-full lg:w-1/2 relative h-[600px] lg:h-[800px] mt-12 lg:mt-0 flex items-center justify-center reveal reveal-delay-2">
 
-            {/* L'image principale (Brush Border & Floating) */}
-            <div className="relative w-[340px] md:w-[450px] aspect-[3/4] art-frame bg-white p-4 lg:p-6 z-20 parallax-slow shadow-[30px_30px_80px_rgba(0,0,0,0.1)]">
-              <div className="relative w-full h-full bg-foreground/5 overflow-hidden">
-                <Image
-                  src="/images/african-art-v2.png"
-                  alt={t("masterpieceAlt")}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 450px"
-                  className="object-cover transition-transform duration-[3s] hover:scale-110"
-                  priority
-                />
-              </div>
-              {/* Annotation manuscrite factice */}
-              <div className="absolute -bottom-12 -right-8 font-serif italic text-accent/60 text-lg rotate-[-5deg] select-none">
-                {t("annotation")}
-              </div>
+            {/* Illustration héro (PNG transparent) */}
+            <div className="relative w-[380px] md:w-[520px] aspect-[3/4] z-20 parallax-slow">
+              <Image
+                src="/images/fondlanding-removebg-preview.png"
+                alt={t("masterpieceAlt")}
+                fill
+                sizes="(max-width: 768px) 100vw, 520px"
+                className="object-contain"
+                priority
+              />
             </div>
 
             {/* Forme géométrique décalée */}
@@ -140,6 +135,9 @@ export default function Home() {
 
       {/* ACTUALITÉS : Fil d'Ariane & Carrousel */}
       <LandingNews />
+
+      {/* ATELIER : Invitation à l'apprentissage */}
+      <LandingAtelier />
 
       {/* 3. LE HUB DES ARTISTES: Présentation solennelle & Annuaire */}
       <section className="relative z-10 w-full bg-foreground text-background mt-24 py-20 px-6 sm:px-12 overflow-hidden">
