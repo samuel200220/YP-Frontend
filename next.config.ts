@@ -32,7 +32,7 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'yowpainter-backend.onrender.com',
+        hostname: 'yowpainter-backend-lpbz.onrender.com',
         pathname: '/**',
       },
     ],
@@ -41,7 +41,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/api/files/:path*',
-        destination: `${process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'development' ? 'http://localhost:8090' : 'https://yowpainter-backend.onrender.com')}/api/files/:path*`,
+        destination: `${process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'development' ? 'http://localhost:8090' : 'https://yowpainter-backend-lpbz.onrender.com')}/api/files/:path*`,
       },
     ];
   },
