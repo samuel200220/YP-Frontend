@@ -101,13 +101,18 @@ export function ArtistPublicSpace({ artist, slug }: ArtistPublicSpaceProps) {
     videoUrls: w.videoUrls || [],
   }))
 
+  const upcomingEvents = (events || []).filter((e) => {
+    const end = e.endDateTime ?? e.startDateTime
+    return end != null && new Date(end) > new Date()
+  })
+
   const paginatedWorks = WORKS.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
   const paginatedProducts = (products || []).slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
-  const paginatedEvents = (events || []).slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
+  const paginatedEvents = upcomingEvents.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
 
   const totalPagesWorks = Math.ceil(WORKS.length / ITEMS_PER_PAGE)
   const totalPagesProducts = Math.ceil((products || []).length / ITEMS_PER_PAGE)
-  const totalPagesEvents = Math.ceil((events || []).length / ITEMS_PER_PAGE)
+  const totalPagesEvents = Math.ceil(upcomingEvents.length / ITEMS_PER_PAGE)
 
   return (
     <div className="w-full">
@@ -278,14 +283,14 @@ export function ArtistPublicSpace({ artist, slug }: ArtistPublicSpaceProps) {
              <div className="flex items-center gap-6 mb-12">
               <h2 className="font-serif text-3xl md:text-4xl font-medium tracking-tight">{t('artistEvents')}</h2>
               <div className="h-[1px] flex-1 bg-foreground/10"></div>
-              <span className="text-xs uppercase tracking-widest font-bold text-foreground/40">{(events || []).length} {t('dates')}</span>
+              <span className="text-xs uppercase tracking-widest font-bold text-foreground/40">{upcomingEvents.length} {t('dates')}</span>
             </div>
 
             {isLoadingEvents ? (
               <div className="grid grid-cols-1 gap-10">
                 {Array.from({ length: 2 }).map((_, i) => <Skeleton key={i} className="h-[350px] w-full" />)}
               </div>
-            ) : events && events.length > 0 ? (
+            ) : upcomingEvents.length > 0 ? (
               <>
                 <div className="grid grid-cols-1 gap-10 md:gap-12">
                   {paginatedEvents.map((event) => (
