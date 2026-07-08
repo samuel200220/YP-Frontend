@@ -195,43 +195,7 @@ export default function RegisterPage() {
               </div>
             )}
 
-            {/* Avatar Upload */}
-            <div className="flex flex-col items-center gap-4 mb-8">
-              <div className="relative group">
-                <div className="relative w-32 h-32 rounded-full border-2 border-dashed border-foreground/10 flex items-center justify-center overflow-hidden bg-foreground/5 transition-all group-hover:border-accent">
-                  {avatarPreview ? (
-                    <Image src={avatarPreview} alt={t("previewAlt")} fill sizes="128px" className="object-cover" />
-                  ) : (
-                    <Camera className="text-foreground/20 group-hover:text-accent transition-colors" size={40} />
-                  )}
-                </div>
-                {avatarPreview ? (
-                  <button
-                    type="button"
-                    onClick={removeAvatar}
-                    className="absolute -top-1 -right-1 bg-rose-500 text-white rounded-full p-1 shadow-lg hover:scale-110 transition-transform"
-                  >
-                    <X size={16} />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="absolute -bottom-1 -right-1 bg-accent text-white rounded-full p-2 shadow-lg hover:scale-110 transition-transform"
-                  >
-                    <Camera size={16} />
-                  </button>
-                )}
-              </div>
-              <input
-                type="file"
-                ref={fileInputRef}
-                onChange={handleAvatarChange}
-                accept="image/*"
-                className="hidden"
-              />
-              <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-foreground/30">{t("profilePhoto")}</p>
-            </div>
+           
 
             <div className="grid grid-cols-2 gap-6">
               <div className="space-y-2 group">
