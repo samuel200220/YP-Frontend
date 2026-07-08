@@ -20,6 +20,13 @@ export default function CreateEventModal({ onClose, eventToEdit }: CreateEventMo
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [mounted, setMounted] = useState(false);
+
+  const toLocalDateTimeString = (dateStr: string) => {
+    if (!dateStr) return "";
+    const date = new Date(dateStr);
+    const tzOffset = date.getTimezoneOffset() * 60000;
+    return new Date(date.getTime() - tzOffset).toISOString().slice(0, 16);
+  };
   
   const [name, setName] = useState(eventToEdit?.name || "");
   const [description, setDescription] = useState(eventToEdit?.description || "");
@@ -28,10 +35,10 @@ export default function CreateEventModal({ onClose, eventToEdit }: CreateEventMo
     eventToEdit?.type || "EXHIBITION"
   );
   const [startDateTime, setStartDateTime] = useState(
-    eventToEdit?.startDateTime ? new Date(eventToEdit.startDateTime).toISOString().slice(0, 16) : ""
+    eventToEdit?.startDateTime ? toLocalDateTimeString(eventToEdit.startDateTime) : ""
   );
   const [endDateTime, setEndDateTime] = useState(
-    eventToEdit?.endDateTime ? new Date(eventToEdit.endDateTime).toISOString().slice(0, 16) : ""
+    eventToEdit?.endDateTime ? toLocalDateTimeString(eventToEdit.endDateTime) : ""
   );
   const [maxCapacity, setMaxCapacity] = useState<number | string>(eventToEdit?.maxCapacity !== undefined ? eventToEdit.maxCapacity : "");
   const [ticketPrice, setTicketPrice] = useState<number | string>(eventToEdit?.ticketPrice !== undefined ? eventToEdit.ticketPrice : 0);
@@ -69,8 +76,23 @@ export default function CreateEventModal({ onClose, eventToEdit }: CreateEventMo
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    console.log("[CreateEventModal] handleSubmit - Date Tracing:");
+    console.log("- input startDateTime (valeur du champ):", startDateTime);
+    console.log("- input endDateTime (valeur du champ):", endDateTime);
+    
+    const parsedStartDate = new Date(startDateTime);
+    const parsedEndDate = new Date(endDateTime);
+    console.log("- Date objet startDateTime:", parsedStartDate.toString());
+    console.log("- Date objet endDateTime:", parsedEndDate.toString());
+    console.log("- Timezone Offset (minutes):", parsedStartDate.getTimezoneOffset());
+    
+    const isoStart = parsedStartDate.toISOString();
+    const isoEnd = parsedEndDate.toISOString();
+    console.log("- startDateTime après toISOString():", isoStart);
+    console.log("- endDateTime après toISOString():", isoEnd);
+
     // Basic date validation
-    if (new Date(startDateTime) >= new Date(endDateTime)) {
+    if (parsedStartDate >= parsedEndDate) {
       setError("La date de fin doit être après la date de début.");
       return;
     }
@@ -90,14 +112,16 @@ export default function CreateEventModal({ onClose, eventToEdit }: CreateEventMo
       const requestBody: EventCreateRequest = {
         name,
         type,
-        startDateTime: new Date(startDateTime).toISOString(),
-        endDateTime: new Date(endDateTime).toISOString(),
+        startDateTime: isoStart,
+        endDateTime: isoEnd,
         description: description.trim() || undefined,
         location: location.trim() || undefined,
         posterUrl: finalImageUrl || undefined,
         maxCapacity: maxCapacity !== "" ? Number(maxCapacity) : 0,
         ticketPrice: ticketPrice !== "" ? Number(ticketPrice) : 0,
       };
+
+      console.log("- JSON envoyé au backend:", JSON.stringify(requestBody, null, 2));
 
       if (isEditMode) {
         await EventsService.updateEvent(eventToEdit.id, requestBody);

@@ -17,5 +17,7 @@ export type AuthResponse = {
     organizationId?: string;
     organizations?: Array<OrganizationAccessResponse>;
     imageURL?: string;
+    registrationStatus?: string;
+    emailVerified?: boolean;
 };
 

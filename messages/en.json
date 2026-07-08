@@ -220,6 +220,7 @@
     "uploadError": "Image upload failed. Please try again.",
     "toastSuccess": "Welcome to YowPainter!",
     "toastDescription": "Your {role} account has been created.",
+    "toastDescriptionVerifyEmail": "Your account has been created. Please check your email to activate it.",
     "artistAccount": "artist",
     "collectorAccount": "collector",
     "fallbackError": "An error occurred.",
@@ -657,5 +658,28 @@
     "suspend": "Suspend",
     "statusUpdated": "Status updated",
     "statusError": "Update failed"
+  },
+  "RegisterSuccess": {
+    "title": "Registration Successful",
+    "successMessage": "Your account has been created successfully.",
+    "explanation": "We have sent a verification email to your address. Please click the link in the email to activate your account.",
+    "backToLogin": "I have verified my email",
+    "resendEmail": "Resend Email",
+    "toastResendSuccess": "A new verification email has been sent."
+  },
+  "EmailVerification": {
+    "successTitle": "Email Address Verified",
+    "successSubtitle": "Your account is now active.",
+    "successDescription": "You can now log in to YowPainter.",
+    "alreadyVerifiedTitle": "Email Already Verified",
+    "alreadyVerifiedDescription": "This email address has already been confirmed. You can log in to your account.",
+    "expiredTitle": "Verification Link Expired",
+    "expiredDescription": "The verification link has expired. Please log in again to receive a new one.",
+    "invalidTitle": "Invalid Link",
+    "invalidDescription": "The verification token is invalid or has already been used.",
+    "networkErrorTitle": "Connection Error",
+    "networkErrorDescription": "A connection error occurred. Please verify your internet connection and try again.",
+    "buttonLogin": "Log In",
+    "buttonHome": "Back to Home"
   }
 }

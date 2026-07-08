@@ -95,14 +95,22 @@ export default function RegisterPage() {
         throw new Error(getApiErrorMessage(regErr));
       }
 
-      // Final refresh to ensure dashboard has the latest data
-      await useAuthStore.getState().refreshProfile();
+      if (authResponse.registrationStatus === "PENDING_EMAIL") {
+        toast.success(
+          t("toastSuccess"),
+          t("toastDescriptionVerifyEmail")
+        );
+        router.push(`/register/success?email=${encodeURIComponent(formData.email)}&role=${authResponse.role}`);
+      } else {
+        // Final refresh to ensure dashboard has the latest data
+        await useAuthStore.getState().refreshProfile();
 
-      toast.success(
-        t("toastSuccess"),
-        t("toastDescription", { role: role === 'ARTIST' ? t("artistAccount") : t("collectorAccount") })
-      );
-      router.push(getDashboardRoute(authResponse.role));
+        toast.success(
+          t("toastSuccess"),
+          t("toastDescription", { role: role === 'ARTIST' ? t("artistAccount") : t("collectorAccount") })
+        );
+        router.push(getDashboardRoute(authResponse.role));
+      }
     } catch (err: any) {
       const message = err.message || t("fallbackError");
       setError(message);

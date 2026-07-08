@@ -220,6 +220,7 @@
     "uploadError": "Echec de l'envoi de l'image. Veuillez reessayer.",
     "toastSuccess": "Bienvenue sur YowPainter !",
     "toastDescription": "Votre compte {role} a ete cree.",
+    "toastDescriptionVerifyEmail": "Votre compte a ete cree. Veuillez verifier votre e-mail pour l'activer.",
     "artistAccount": "d'artiste",
     "collectorAccount": "de collectionneur",
     "fallbackError": "Une erreur est survenue.",
@@ -657,5 +658,28 @@
     "suspend": "Suspendre",
     "statusUpdated": "Statut mis à jour",
     "statusError": "Erreur de mise à jour"
+  },
+  "RegisterSuccess": {
+    "title": "Inscription réussie",
+    "successMessage": "Votre compte a été créé avec succès.",
+    "explanation": "Nous avons envoyé un e-mail de vérification à votre adresse. Veuillez cliquer sur le lien contenu dans cet e-mail afin d'activer votre compte.",
+    "backToLogin": "J'ai vérifié mon e-mail",
+    "resendEmail": "Renvoyer l'e-mail",
+    "toastResendSuccess": "Un nouvel e-mail de vérification a été envoyé."
+  },
+  "EmailVerification": {
+    "successTitle": "Adresse e-mail vérifiée",
+    "successSubtitle": "Votre compte est maintenant activé.",
+    "successDescription": "Vous pouvez désormais vous connecter à YowPainter.",
+    "alreadyVerifiedTitle": "E-mail déjà vérifié",
+    "alreadyVerifiedDescription": "Cette adresse e-mail a déjà été confirmée. Vous pouvez vous connecter à votre compte.",
+    "expiredTitle": "Lien de vérification expiré",
+    "expiredDescription": "Le lien de vérification a expiré. Veuillez vous reconnecter pour en recevoir un nouveau.",
+    "invalidTitle": "Lien invalide",
+    "invalidDescription": "Le jeton de vérification n'est pas valide ou a déjà été utilisé.",
+    "networkErrorTitle": "Erreur de connexion",
+    "networkErrorDescription": "Une erreur s'est produite lors de la connexion au serveur. Veuillez réessayer.",
+    "buttonLogin": "Se connecter",
+    "buttonHome": "Retour à l'accueil"
   }
 }

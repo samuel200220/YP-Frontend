@@ -21,6 +21,11 @@ export interface ExtendedAuthResponse extends AuthResponse {
     slug?: string;
     bio?: string;
     profilePictureUrl?: string;
+    canAccessDashboard?: boolean;
+    pendingReason?: string;
+    nextAction?: string;
+    refreshAllowed?: boolean;
+    kernelVerificationUrl?: string;
 }
 
 interface AuthState {
@@ -170,6 +175,42 @@ export const useAuthStore = create<AuthState>()(
                 try {
                     if (user.role === 'ROLE_ARTIST') {
                         const profile = await ArtistsService.getMyProfile();
+                        const status = profile.status || 'ORGANIZATION_VALIDATION_REQUIRED';
+                        
+                        let canAccessDashboard = true;
+                        let pendingReason: string | undefined = undefined;
+                        let nextAction: string | undefined = undefined;
+                        let refreshAllowed = true;
+                        let kernelVerificationUrl: string | undefined = undefined;
+
+                        if (status === 'PENDING_EMAIL') {
+                            canAccessDashboard = false;
+                            pendingReason = 'EMAIL_NOT_VERIFIED';
+                            nextAction = 'VERIFY_EMAIL';
+                            refreshAllowed = true;
+                            kernelVerificationUrl = 'https://kernel-core.yowyob.com';
+                        } else if (status === 'EMAIL_VERIFIED') {
+                            canAccessDashboard = false;
+                            pendingReason = 'ORGANIZATION_NOT_CREATED';
+                            nextAction = 'WAIT_ORGANIZATION_VALIDATION';
+                            refreshAllowed = true;
+                        } else if (status === 'ORGANIZATION_VALIDATION_REQUIRED' || status === 'PENDING_APPROVAL') {
+                            canAccessDashboard = false;
+                            pendingReason = 'ORGANIZATION_PENDING_VALIDATION';
+                            nextAction = 'WAIT_ORGANIZATION_VALIDATION';
+                            refreshAllowed = true;
+                        } else if (status === 'ORGANIZATION_REJECTED' || status === 'REJECTED') {
+                            canAccessDashboard = false;
+                            pendingReason = 'ORGANIZATION_REJECTED';
+                            nextAction = 'CONTACT_SUPPORT';
+                            refreshAllowed = false;
+                        } else if (status === 'ORGANIZATION_SUSPENDED' || status === 'SUSPENDED') {
+                            canAccessDashboard = false;
+                            pendingReason = 'ORGANIZATION_SUSPENDED';
+                            nextAction = 'CONTACT_SUPPORT';
+                            refreshAllowed = false;
+                        }
+
                         set((state) => ({
                             user: {
                                 ...state.user,
@@ -180,6 +221,12 @@ export const useAuthStore = create<AuthState>()(
                                 artistName: profile.artistName ?? state.user?.artistName,
                                 bio: profile.bio ?? state.user?.bio,
                                 slug: profile.slug ?? state.user?.slug,
+                                registrationStatus: status === 'PENDING_APPROVAL' ? 'ORGANIZATION_VALIDATION_REQUIRED' : status,
+                                canAccessDashboard,
+                                pendingReason,
+                                nextAction,
+                                refreshAllowed,
+                                kernelVerificationUrl,
                             },
                         }));
                     } else {

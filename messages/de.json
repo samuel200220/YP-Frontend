@@ -220,6 +220,7 @@
     "uploadError": "Das Bild konnte nicht hochgeladen werden. Bitte versuchen Sie es erneut.",
     "toastSuccess": "Willkommen bei YowPainter!",
     "toastDescription": "Ihr {role}-Konto wurde erstellt.",
+    "toastDescriptionVerifyEmail": "Ihr Konto wurde erstellt. Bitte überprüfen Sie Ihre E-Mail, um es zu aktivieren.",
     "artistAccount": "Kuenstler",
     "collectorAccount": "Sammler",
     "fallbackError": "Ein Fehler ist aufgetreten.",
@@ -657,5 +658,28 @@
     "suspend": "Suspendieren",
     "statusUpdated": "Status aktualisiert",
     "statusError": "Aktualisierung fehlgeschlagen"
+  },
+  "RegisterSuccess": {
+    "title": "Registrierung erfolgreich",
+    "successMessage": "Ihr Konto wurde erfolgreich erstellt.",
+    "explanation": "Wir haben eine Bestätigungs-E-Mail an Ihre Adresse gesendet. Bitte klicken Sie auf den Link in der E-Mail, um Ihr Konto zu aktivieren.",
+    "backToLogin": "Ich habe meine E-Mail bestätigt",
+    "resendEmail": "E-Mail erneut senden",
+    "toastResendSuccess": "Eine neue Bestätigungs-E-Mail wurde gesendet."
+  },
+  "EmailVerification": {
+    "successTitle": "E-Mail-Adresse bestätigt",
+    "successSubtitle": "Ihr Konto ist jetzt aktiv.",
+    "successDescription": "Sie können sich jetzt bei YowPainter anmelden.",
+    "alreadyVerifiedTitle": "E-Mail bereits bestätigt",
+    "alreadyVerifiedDescription": "Diese E-Mail-Adresse wurde bereits bestätigt. Sie können sich bei Ihrem Konto anmelden.",
+    "expiredTitle": "Bestätigungslink abgelaufen",
+    "expiredDescription": "Der Bestätigungslink ist abgelaufen. Bitte melden Sie sich erneut an, um einen neuen zu erhalten.",
+    "invalidTitle": "Ungültiger Link",
+    "invalidDescription": "Das Bestätigungstoken ist ungültig oder wurde bereits verwendet.",
+    "networkErrorTitle": "Verbindungsfehler",
+    "networkErrorDescription": "Ein Verbindungsfehler ist aufgetreten. Bitte überprüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
+    "buttonLogin": "Anmelden",
+    "buttonHome": "Zurück zur Startseite"
   }
 }
