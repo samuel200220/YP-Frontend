@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Calendar, MapPin, Users, User, ArrowLeft, Clock, Share2 } from 'lucide-react';
 import { getEventById } from '@/lib/api/events';
 import { TicketReservation } from '@/components/events/TicketReservation';
+import EventLocationMap from '@/components/events/EventLocationMap';
 import { MyTickets } from '@/components/events/MyTickets';
 import { AnimatedBlob } from '@/components/ui/AnimatedBlob';
 import type { Metadata } from 'next';
@@ -172,6 +173,10 @@ export default async function EventDetailPage({ params }: EventPageProps) {
                                                 <p className="text-sm text-foreground/50 italic mt-1">{event.locationType === 'VIRTUAL' ? 'Salon Virtuel YP' : 'Galerie Physique'}</p>
                                             </div>
                                         </div>
+
+                                        {event.latitude != null && event.longitude != null && (
+                                            <EventLocationMap latitude={event.latitude} longitude={event.longitude} label={event.location} />
+                                        )}
 
                                         <div className="flex gap-6">
                                             <div className="w-14 h-14 rounded-2xl bg-foreground/5 flex items-center justify-center flex-shrink-0">

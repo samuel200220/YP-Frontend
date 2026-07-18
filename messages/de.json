@@ -182,7 +182,20 @@
     "doNotCloseWindow": "Schließen Sie dieses Fenster nicht",
     "secureTicketSent": "Ein sicheres Ticket wird Ihnen sofort zugesandt",
     "namePlaceholder": "Z. B. Max Mustermann",
-    "fillRequiredFields": "Bitte füllen Sie alle Pflichtfelder aus"
+    "fillRequiredFields": "Bitte füllen Sie alle Pflichtfelder aus",
+    "locationLabel": "Ort",
+    "searchAddress": "Adresse suchen",
+    "searchPlaceholder": "z. B. Galerie für moderne Kunst, Yaoundé",
+    "searchButton": "Suchen",
+    "searching": "Suche läuft…",
+    "noResults": "Keine Ergebnisse",
+    "pickOnMap": "Auf die Karte klicken, um die Markierung anzupassen",
+    "coordinates": "Koordinaten",
+    "locationOnMap": "Standort",
+    "getDirections": "Route",
+    "viewOnGoogle": "Google Maps",
+    "viewOnOsm": "OpenStreetMap",
+    "mapLoading": "Karte wird geladen…"
   },
   "Shop": {
     "eyebrow": "YowPainter Fine Art Store",
@@ -602,7 +615,10 @@
     "buyer": "Käufer",
     "amount": "Betrag",
     "orderTitle": "Bestellung",
-    "sold": "Sold"
+    "sold": "Sold",
+    "close": "Schließen",
+    "artistSpace": "Künstlerbereich",
+    "buyerSpace": "Käuferbereich"
   },
   "Chat": {
     "messaging": "Nachrichten",
@@ -682,5 +698,68 @@
     "networkErrorDescription": "Ein Verbindungsfehler ist aufgetreten. Bitte überprüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
     "buttonLogin": "Anmelden",
     "buttonHome": "Zurück zur Startseite"
+  },
+  "Faq": {
+    "eyebrow": "Häufig gestellte Fragen",
+    "title": "Alles, was Sie wissen müssen",
+    "subtitle": "Antworten auf die häufigsten Fragen zu YowPainter.",
+    "items": [
+      {
+        "q": "Wie kaufe ich ein Kunstwerk?",
+        "a": "Durchstöbern Sie die Galerie, legen Sie das Werk in den Warenkorb und zahlen Sie per Mobile Money über unseren sicheren Partner. Sie erhalten eine Rechnung und eine Bestellverfolgung."
+      },
+      {
+        "q": "Wie werde ich Künstler auf YowPainter?",
+        "a": "Erstellen Sie ein Künstlerkonto, vervollständigen Sie Ihr Profil und reichen Sie es zur Freigabe ein. Nach der Bestätigung erhalten Sie Ihren eigenen Shop und Ausstellungsbereich."
+      },
+      {
+        "q": "Welche Zahlungsmethoden werden akzeptiert?",
+        "a": "Mobile Money (MTN, Orange) ist in Kamerun verfügbar. Kartenzahlung folgt in Kürze."
+      },
+      {
+        "q": "Wie buche ich ein Ticket für eine Veranstaltung?",
+        "a": "Öffnen Sie die Veranstaltungsseite, geben Sie Ihre Daten ein und zahlen Sie, falls die Veranstaltung kostenpflichtig ist. Ihr Ticket mit QR-Code wird sofort erstellt."
+      },
+      {
+        "q": "Wie werden die Einnahmen der Künstler ausgezahlt?",
+        "a": "Ihre Verkäufe werden Ihrem YowPainter-Wallet gutgeschrieben, abzüglich der an Ihr Abonnement gebundenen Provision. Mobile-Money-Auszahlungen folgen in Kürze."
+      },
+      {
+        "q": "Sind meine Daten und Zahlungen sicher?",
+        "a": "Ja. Zahlungen werden von einem lizenzierten Anbieter abgewickelt und Ihre persönlichen Daten werden niemals ohne Ihre Zustimmung weitergegeben."
+      }
+    ]
+  },
+  "Testimonials": {
+    "eyebrow": "Erfahrungsberichte",
+    "title": "Sie vertrauen YowPainter",
+    "subtitle": "Künstler und Sammler teilen ihre Erfahrung.",
+    "items": [
+      {
+        "name": "Aïcha Ndiaye",
+        "role": "Sammlerin",
+        "initials": "AN",
+        "rating": 5,
+        "quote": "Ein reibungsloses und elegantes Kauferlebnis. Ich habe Künstler entdeckt, die ich nirgendwo sonst gefunden hätte."
+      },
+      {
+        "name": "Jean-Paul Mballa",
+        "role": "Kunstmaler",
+        "initials": "JM",
+        "rating": 5,
+        "quote": "Endlich eine Plattform, die unsere Arbeit zur Geltung bringt. Meine Verkäufe haben sich in drei Monaten verdoppelt."
+      },
+      {
+        "name": "Sofia Bello",
+        "role": "Galeristin",
+        "initials": "SB",
+        "rating": 4,
+        "quote": "Der Ausstellungsbereich ist wunderschön und die Verwaltung von Veranstaltungen ist mühelos. Eine echte Zeitersparnis."
+      }
+    ]
+  },
+  "Atelier": {
+    "fabLabel": "Atelier",
+    "fabAria": "Zum Atelier"
   }
 }
