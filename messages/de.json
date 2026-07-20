@@ -44,7 +44,7 @@
     "rights": "Art Without Walls."
   },
   "Gallery": {
-    "metadataTitle": "Oeffentliche Galerie | YowPainter",
+    "metadataTitle": "Oeffentliche Galerie",
     "metadataDescription": "Entdecken Sie alle Werke, die unsere Kuenstler in der YowPainter Gallery veroeffentlicht haben.",
     "breadcrumb": "Die Galerie",
     "titleMain": "Kunst",
@@ -140,7 +140,7 @@
     "sideLabel": "Creative Workshop"
   },
   "AllActu": {
-    "metadataTitle": "Neuigkeiten | YowPainter",
+    "metadataTitle": "Neuigkeiten",
     "metadataDescription": "Entdecken Sie alle Neuigkeiten und Hintergruende der YowPainter-Kuenstler.",
     "breadcrumb": "Neuigkeiten",
     "titleMain": "Alle",
@@ -157,7 +157,7 @@
     "resetSearch": "Suche zuruecksetzen"
   },
   "Events": {
-    "metadataTitle": "Ausstellungen & Events | YowPainter",
+    "metadataTitle": "Ausstellungen & Events",
     "metadataDescription": "Entdecken Sie Vernissagen, Ausstellungen und Kunstveranstaltungen in Ihrer Naehe",
     "eyebrow": "Kulturkalender",
     "titleStart": "Ausstellungen &",
@@ -428,7 +428,7 @@
     "locationFallback": "Kamerun"
   },
   "Actu": {
-    "metadataTitle": "Aktuelles | {artistName} | YowPainter",
+    "metadataTitle": "Aktuelles | {artistName}",
     "metadataDescription": "Folgen Sie den neuesten Nachrichten und Hintergruenden von {artistName} auf YowPainter.",
     "metadataNotFoundTitle": "Kuenstler nicht gefunden | YowPainter",
     "metadataNotFoundDescription": "Dieses Kuenstlerprofil wurde auf YowPainter nicht gefunden.",
@@ -761,5 +761,13 @@
   "Atelier": {
     "fabLabel": "Atelier",
     "fabAria": "Zum Atelier"
+  },
+  "Seo": {
+    "defaultTitle": "YowPainter — Marktplatz für moderne & zeitgenössische Kunst",
+    "titleTemplate": "%s | YowPainter",
+    "description": "Entdecken, ausstellen und kaufen Sie moderne und zeitgenössische Kunstwerke. Künstler, Galerien, Veranstaltungen und Unikate auf YowPainter.",
+    "keywords": "moderne Kunst, zeitgenössische Kunst, Kunstgalerie, Kunstwerk kaufen, Künstler, Malerei, Ausstellung, Kunstmarktplatz, Kamerun, Afrika",
+    "homeOgTitle": "YowPainter — Zeitgenössische Kunst per Klick",
+    "homeOgDescription": "Ein eleganter Marktplatz, um Künstler zu entdecken und einzigartige Werke zu erwerben."
   }
 }

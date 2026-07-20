@@ -44,7 +44,7 @@
     "rights": "Art Without Walls."
   },
   "Gallery": {
-    "metadataTitle": "Galerie Publique | YowPainter",
+    "metadataTitle": "Galerie Publique",
     "metadataDescription": "Explorez l'ensemble des oeuvres publiees par nos artistes sur YowPainter Gallery.",
     "breadcrumb": "La Galerie",
     "titleMain": "L'Art",
@@ -140,7 +140,7 @@
     "sideLabel": "Creative Workshop"
   },
   "AllActu": {
-    "metadataTitle": "Actualites | YowPainter",
+    "metadataTitle": "Actualites",
     "metadataDescription": "Decouvrez toutes les actualites et coulisses des artistes YowPainter.",
     "breadcrumb": "Actualites",
     "titleMain": "Toutes les",
@@ -157,7 +157,7 @@
     "resetSearch": "Reinitialiser la recherche"
   },
   "Events": {
-    "metadataTitle": "Expositions & Evenements | YowPainter",
+    "metadataTitle": "Expositions & Evenements",
     "metadataDescription": "Decouvrez les vernissages, expositions et evenements artistiques pres de chez vous",
     "eyebrow": "Agenda Culturel",
     "titleStart": "Expositions &",
@@ -428,7 +428,7 @@
     "locationFallback": "Cameroun"
   },
   "Actu": {
-    "metadataTitle": "Actualites | {artistName} | YowPainter",
+    "metadataTitle": "Actualites | {artistName}",
     "metadataDescription": "Suivez les dernieres actualites et coulisses de {artistName} sur YowPainter.",
     "metadataNotFoundTitle": "Artiste introuvable | YowPainter",
     "metadataNotFoundDescription": "Ce profil artiste est introuvable sur YowPainter.",
@@ -761,5 +761,13 @@
   "Atelier": {
     "fabLabel": "Atelier",
     "fabAria": "Accéder à l'atelier"
+  },
+  "Seo": {
+    "defaultTitle": "YowPainter — Marketplace d’art moderne et contemporain",
+    "titleTemplate": "%s | YowPainter",
+    "description": "Découvrez, exposez et achetez des œuvres d’art moderne et contemporain. Artistes, galeries, événements et pièces uniques sur YowPainter.",
+    "keywords": "art moderne, art contemporain, galerie d’art, acheter œuvre d’art, artistes, peinture, exposition, marketplace art, Cameroun, Afrique",
+    "homeOgTitle": "YowPainter — L’art contemporain à portée de clic",
+    "homeOgDescription": "Une marketplace élégante pour découvrir des artistes et acquérir des œuvres uniques."
   }
 }

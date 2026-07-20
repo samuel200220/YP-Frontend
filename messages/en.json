@@ -44,7 +44,7 @@
     "rights": "Art Without Walls."
   },
   "Gallery": {
-    "metadataTitle": "Public Gallery | YowPainter",
+    "metadataTitle": "Public Gallery",
     "metadataDescription": "Explore all artworks published by our artists on YowPainter Gallery.",
     "breadcrumb": "The Gallery",
     "titleMain": "Art",
@@ -140,7 +140,7 @@
     "sideLabel": "Creative Workshop"
   },
   "AllActu": {
-    "metadataTitle": "News | YowPainter",
+    "metadataTitle": "News",
     "metadataDescription": "Discover all news and behind-the-scenes from YowPainter artists.",
     "breadcrumb": "News",
     "titleMain": "All",
@@ -157,7 +157,7 @@
     "resetSearch": "Reset search"
   },
   "Events": {
-    "metadataTitle": "Exhibitions & Events | YowPainter",
+    "metadataTitle": "Exhibitions & Events",
     "metadataDescription": "Discover openings, exhibitions and artistic events near you",
     "eyebrow": "Cultural Calendar",
     "titleStart": "Exhibitions &",
@@ -428,7 +428,7 @@
     "locationFallback": "Cameroon"
   },
   "Actu": {
-    "metadataTitle": "News | {artistName} | YowPainter",
+    "metadataTitle": "News | {artistName}",
     "metadataDescription": "Follow the latest news and behind-the-scenes from {artistName} on YowPainter.",
     "metadataNotFoundTitle": "Artist not found | YowPainter",
     "metadataNotFoundDescription": "This artist profile could not be found on YowPainter.",
@@ -761,5 +761,13 @@
   "Atelier": {
     "fabLabel": "Studio",
     "fabAria": "Go to the studio"
+  },
+  "Seo": {
+    "defaultTitle": "YowPainter — Modern & contemporary art marketplace",
+    "titleTemplate": "%s | YowPainter",
+    "description": "Discover, exhibit and buy modern and contemporary artworks. Artists, galleries, events and unique pieces on YowPainter.",
+    "keywords": "modern art, contemporary art, art gallery, buy artwork, artists, painting, exhibition, art marketplace, Cameroon, Africa",
+    "homeOgTitle": "YowPainter — Contemporary art at your fingertips",
+    "homeOgDescription": "An elegant marketplace to discover artists and acquire unique works."
   }
 }

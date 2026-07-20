@@ -9,32 +9,53 @@ import EventLocationMap from '@/components/events/EventLocationMap';
 import { MyTickets } from '@/components/events/MyTickets';
 import { AnimatedBlob } from '@/components/ui/AnimatedBlob';
 import type { Metadata } from 'next';
+import { pageMetadata, eventLd, localizedUrl } from '@/lib/seo';
+import JsonLd from '@/components/seo/JsonLd';
 
 interface EventPageProps {
-    params: Promise<{ id: string }>;
+    params: Promise<{ locale: string; id: string }>;
 }
 
 export async function generateMetadata({ params }: EventPageProps): Promise<Metadata> {
-    const { id } = await params;
+    const { locale, id } = await params;
     const event = await getEventById(id).catch(() => null);
 
     if (!event) {
-        return { title: 'Événement non trouvé' };
+        return { title: 'Événement non trouvé', robots: { index: false, follow: true } };
     }
 
-    return {
-        title: `${event.title} | YowPainter`,
-        description: event.description.slice(0, 160),
-    };
+    return pageMetadata({
+        locale,
+        path: `/events/${id}`,
+        title: event.title,
+        description: (event.description || '').slice(0, 160),
+        type: 'article',
+        images: event.posterUrl ? [event.posterUrl] : undefined,
+    });
 }
 
 export default async function EventDetailPage({ params }: EventPageProps) {
-    const { id } = await params;
+    const { locale, id } = await params;
     const event = await getEventById(id).catch(() => null);
 
     if (!event) {
         notFound();
     }
+
+    const eventJsonLd = eventLd({
+        name: event.title,
+        description: event.description,
+        startDate: event.startDate,
+        endDate: event.endDate,
+        locationName: event.location,
+        latitude: event.latitude,
+        longitude: event.longitude,
+        image: event.posterUrl,
+        url: localizedUrl(locale, `/events/${id}`),
+        price: event.eventType === 'PAID' ? event.price : null,
+        currency: 'XAF',
+        organizer: event.artistName,
+    });
 
     const formatDateRange = () => {
         const start = new Date(event.startDate);
@@ -56,7 +77,8 @@ export default async function EventDetailPage({ params }: EventPageProps) {
 
     return (
         <div className="relative min-h-screen canvas-texture canvas-grain selection:bg-accent selection:text-white pb-32">
-            
+            <JsonLd data={eventJsonLd} />
+
             {/* BACKGROUND ARTISTIC ELEMENTS */}
             <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
                 <AnimatedBlob className="top-[-10%] right-[-10%] w-[60vw] h-[60vw]" opacity={0.05} />
