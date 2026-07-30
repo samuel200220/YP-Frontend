@@ -190,40 +190,50 @@ export const useAuthStore = create<AuthState>()(
                 try {
                     if (user.role === 'ROLE_ARTIST') {
                         const profile = await ArtistsService.getMyProfile();
-                        const status = profile.status || 'ORGANIZATION_VALIDATION_REQUIRED';
-                        
-                        let canAccessDashboard = true;
+                        // Nouveau pipeline KSM : le parcours est piloté en auto-service (Devenir Business
+                        // Actor → créer l'organisation) puis par deux approbations admin distinctes.
+                        // Seul le statut ACTIVE (organisation approuvée) ouvre le tableau de bord.
+                        const status = profile.status || 'EMAIL_VERIFIED';
+
+                        let canAccessDashboard = false;
                         let pendingReason: string | undefined = undefined;
                         let nextAction: string | undefined = undefined;
                         let refreshAllowed = true;
                         let kernelVerificationUrl: string | undefined = undefined;
 
-                        if (status === 'PENDING_EMAIL') {
-                            canAccessDashboard = false;
-                            pendingReason = 'EMAIL_NOT_VERIFIED';
-                            nextAction = 'VERIFY_EMAIL';
-                            refreshAllowed = true;
-                            kernelVerificationUrl = 'https://kernel-core.yowyob.com';
-                        } else if (status === 'EMAIL_VERIFIED') {
-                            canAccessDashboard = false;
-                            pendingReason = 'ORGANIZATION_NOT_CREATED';
-                            nextAction = 'WAIT_ORGANIZATION_VALIDATION';
-                            refreshAllowed = true;
-                        } else if (status === 'ORGANIZATION_VALIDATION_REQUIRED' || status === 'PENDING_APPROVAL') {
-                            canAccessDashboard = false;
-                            pendingReason = 'ORGANIZATION_PENDING_VALIDATION';
-                            nextAction = 'WAIT_ORGANIZATION_VALIDATION';
-                            refreshAllowed = true;
-                        } else if (status === 'ORGANIZATION_REJECTED' || status === 'REJECTED') {
-                            canAccessDashboard = false;
-                            pendingReason = 'ORGANIZATION_REJECTED';
-                            nextAction = 'CONTACT_SUPPORT';
-                            refreshAllowed = false;
-                        } else if (status === 'ORGANIZATION_SUSPENDED' || status === 'SUSPENDED') {
-                            canAccessDashboard = false;
-                            pendingReason = 'ORGANIZATION_SUSPENDED';
-                            nextAction = 'CONTACT_SUPPORT';
-                            refreshAllowed = false;
+                        switch (status) {
+                            case 'PENDING_EMAIL':
+                                pendingReason = 'EMAIL_NOT_VERIFIED';
+                                nextAction = 'VERIFY_EMAIL';
+                                kernelVerificationUrl = 'https://kernel-core.yowyob.com';
+                                break;
+                            case 'EMAIL_VERIFIED':
+                                pendingReason = 'BUSINESS_ACTOR_NOT_SUBMITTED';
+                                nextAction = 'BECOME_BUSINESS_ACTOR';
+                                break;
+                            case 'BA_PENDING_APPROVAL':
+                                pendingReason = 'BUSINESS_ACTOR_PENDING_VALIDATION';
+                                nextAction = 'WAIT_BA_VALIDATION';
+                                break;
+                            case 'BA_APPROVED':
+                                pendingReason = 'ORGANIZATION_NOT_CREATED';
+                                nextAction = 'CREATE_ORGANIZATION';
+                                break;
+                            case 'ORG_PENDING_APPROVAL':
+                                pendingReason = 'ORGANIZATION_PENDING_VALIDATION';
+                                nextAction = 'WAIT_ORGANIZATION_VALIDATION';
+                                break;
+                            case 'ACTIVE':
+                                canAccessDashboard = true;
+                                break;
+                            case 'REJECTED':
+                                pendingReason = 'REQUEST_REJECTED';
+                                nextAction = 'CONTACT_SUPPORT';
+                                refreshAllowed = false;
+                                break;
+                            default:
+                                pendingReason = 'UNKNOWN';
+                                nextAction = 'WAIT';
                         }
 
                         set((state) => ({
@@ -236,7 +246,7 @@ export const useAuthStore = create<AuthState>()(
                                 artistName: profile.artistName ?? state.user?.artistName,
                                 bio: profile.bio ?? state.user?.bio,
                                 slug: profile.slug ?? state.user?.slug,
-                                registrationStatus: status === 'PENDING_APPROVAL' ? 'ORGANIZATION_VALIDATION_REQUIRED' : status,
+                                registrationStatus: status,
                                 canAccessDashboard,
                                 pendingReason,
                                 nextAction,

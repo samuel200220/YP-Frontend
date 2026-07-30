@@ -39,9 +39,17 @@
     "becomeArtist": "Become an Artist",
     "archives": "Archives",
     "support": "Help & Support",
-    "terms": "Terms",
-    "privacy": "Privacy",
-    "rights": "Art Without Walls."
+    "terms": "Terms of Use",
+    "privacy": "Privacy Notice",
+    "cookies": "Cookies & Advertising",
+    "rights": "Yowyob Inc. Ltd — YowPainter (A YOWYOB SYSTEM)"
+  },
+  "CookieConsent": {
+    "title": "We respect your privacy",
+    "description": "We use cookies and similar technologies (localStorage) to secure your browsing, measure audience metrics, and save your work in the Studio.",
+    "acceptAll": "Accept All",
+    "acceptEssential": "Essential Only",
+    "learnMore": "Learn More"
   },
   "Gallery": {
     "metadataTitle": "Public Gallery",
@@ -769,5 +777,24 @@
     "keywords": "modern art, contemporary art, art gallery, buy artwork, artists, painting, exhibition, art marketplace, Cameroon, Africa",
     "homeOgTitle": "YowPainter — Contemporary art at your fingertips",
     "homeOgDescription": "An elegant marketplace to discover artists and acquire unique works."
+  },
+  "RateApp": {
+    "ctaTitle": "Enjoying YowPainter?",
+    "ctaButton": "Leave a review",
+    "modalTitle": "Rate YowPainter",
+    "modalSubtitle": "Your feedback helps us improve the platform.",
+    "scoreLabel": "Your rating",
+    "feedbackLabel": "Your review (shared publicly)",
+    "feedbackPlaceholder": "How was your experience?",
+    "submit": "Submit",
+    "submitting": "Sending…",
+    "successTitle": "Thank you!",
+    "successMessage": "Your review has been recorded.",
+    "errorMessage": "Could not save your review. Please try again.",
+    "scoreRequired": "Please pick a rating.",
+    "loginRequired": "Sign in to leave a review.",
+    "login": "Sign in",
+    "anonymous": "User",
+    "close": "Close"
   }
 }

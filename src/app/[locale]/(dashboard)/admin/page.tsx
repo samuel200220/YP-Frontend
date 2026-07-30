@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@/i18n/navigation';
 import { AdministrationService } from '@/lib/services/AdministrationService';
-import { AdminArtistService } from '@/services/admin/artist.service';
+import { AdminGovernanceService } from '@/services/admin/governance.service';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { BarChart3, Palette, Building2, Users, ArrowRight } from 'lucide-react';
 
@@ -13,16 +13,16 @@ export default function AdminDashboardPage() {
         queryFn: () => AdministrationService.getGlobalStats(),
     });
 
-    const { data: pendingArtists, isLoading: pendingLoading } = useQuery({
-        queryKey: ['admin', 'artists', 'pending'],
-        queryFn: () => AdminArtistService.getPendingArtists(),
+    const { data: pendingBusinessActors, isLoading: pendingLoading } = useQuery({
+        queryKey: ['admin', 'governance', 'business-actors', 'PENDING_REVIEW'],
+        queryFn: () => AdminGovernanceService.listBusinessActors('PENDING_REVIEW'),
     });
 
-    const pendingCount = pendingArtists?.length ?? 0;
+    const pendingCount = pendingBusinessActors?.length ?? 0;
 
     const cards = [
         {
-            title: 'Artistes en attente',
+            title: 'Business Actors en attente',
             value: pendingCount,
             icon: Palette,
             href: '/admin/artists',
@@ -54,7 +54,7 @@ export default function AdminDashboardPage() {
             {pendingCount > 0 && (
                 <div className="mb-6 p-5 rounded-2xl border border-accent/30 bg-accent/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <p className="text-sm font-semibold">
-                        {pendingCount} artiste(s) en attente d&apos;approbation
+                        {pendingCount} Business Actor(s) en attente d&apos;approbation
                     </p>
                     <Link
                         href="/admin/artists"

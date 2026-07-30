@@ -28,6 +28,8 @@ import ActuCard from '@/components/artdashboard/ActuCard'
 import ConfirmModal from '@/components/ui/ConfirmModal'
 import WalletTab from '@/components/artdashboard/WalletTab'
 import DashboardSidebar from '@/components/dashboard/DashboardSidebar'
+import ProvisioningStepper from '@/components/artist/ProvisioningStepper'
+import { useProvisioningStatus } from '@/hooks/artist/useProvisioning'
 
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArtistsService } from '@/lib/services/ArtistsService'
@@ -86,7 +88,36 @@ function CreateBtn({ label, onClick }: { label: string, onClick: () => void }) {
   )
 }
 
+/**
+ * Gate de provisioning : tant que l'artiste n'est pas ACTIVE (nouveau pipeline KSM),
+ * on affiche le Stepper (devenir Business Actor → créer l'organisation → attente d'approbations)
+ * au lieu du tableau de bord. Composant séparé pour respecter les règles des hooks.
+ */
 export default function ArtistDashboardPage() {
+  const { isReady } = useRequireRole('ROLE_ARTIST', '/login')
+  const { data: provisioning, isLoading } = useProvisioningStatus(isReady)
+
+  if (!isReady || isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="animate-spin text-accent" size={28} />
+      </div>
+    )
+  }
+
+  if (provisioning && String(provisioning.status).toUpperCase() !== 'ACTIVE') {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar />
+        <ProvisioningStepper onActive={() => window.location.reload()} />
+      </div>
+    )
+  }
+
+  return <ArtistDashboardInner />
+}
+
+function ArtistDashboardInner() {
   const router = useRouter()
   const locale = useLocale()
   const t = useTranslations('Dashboard')

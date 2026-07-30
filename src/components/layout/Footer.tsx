@@ -80,6 +80,7 @@ export default function Footer() {
                 <li><Link href="/faq" className="text-foreground/60 hover:text-accent transition-colors">{t("support")}</Link></li>
                 <li><Link href="/terms" className="text-foreground/60 hover:text-accent transition-colors">{t("terms")}</Link></li>
                 <li><Link href="/privacy" className="text-foreground/60 hover:text-accent transition-colors">{t("privacy")}</Link></li>
+                <li><Link href="/cookies" className="text-foreground/60 hover:text-accent transition-colors">{t("cookies")}</Link></li>
               </ul>
             </div>
 

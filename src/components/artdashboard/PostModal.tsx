@@ -2,13 +2,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Work, Article } from './types'
-import { ArtworksService } from '@/lib/services/ArtworksService'
-import { toast } from '@/lib/toast'
-import { useQueryClient } from '@tanstack/react-query'
-import { Loader2, Edit2, ShoppingBag, MessageSquare, Trash2, X } from 'lucide-react'
+import { Edit2, ShoppingBag, Trash2, X } from 'lucide-react'
 import Image from 'next/image'
 import { useAuthStore } from '@/store/authStore'
-import { useQuery } from '@tanstack/react-query'
+import ArtworkCommentsPanel from '@/components/artwork/ArtworkCommentsPanel'
 
 type Item = Work | Article
 type Comment = { name: string; initials: string; text: string; time: string }
@@ -26,13 +23,9 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
   const [mounted, setMounted] = useState(false)
   const [idx, setIdx]         = useState(initialIndex)
   const [currentImgIdx, setCurrentImgIdx] = useState(0)
-  const [liked, setLiked]     = useState(false)
-  const [likes, setLikes]     = useState(0)
-  const [input, setInput]     = useState('')
   const bodyRef               = useRef<HTMLDivElement>(null)
   const touchX                = useRef(0)
   const touchY                = useRef(0)
-  const queryClient           = useQueryClient()
   const { user }              = useAuthStore()
 
   const item                  = dataset[idx] as any
@@ -43,19 +36,10 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
 
   const currentMedia = mediaItems[currentImgIdx];
 
-  // Fetch real comments
-  const { data: realComments, isLoading: isCommentsLoading } = useQuery({
-    queryKey: ['artwork-comments', item.id],
-    queryFn: () => ArtworksService.getComments(user?.slug || '', item.id),
-    enabled: !!user?.slug && !!item.id,
-  })
-
   const displayName = user?.artistName || `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'Artiste'
 
   useEffect(() => {
     setMounted(true)
-    setLiked(false)
-    setLikes(item.likes)
     setCurrentImgIdx(0) // Reset media index when switching artworks
     if (bodyRef.current) bodyRef.current.scrollTop = 0
   }, [idx, item])
@@ -94,17 +78,6 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
     if (mediaItems.length === 0) return
     const n = currentImgIdx + dir
     if (n >= 0 && n < mediaItems.length) setCurrentImgIdx(n)
-  }
-
-  const toggleLike = () => {
-    setLiked(p => { setLikes(l => l + (p ? -1 : 1)); return !p })
-  }
-
-  const send = () => {
-    if (!input.trim()) return
-    // TODO: Implement ArtworksService.addComment mutation
-    toast.success("Commentaire envoyé (simulé)")
-    setInput('')
   }
 
   const ArrowBtn = ({ dir }: { dir: -1 | 1 }) => (
@@ -282,36 +255,13 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
                 </div>
               </div>
               
-              <div className="border-t border-foreground/10"/>
-              
-              <div className="flex flex-col gap-5">
-                <h3 className="text-[10px] font-bold text-foreground/40 uppercase tracking-[0.2em]">Commentaires</h3>
-                {isCommentsLoading ? (
-                  <div className="flex justify-center py-4"><Loader2 className="w-5 h-5 animate-spin text-accent/30" /></div>
-                ) : realComments && realComments.length > 0 ? (
-                  realComments.map((c: any, i: number) => (
-                    <div key={i} className="flex gap-3">
-                      <div className="w-8 h-8 rounded-full bg-foreground/5 shrink-0 flex items-center justify-center text-[11px] font-semibold text-accent font-display overflow-hidden border border-foreground/10">
-                        {c.userProfilePictureUrl ? (
-                          <Image src={c.userProfilePictureUrl} alt="" width={32} height={32} className="object-cover" />
-                        ) : (
-                          (c.userFullName || 'A').charAt(0)
-                        )}
-                      </div>
-                      <div className="flex-1 bg-foreground/5 p-3 rounded-xl rounded-tl-sm">
-                        <div className="text-xs font-bold mb-1">{c.userFullName}</div>
-                        <div className="text-sm leading-relaxed text-foreground/80 font-light">{c.content}</div>
-                        <div className="text-[10px] text-foreground/40 mt-2 uppercase tracking-widest">{new Date(c.createdAt).toLocaleDateString()}</div>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <div className="flex flex-col items-center justify-center py-8 text-center opacity-40">
-                    <MessageSquare size={32} strokeWidth={1} className="mb-3" />
-                    <p className="text-sm italic font-light">Aucun commentaire pour le moment.</p>
-                  </div>
-                )}
-              </div>
+              {item.type !== 'Article' && item.id && (
+                <>
+                  <div className="border-t border-foreground/10"/>
+                  {/* Réactions + commentaires + réponses adossés au module ratings du kernel */}
+                  <ArtworkCommentsPanel artworkId={item.id} />
+                </>
+              )}
             </div>
 
             {/* ── Footer: Admin Actions (Artist Only) ── */}
@@ -360,47 +310,6 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
                 </div>
               </div>
             )}
-
-            {/* likes / commentaires / partages — sous le scroll, toujours visible */}
-            <div className="flex items-center justify-between px-6 py-4 border-t border-foreground/10 shrink-0 bg-background">
-              <div className="flex items-center gap-6">
-                <button onClick={toggleLike}
-                        className={`flex items-center gap-2 text-sm font-medium transition-colors ${liked ? 'text-accent' : 'text-foreground/60 hover:text-foreground'}`}>
-                  <svg className="w-5 h-5" fill={liked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                  </svg>
-                  {likes}
-                </button>
-                <button className="flex items-center gap-2 text-sm font-medium text-foreground/60 hover:text-foreground transition-colors">
-                  <MessageSquare size={18} strokeWidth={1.8} />
-                  {item.comments}
-                </button>
-              </div>
-              <button className="flex items-center gap-2 text-sm font-medium text-foreground/60 hover:text-foreground transition-colors">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-                  <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-                </svg>
-                {item.shares}
-              </button>
-            </div>
-
-            {/* input commentaire — toujours visible */}
-            <div className="flex items-center gap-3 px-6 py-4 border-t border-foreground/10 shrink-0 bg-background">
-              <input
-                value={input}
-                onChange={e => setInput(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && send()}
-                placeholder="Ajouter un commentaire…"
-                className="flex-1 bg-foreground/5 border border-foreground/10 rounded-full px-5 py-3 text-sm outline-none focus:border-accent transition-colors"
-              />
-              <button onClick={send}
-                      className="w-11 h-11 rounded-full bg-ink text-white flex items-center justify-center shrink-0 hover:bg-accent transition-colors shadow-md">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
-                  <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
-                </svg>
-              </button>
-            </div>
 
           </div>
           )}
