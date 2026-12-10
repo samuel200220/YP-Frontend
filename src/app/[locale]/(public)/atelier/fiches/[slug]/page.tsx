@@ -2,9 +2,9 @@
 
 import { useEffect, use } from 'react'
 import { Link } from '@/i18n/navigation'
-import { useDemoStore } from '@/lib/atelier/context/DemoStoreContext'
-import { getRelatedFiches } from '@/lib/atelier/utils/ficheUtils'
-import { findRoadmapsForFiche } from '@/lib/atelier/utils/roadmapUtils'
+import { isNotFound, useFiche } from '@/lib/atelier/hooks'
+import { describeRelatedFiches } from '@/lib/atelier/utils/ficheUtils'
+import { AtelierError, AtelierLoading } from '@/components/atelier/AtelierState'
 import { Palette, HelpCircle, BarChart3, Clock, Printer, Map } from 'lucide-react'
 
 interface FicheDetailPageProps {
@@ -13,15 +13,10 @@ interface FicheDetailPageProps {
 
 export default function FicheDetailPage({ params }: FicheDetailPageProps) {
   const { slug } = use(params)
-  const { getFicheBySlug, isHydrated, publishedFiches, publishedRoadmaps } = useDemoStore()
-  
-  const fiche = getFicheBySlug(slug)
-  const isPublished = fiche?.status === 'published'
-  
-  const referencingRoadmaps = isPublished ? findRoadmapsForFiche(slug, publishedRoadmaps) : []
-  const relatedFiches = isPublished && fiche
-    ? getRelatedFiches(fiche, publishedFiches, 4)
-    : []
+  const { fiche, isLoading, isError, error, refetch } = useFiche(slug)
+
+  const referencingRoadmaps = fiche?.roadmaps ?? []
+  const relatedFiches = fiche ? describeRelatedFiches(fiche, 4) : []
 
   // Draw hero swatch canvas
   useEffect(() => {
@@ -57,16 +52,10 @@ export default function FicheDetailPage({ params }: FicheDetailPageProps) {
     }
   }, [slug, fiche?.swatch])
 
-  if (!isHydrated) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-        <div className="w-12 h-12 border-4 border-accent border-t-transparent rounded-full animate-spin" />
-        <p className="text-muted-foreground animate-pulse text-sm">Chargement de la fiche...</p>
-      </div>
-    )
-  }
+  if (isLoading) return <AtelierLoading label="Chargement de la fiche..." />
+  if (isError && !isNotFound(error)) return <AtelierError onRetry={() => refetch()} />
 
-  if (!fiche || !isPublished) {
+  if (!fiche) {
     return (
       <div className="space-y-8 py-8">
         <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono">
@@ -221,7 +210,7 @@ export default function FicheDetailPage({ params }: FicheDetailPageProps) {
             <div className="bg-card border border-foreground/5 p-6 rounded-2xl space-y-4">
               <h3 className="font-serif text-base font-bold border-b border-foreground/5 pb-2">Présente dans les parcours</h3>
               <div className="space-y-3">
-                {referencingRoadmaps.map(({ roadmap, stepIndex, step }) => (
+                {referencingRoadmaps.map((roadmap) => (
                   <Link
                     key={roadmap.slug}
                     href={`/atelier/roadmaps/${roadmap.slug}`}
@@ -232,7 +221,7 @@ export default function FicheDetailPage({ params }: FicheDetailPageProps) {
                       <span className="truncate max-w-[150px]">{roadmap.title}</span>
                     </div>
                     <div className="text-[10px] text-muted-foreground leading-normal">
-                      Étape {stepIndex + 1} &middot; {step.title}
+                      Étape {roadmap.stepIndex + 1}{roadmap.stepTitle ? <> &middot; {roadmap.stepTitle}</> : null}
                     </div>
                   </Link>
                 ))}

@@ -2,9 +2,18 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Link } from '@/i18n/navigation'
-import { useDemoStore } from '@/lib/atelier/context/DemoStoreContext'
+import { useAskQuestion, useCategories, usePublishedFiches, usePublishedRoadmaps, useQuestions, useRoadmapPreview } from '@/lib/atelier/hooks'
+import { AtelierError, AtelierLoading } from '@/components/atelier/AtelierState'
 import BarreRecherche from '@/components/atelier/BarreRecherche'
 import { Sparkles, Palette, Pencil, Gem, Printer, Paintbrush, HelpCircle, User } from 'lucide-react'
+
+const CATEGORY_ICONS: Record<string, React.ReactNode> = {
+  peinture: <Palette className="w-8 h-8 text-accent" />,
+  dessin: <Pencil className="w-8 h-8 text-accent" />,
+  sculpture: <Gem className="w-8 h-8 text-accent" />,
+  gravure: <Printer className="w-8 h-8 text-accent" />,
+  'mixed-media': <Paintbrush className="w-8 h-8 text-accent" />,
+}
 
 function FicheSwatch({ id, colors }: { id: string; colors: string[] }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -40,21 +49,28 @@ function FicheSwatch({ id, colors }: { id: string; colors: string[] }) {
 }
 
 export default function AtelierPage() {
-  const { publishedFiches, publishedRoadmaps, questions, askQuestion, isHydrated } = useDemoStore()
+  const { fiches: publishedFiches, isLoading: fichesLoading, isError: fichesError, refetch: refetchFiches } = usePublishedFiches()
+  const { roadmaps: publishedRoadmaps, isLoading: roadmapsLoading, isError: roadmapsError, refetch: refetchRoadmaps } = usePublishedRoadmaps()
+  const { categories: allCategories } = useCategories()
+  const categories = allCategories.filter((category) => category.isRoot)
+  const { questions } = useQuestions(20)
+  const askQuestionMutation = useAskQuestion()
   const [questionText, setQuestionText] = useState('')
   const [visitorName, setVisitorName] = useState('')
   const [formMessage, setFormMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   const featuredRoadmap = publishedRoadmaps[0]
+  const { roadmap: featuredRoadmapDetail } = useRoadmapPreview(featuredRoadmap?.slug)
+  const featuredSteps = featuredRoadmapDetail?.steps.slice(0, 3) ?? []
   const recentFiches = publishedFiches.slice(0, 3)
   const exampleFiche = publishedFiches.find((f) => f.slug === 'glacis') ?? publishedFiches[0]
 
-  function handleQuestionSubmit(event: React.FormEvent) {
+  async function handleQuestionSubmit(event: React.FormEvent) {
     event.preventDefault()
     if (!questionText.trim()) return
 
     try {
-      askQuestion(questionText, visitorName)
+      await askQuestionMutation.mutateAsync({ text: questionText, authorName: visitorName })
       setQuestionText('')
       setVisitorName('')
       setFormMessage({ type: 'success', text: 'Votre question a été enregistrée avec succès ! Les peintres pourront y répondre.' })
@@ -64,13 +80,9 @@ export default function AtelierPage() {
     }
   }
 
-  if (!isHydrated) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-        <div className="w-12 h-12 border-4 border-accent border-t-transparent rounded-full animate-spin" />
-        <p className="text-muted-foreground animate-pulse text-sm">Chargement de l'Atelier...</p>
-      </div>
-    )
+  if (fichesLoading || roadmapsLoading) return <AtelierLoading />
+  if (fichesError || roadmapsError) {
+    return <AtelierError onRetry={() => { refetchFiches(); refetchRoadmaps() }} />
   }
 
   return (
@@ -84,8 +96,6 @@ export default function AtelierPage() {
         
         <div className="w-full md:w-96">
           <BarreRecherche
-            fiches={publishedFiches}
-            roadmaps={publishedRoadmaps}
             placeholder="Rechercher une technique, un médium..."
           />
         </div>
@@ -127,7 +137,7 @@ export default function AtelierPage() {
               <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Roadmaps</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-accent">12</div>
+              <div className="text-2xl font-bold text-accent">{categories.length}</div>
               <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Thèmes</div>
             </div>
           </div>
@@ -159,46 +169,22 @@ export default function AtelierPage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
-          <Link href="/atelier/fiches" className="group p-6 rounded-2xl bg-card border border-foreground/5 hover:border-accent/40 shadow-sm transition-all duration-300 flex flex-col gap-4">
-            <Palette className="w-8 h-8 text-accent" />
-            <div>
-              <h3 className="font-bold text-base group-hover:text-accent transition-colors">Peinture</h3>
-              <p className="text-xs text-muted-foreground mt-1 line-clamp-2">Huile, acrylique, aquarelle, pigments et médiums.</p>
-            </div>
-            <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/60 mt-auto">84 fiches</span>
-          </Link>
-          <Link href="/atelier/categories" className="group p-6 rounded-2xl bg-card border border-foreground/5 hover:border-accent/40 shadow-sm transition-all duration-300 flex flex-col gap-4">
-            <Pencil className="w-8 h-8 text-accent" />
-            <div>
-              <h3 className="font-bold text-base group-hover:text-accent transition-colors">Dessin</h3>
-              <p className="text-xs text-muted-foreground mt-1 line-clamp-2">Du croquis rapide à la perspective avancée.</p>
-            </div>
-            <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/60 mt-auto">52 fiches</span>
-          </Link>
-          <Link href="/atelier/roadmaps" className="group p-6 rounded-2xl bg-card border border-foreground/5 hover:border-accent/40 shadow-sm transition-all duration-300 flex flex-col gap-4">
-            <Gem className="w-8 h-8 text-accent" />
-            <div>
-              <h3 className="font-bold text-base group-hover:text-accent transition-colors">Sculpture</h3>
-              <p className="text-xs text-muted-foreground mt-1 line-clamp-2">Argile, plâtre, bronze, moulages et textures.</p>
-            </div>
-            <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/60 mt-auto">31 fiches</span>
-          </Link>
-          <Link href="/atelier/fiches" className="group p-6 rounded-2xl bg-card border border-foreground/5 hover:border-accent/40 shadow-sm transition-all duration-300 flex flex-col gap-4">
-            <Printer className="w-8 h-8 text-accent" />
-            <div>
-              <h3 className="font-bold text-base group-hover:text-accent transition-colors">Gravure</h3>
-              <p className="text-xs text-muted-foreground mt-1 line-clamp-2">Taille-douce, linogravure, lithographie.</p>
-            </div>
-            <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/60 mt-auto">28 fiches</span>
-          </Link>
-          <Link href="/atelier/categories" className="group p-6 rounded-2xl bg-card border border-foreground/5 hover:border-accent/40 shadow-sm transition-all duration-300 flex flex-col gap-4">
-            <Paintbrush className="w-8 h-8 text-accent" />
-            <div>
-              <h3 className="font-bold text-base group-hover:text-accent transition-colors">Mixed Media</h3>
-              <p className="text-xs text-muted-foreground mt-1 line-clamp-2">Collage, techniques mixtes et art numérique.</p>
-            </div>
-            <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/60 mt-auto">45 fiches</span>
-          </Link>
+          {categories.map((category) => (
+            <Link
+              key={category.slug}
+              href={`/atelier/fiches?categorie=${category.slug}`}
+              className="group p-6 rounded-2xl bg-card border border-foreground/5 hover:border-accent/40 shadow-sm transition-all duration-300 flex flex-col gap-4"
+            >
+              {CATEGORY_ICONS[category.slug] ?? <Palette className="w-8 h-8 text-accent" />}
+              <div>
+                <h3 className="font-bold text-base group-hover:text-accent transition-colors">{category.name}</h3>
+                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{category.description}</p>
+              </div>
+              <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/60 mt-auto">
+                {category.sheetCount} fiche{category.sheetCount > 1 ? 's' : ''}
+              </span>
+            </Link>
+          ))}
         </div>
       </div>
 
@@ -215,7 +201,7 @@ export default function AtelierPage() {
             </div>
 
             <div className="space-y-4 my-6">
-              {featuredRoadmap.steps.slice(0, 3).map((step, index) => (
+              {featuredSteps.map((step, index) => (
                 <div key={step.title} className="flex gap-4">
                   <div className="flex-shrink-0 w-8 h-8 rounded-full bg-accent/10 border border-accent/20 flex items-center justify-center font-serif text-xs font-bold text-accent">
                     {String(index + 1).padStart(2, '0')}
@@ -289,7 +275,7 @@ export default function AtelierPage() {
                 </div>
               )}
               <div className="p-5 flex-1 flex flex-col gap-3">
-                <div className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/60">{fiche.category} · {fiche.tool}</div>
+                <div className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/60">{fiche.category}{fiche.tool ? ` · ${fiche.tool}` : ''}</div>
                 <h3 className="font-serif text-lg font-bold group-hover:text-accent transition-colors">{fiche.title}</h3>
                 <p className="text-xs text-muted-foreground line-clamp-2 flex items-start gap-1.5"><HelpCircle className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5" /> {fiche.question}</p>
                 <div className="flex flex-wrap gap-1.5 mt-auto pt-3 border-t border-foreground/5">
@@ -390,9 +376,10 @@ export default function AtelierPage() {
 
               <button 
                 type="submit" 
-                className="w-full py-2.5 bg-accent hover:bg-accent/95 text-accent-foreground font-bold text-xs rounded-lg transition-colors cursor-pointer"
+                disabled={askQuestionMutation.isPending}
+                className="w-full py-2.5 bg-accent hover:bg-accent/95 text-accent-foreground font-bold text-xs rounded-lg transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                Soumettre ma question
+                {askQuestionMutation.isPending ? 'Envoi...' : 'Soumettre ma question'}
               </button>
 
               {formMessage && (

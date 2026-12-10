@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useRouter } from '@/i18n/navigation'
-import type { DemoFiche, DemoRoadmap } from '@/lib/atelier/types'
+import { knowledgeApi } from '@/lib/atelier/api/knowledgeApi'
+import { toFiche, toRoadmap } from '@/lib/atelier/mappers'
 
 type SearchResult = {
   type: 'fiche' | 'roadmap'
@@ -12,12 +13,12 @@ type SearchResult = {
 }
 
 type Props = {
-  fiches: DemoFiche[]
-  roadmaps: DemoRoadmap[]
   placeholder?: string
 }
 
-export default function BarreRecherche({ fiches, roadmaps, placeholder = 'Rechercher…' }: Props) {
+const MAX_HITS_PER_TYPE = 6
+
+export default function BarreRecherche({ placeholder = 'Rechercher…' }: Props) {
   const router = useRouter()
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<SearchResult[]>([])
@@ -27,61 +28,51 @@ export default function BarreRecherche({ fiches, roadmaps, placeholder = 'Recher
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   const wrapperRef = useRef<HTMLDivElement>(null)
 
-  // Debounced search
+  // Recherche cote serveur (fiches et roadmaps publiees), avec temporisation et annulation
+  // des reponses obsoletes quand l'utilisateur continue de taper.
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current)
 
-    const q = query.trim().toLowerCase()
+    const q = query.trim()
     if (!q) {
       setResults([])
       setIsOpen(false)
       return
     }
 
-    debounceRef.current = setTimeout(() => {
-      const hits: SearchResult[] = []
+    let cancelled = false
+    debounceRef.current = setTimeout(async () => {
+      try {
+        const [sheets, roadmaps] = await Promise.all([
+          knowledgeApi.listSheets({ q, size: MAX_HITS_PER_TYPE }),
+          knowledgeApi.listRoadmaps(0, MAX_HITS_PER_TYPE, q),
+        ])
+        if (cancelled) return
 
-      // Search in fiches
-      for (const f of fiches) {
-        let match = false
-        match ||= f.title.toLowerCase().includes(q)
-        match ||= f.question.toLowerCase().includes(q)
-        match ||= f.summary.toLowerCase().includes(q)
-        match ||= f.tags.some((t) => t.toLowerCase().includes(q))
-        match ||= f.category.toLowerCase().includes(q)
-        match ||= f.tool.toLowerCase().includes(q)
-        match ||= f.sections.some((s) =>
-          s.title.toLowerCase().includes(q) ||
-          s.paragraphs.some((p) => p.toLowerCase().includes(q))
-        )
-        if (match) {
-          hits.push({ type: 'fiche', slug: f.slug, title: f.title, subtitle: f.question })
+        const hits: SearchResult[] = [
+          ...sheets.content.map(toFiche).map((f) => ({
+            type: 'fiche' as const, slug: f.slug, title: f.title, subtitle: f.question,
+          })),
+          ...roadmaps.content.map(toRoadmap).map((r) => ({
+            type: 'roadmap' as const, slug: r.slug, title: r.title, subtitle: r.summary,
+          })),
+        ]
+        setResults(hits)
+        setIsOpen(hits.length > 0)
+        setFocusedIndex(-1)
+      } catch {
+        if (!cancelled) {
+          setResults([])
+          setIsOpen(false)
         }
       }
-
-      // Search in roadmaps
-      for (const r of roadmaps) {
-        let match = false
-        match ||= r.title.toLowerCase().includes(q)
-        match ||= r.summary.toLowerCase().includes(q)
-        match ||= r.steps.some((s) =>
-          s.title.toLowerCase().includes(q) ||
-          s.description.toLowerCase().includes(q)
-        )
-        if (match) {
-          hits.push({ type: 'roadmap', slug: r.slug, title: r.title, subtitle: r.summary })
-        }
-      }
-
-      setResults(hits.slice(0, 12))
-      setIsOpen(hits.length > 0)
-      setFocusedIndex(-1)
     }, 300)
 
     return () => {
+      cancelled = true
       if (debounceRef.current) clearTimeout(debounceRef.current)
     }
-  }, [query, fiches, roadmaps])
+  }, [query])
 
   // Close on outside click
   useEffect(() => {

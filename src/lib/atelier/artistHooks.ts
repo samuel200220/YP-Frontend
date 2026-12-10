@@ -1,0 +1,47 @@
+'use client'
+
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { artistKnowledgeApi } from './api/artistApi'
+import type { KnowledgeSheetRequest } from './api/types'
+
+const KEY = ['atelier', 'artist', 'sheets'] as const
+
+/** Message lisible d'une erreur de l'API (`{ message }`), a defaut le message de l'erreur. */
+export function apiErrorMessage(error: unknown): string {
+  const body = (error as { body?: { message?: string } } | null)?.body
+  if (body?.message) return body.message
+  return error instanceof Error ? error.message : 'Une erreur est survenue.'
+}
+
+export function useMySheets() {
+  const query = useQuery({ queryKey: KEY, queryFn: () => artistKnowledgeApi.listMine() })
+  return { sheets: query.data ?? [], isLoading: query.isLoading, isError: query.isError, refetch: query.refetch }
+}
+
+/**
+ * Enregistre une fiche (creation ou modification) puis, si demande, la soumet a moderation.
+ * Si la soumission echoue (compte non valide, tag manquant...), le brouillon reste enregistre.
+ */
+export function useSaveSheet() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, body, submit }: { id?: string; body: KnowledgeSheetRequest; submit: boolean }) => {
+      const saved = id ? await artistKnowledgeApi.update(id, body) : await artistKnowledgeApi.create(body)
+      return submit ? artistKnowledgeApi.submit(saved.id) : saved
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: KEY }),
+    meta: { suppressError: true },
+  })
+}
+
+/** Transitions du cycle de vie et suppression d'une de mes fiches. */
+export function useSheetAction(action: 'withdraw' | 'archive' | 'restore' | 'remove') {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await artistKnowledgeApi[action](id)
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: KEY }),
+    meta: { suppressError: true },
+  })
+}

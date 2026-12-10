@@ -1,8 +1,11 @@
 'use client'
 
 import React, { useRef, useState, useEffect, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { generatePaintCommands, type AIContext, type DrawCommand } from '@/lib/atelier/aiPaintService'
-import { useDemoStore } from '@/lib/atelier/context/DemoStoreContext'
+import { useQueryClient } from '@tanstack/react-query'
+import { ficheQuery, roadmapQuery } from '@/lib/atelier/hooks'
+import { mixColorsKubelkaMunk } from '@/lib/atelier/kubelkaMunk'
 
 // ─── Palettes de couleurs artistiques ───────────────────────────────────────────
 const PALETTES = {
@@ -38,6 +41,7 @@ const TOOLS = [
   { id: 'rect',        label: 'Rectangle',    icon: '▭',    desc: 'Dessiner un rectangle' },
   { id: 'circle',      label: 'Cercle',       icon: '○',    desc: 'Dessiner un cercle' },
   { id: 'triangle',    label: 'Triangle',     icon: '▲',    desc: 'Dessiner un triangle' },
+  { id: 'mix',         label: 'Mélanger',     icon: '🎨',   desc: 'Mélanger deux couleurs prélevées sur la toile' },
 ] as const
 
 const SIZES = [2, 4, 8, 14, 22, 32, 48]
@@ -52,6 +56,44 @@ function hexToRgba(hex: string): [number, number, number, number] {
   const g = parseInt(cleanHex.slice(2, 4), 16) || 0
   const b = parseInt(cleanHex.slice(4, 6), 16) || 0
   return [r, g, b, 255]
+}
+
+function pigmentFamily(r: number, g: number, b: number): string {
+  if (r > g * 1.35 && r > b * 1.35) return 'red'
+  if (b > r * 1.25 && b > g * 1.12) return 'blue'
+  if (g > r * 1.18 && g > b * 1.12) return 'green'
+  if (r > b * 1.35 && g > b * 1.35) return 'yellow'
+  if (r > b * 1.20 && g > b * 1.20) return r >= g ? 'orange' : 'yellow'
+  if (r > g * 1.12 && b > g * 1.12) return 'purple'
+  return 'brown'
+}
+
+function mixtureRgb(destination: [number, number, number], incoming: [number, number, number], amount: number): [number, number, number] {
+  const familyA = pigmentFamily(...destination)
+  const familyB = pigmentFamily(...incoming)
+  const key = [familyA, familyB].sort().join('-')
+  let primary: [number, number, number]
+
+  if (key === 'red-yellow') primary = [228, 145, 42]
+  else if (key === 'blue-yellow') primary = [45, 135, 82]
+  else if (key === 'blue-red') primary = [112, 48, 138]
+  else if (key === 'green-yellow') primary = [128, 155, 70]
+  else if (key === 'blue-green') primary = [48, 125, 120]
+  else if (key === 'green-red') primary = [112, 92, 55]
+  else {
+    primary = [
+      255 * (1 - ((1 - destination[0] / 255) + (1 - incoming[0] / 255)) / 2),
+      255 * (1 - ((1 - destination[1] / 255) + (1 - incoming[1] / 255)) / 2),
+      255 * (1 - ((1 - destination[2] / 255) + (1 - incoming[2] / 255)) / 2),
+    ]
+  }
+
+  const weight = Math.max(0.12, Math.min(0.82, amount))
+  return [
+    destination[0] * (1 - weight) + primary[0] * weight,
+    destination[1] * (1 - weight) + primary[1] * weight,
+    destination[2] * (1 - weight) + primary[2] * weight,
+  ]
 }
 
 function floodFill(ctx: CanvasRenderingContext2D, x: number, y: number, fillColor: string) {
@@ -72,7 +114,17 @@ function floodFill(ctx: CanvasRenderingContext2D, x: number, y: number, fillColo
   }
   function paint(px: number, py: number) {
     const i = (py * w + px) * 4
-    data[i] = fill[0]; data[i+1] = fill[1]; data[i+2] = fill[2]; data[i+3] = fill[3]
+    if (data[i + 3] === 0) {
+      data[i] = fill[0]; data[i + 1] = fill[1]; data[i + 2] = fill[2]; data[i + 3] = fill[3]
+      return
+    }
+    const destination: [number, number, number] = [data[i], data[i + 1], data[i + 2]]
+    const incoming: [number, number, number] = [fill[0], fill[1], fill[2]]
+    const mixed = mixtureRgb(destination, incoming, 0.75)
+    data[i] = Math.round(mixed[0])
+    data[i + 1] = Math.round(mixed[1])
+    data[i + 2] = Math.round(mixed[2])
+    data[i + 3] = 255
   }
 
   while (stack.length) {
@@ -96,10 +148,11 @@ function PanelContent({
   opacity, setOpacity,
   colorTarget, setColorTarget,
   activePalette, setActivePalette,
+  mixSamples, onResetMix,
   drawCanvasRef,
   bgCanvasRef: _bgCanvasRef,
   fileInputRef,
-  isOpen, setIsOpen,
+  setIsOpen,
   mode,
   canUndo, canRedo,
   handleUndo, handleRedo,
@@ -130,10 +183,11 @@ function PanelContent({
   setColorTarget: (t: 'fg' | 'bg') => void
   activePalette: PaletteType
   setActivePalette: (p: PaletteType) => void
+  mixSamples: string[]
+  onResetMix: () => void
   drawCanvasRef: React.RefObject<HTMLCanvasElement | null>
   bgCanvasRef: React.RefObject<HTMLCanvasElement | null>
   fileInputRef: React.RefObject<HTMLInputElement | null>
-  isOpen: boolean
   setIsOpen: (o: boolean) => void
   mode: 'floating' | 'panel'
   canUndo: boolean
@@ -147,12 +201,33 @@ function PanelContent({
   handleAiPaint: () => void
   onMouseDown: (e: React.MouseEvent<HTMLCanvasElement>) => void
   onMouseMove: (e: React.MouseEvent<HTMLCanvasElement>) => void
-  onMouseUp: () => void
-  onMouseLeave: () => void
+  onMouseUp: (e: React.MouseEvent<HTMLCanvasElement>) => void
+  onMouseLeave: (e: React.MouseEvent<HTMLCanvasElement>) => void
   onTouchStart: (e: React.TouchEvent<HTMLCanvasElement>) => void
   onTouchMove: (e: React.TouchEvent<HTMLCanvasElement>) => void
-  onTouchEnd: () => void
+  onTouchEnd: (e: React.TouchEvent<HTMLCanvasElement>) => void
 }) {
+  const toolCursorRef = useRef<HTMLDivElement | null>(null)
+  const canvasAreaRef = useRef<HTMLDivElement | null>(null)
+  const selectedTool = TOOLS.find((item) => item.id === tool) ?? TOOLS[0]
+
+  function updateToolCursor(e: React.MouseEvent<HTMLCanvasElement>) {
+    const canvasArea = canvasAreaRef.current
+    const cursor = toolCursorRef.current
+    if (!canvasArea || !cursor || isAiPainting) return
+
+    const areaRect = canvasArea.getBoundingClientRect()
+    // The cursor origin is the exact mouse position used by getPos() to draw.
+    cursor.style.left = `${e.clientX - areaRect.left}px`
+    cursor.style.top = `${e.clientY - areaRect.top}px`
+    cursor.style.opacity = '1'
+  }
+
+  function handleCanvasLeave(e: React.MouseEvent<HTMLCanvasElement>) {
+    if (toolCursorRef.current) toolCursorRef.current.style.opacity = '0'
+    onMouseLeave(e)
+  }
+
   useEffect(() => {
     const ctx = _bgCanvasRef.current?.getContext('2d')
     if (!ctx) return
@@ -161,9 +236,9 @@ function PanelContent({
   }, [bgColor, _bgCanvasRef])
 
   return (
-    <div className="flex flex-col h-full bg-[#f4ece1] font-sans text-[#2a2019]">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#f4ece1] font-sans text-[#2a2019]">
       {/* Header Bar */}
-      <div className="flex items-center justify-between px-5 py-3 bg-[#2a2019] border-b-2 border-black/30">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b-2 border-black/30 bg-[#2a2019] px-3 py-2 sm:px-5 sm:py-3">
         <div className="flex items-center gap-2">
           <span className="text-xl">🎨</span>
           <span className="font-serif text-[#d6b189] text-base font-bold tracking-wide">
@@ -261,9 +336,9 @@ function PanelContent({
       </div>
 
       {/* Main Toolbar & Settings */}
-      <div className="flex flex-col gap-2 p-3 bg-[#ebdcc5] border-b border-black/15">
+      <div className="flex shrink-0 flex-col gap-2 border-b border-black/15 bg-[#ebdcc5] p-2 sm:p-3">
         {/* Row 1: Brush styles */}
-        <div className="flex items-center gap-1.5 flex-wrap">
+        <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs font-bold text-[#5b3221] mr-1 min-w-[40px]">Style :</span>
           {TOOLS.map(t => (
             <button
@@ -345,15 +420,48 @@ function PanelContent({
         </div>
       </div>
 
+      {tool === 'mix' && (
+        <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-[#2a2019]/15 bg-[#fff9f0] px-3 py-2 text-xs">
+          <strong className="text-[#5b3221]">Mélange Kubelka–Munk :</strong>
+          <span className="text-[#5b3221]/75">
+            {mixSamples.length === 0
+              ? 'cliquez sur la toile pour choisir la première couleur'
+              : mixSamples.length === 1
+                ? 'choisissez la deuxième couleur'
+                : 'mélange calculé, appliqué comme couleur active'}
+          </span>
+          <div className="flex items-center gap-1" aria-label="Couleurs sélectionnées">
+            {[0, 1].map((index) => (
+              <span
+                key={index}
+                title={mixSamples[index] ?? 'Couleur à sélectionner'}
+                className="h-5 w-5 rounded-full border border-black/25"
+                style={{ backgroundColor: mixSamples[index] ?? '#ffffff' }}
+              />
+            ))}
+            {mixSamples.length === 2 && <span className="mx-1 text-[#5b3221]">→</span>}
+            {mixSamples.length === 2 && (
+              <span title={`Résultat : ${color}`} className="h-5 w-5 rounded-full border-2 border-[#9d6a3b]" style={{ backgroundColor: color }} />
+            )}
+          </div>
+          {mixSamples.length > 0 && (
+            <button onClick={onResetMix} className="ml-auto rounded border border-[#2a2019]/20 px-2 py-1 hover:bg-[#ebdcc5]">
+              Recommencer
+            </button>
+          )}
+          <span className="basis-full text-[10px] text-[#5b3221]/60">Approximation RGB du modèle ; un mélange pigmentaire exact demande les spectres des pigments.</span>
+        </div>
+      )}
+
       {/* Canvas Drawing Area */}
-      <div className="flex-1 overflow-auto flex items-center justify-center p-3 bg-[#cbd2c7] relative">
+      <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#cbd2c7] p-2 sm:p-3">
         <style>{`
           @keyframes aiPulse {
             0%, 100% { transform: scale(1); opacity: 0.8; }
             50% { transform: scale(1.03); opacity: 1; }
           }
         `}</style>
-        <div className="relative w-[640px] h-[480px] max-w-full max-h-full">
+        <div ref={canvasAreaRef} className="relative h-full max-h-[480px] w-auto max-w-full aspect-[4/3]">
           {/* Background canvas */}
           <canvas
             ref={_bgCanvasRef}
@@ -367,15 +475,32 @@ function PanelContent({
             width={640}
             height={480}
             onMouseDown={isAiPainting ? undefined : onMouseDown}
-            onMouseMove={isAiPainting ? undefined : onMouseMove}
+            onMouseEnter={isAiPainting ? undefined : updateToolCursor}
+            onMouseMove={isAiPainting ? undefined : (e) => {
+              updateToolCursor(e)
+              onMouseMove(e)
+            }}
             onMouseUp={isAiPainting ? undefined : onMouseUp}
-            onMouseLeave={isAiPainting ? undefined : onMouseLeave}
+            onMouseLeave={isAiPainting ? undefined : handleCanvasLeave}
             onTouchStart={isAiPainting ? undefined : onTouchStart}
             onTouchMove={isAiPainting ? undefined : onTouchMove}
             onTouchEnd={isAiPainting ? undefined : onTouchEnd}
             className="relative block w-full h-full shadow-lg border border-black/10"
-            style={{ cursor: isAiPainting ? 'not-allowed' : 'crosshair' }}
+            style={{ cursor: isAiPainting ? 'not-allowed' : 'none' }}
           />
+
+          {!isAiPainting && (
+            <div
+              ref={toolCursorRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute z-20 transition-opacity duration-75"
+              style={{ left: 0, top: 0, width: 0, height: 0, opacity: 0 }}
+            >
+              <span className={`absolute whitespace-nowrap text-base leading-none drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)] ${tool === 'pencil' ? '-left-3 -top-4' : '-left-2 -top-3'}`}>
+                {selectedTool.icon}
+              </span>
+            </div>
+          )}
 
           {/* AI Painting Overlay */}
           {isAiPainting && aiStatusMessage && (
@@ -392,8 +517,8 @@ function PanelContent({
       </div>
 
       {/* Colors & Palette Drawer */}
-      <div className="p-3 bg-[#ebdcc5] border-t border-[#2a2019]/20 flex flex-col gap-1.5">
-        <div className="flex gap-1.5 items-center">
+      <div className="flex shrink-0 flex-col gap-1.5 border-t border-[#2a2019]/20 bg-[#ebdcc5] p-2 sm:p-3">
+        <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs font-bold text-[#5b3221] mr-1">Palette :</span>
           {(Object.keys(PALETTES) as PaletteType[]).map((pKey) => (
             <button
@@ -503,20 +628,37 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
   const [opacity, setOpacity] = useState(100)
   const [colorTarget, setColorTarget] = useState<'fg' | 'bg'>('fg')
   const [activePalette, setActivePalette] = useState<PaletteType>('terres')
+  const [mixSamples, setMixSamples] = useState<string[]>([])
 
   const [isAiPainting, setIsAiPainting] = useState(false)
   const [aiStatusMessage, setAiStatusMessage] = useState('')
   const aiCancelRef = useRef(false)
-  const { getFicheBySlug, getRoadmapBySlug } = useDemoStore()
+  const queryClient = useQueryClient()
 
-  function detectPageContext(): AIContext | null {
+  useEffect(() => {
+    const openCanvas = () => setIsOpen(true)
+    const closeCanvasWithEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsOpen(false)
+    }
+
+    window.addEventListener('open-paint-canvas', openCanvas)
+    window.addEventListener('keydown', closeCanvasWithEscape)
+
+    return () => {
+      window.removeEventListener('open-paint-canvas', openCanvas)
+      window.removeEventListener('keydown', closeCanvasWithEscape)
+    }
+  }, [])
+
+  /** Contexte de la page ouverte (fiche ou roadmap), lu dans le cache react-query ou charge a la demande. */
+  async function detectPageContext(): Promise<AIContext | null> {
     if (typeof window === 'undefined') return null
     const path = window.location.pathname
 
     const ficheMatch = path.match(/\/atelier\/fiches\/([^/]+)/)
     if (ficheMatch) {
       const slug = ficheMatch[1]
-      const fiche = getFicheBySlug(slug)
+      const fiche = await queryClient.fetchQuery(ficheQuery(slug)).catch(() => null)
       if (fiche) {
         return {
           type: 'fiche',
@@ -533,7 +675,7 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
     const roadmapMatch = path.match(/\/atelier\/roadmaps\/([^/]+)/)
     if (roadmapMatch) {
       const slug = roadmapMatch[1]
-      const roadmap = getRoadmapBySlug(slug)
+      const roadmap = await queryClient.fetchQuery(roadmapQuery(slug)).catch(() => null)
       if (roadmap) {
         return {
           type: 'roadmap',
@@ -548,6 +690,36 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
 
     return null
   }
+
+  const drawCanvasRef = useRef<HTMLCanvasElement | null>(null)
+  const bgCanvasRef = useRef<HTMLCanvasElement | null>(null)
+  const overlayRef = useRef<HTMLDivElement | null>(null)
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
+
+  const drawing = useRef(false)
+  const lastPos = useRef<{ x: number; y: number } | null>(null)
+  const startPos = useRef<{ x: number; y: number } | null>(null)
+  const snapshotRef = useRef<ImageData | null>(null)
+
+  const undoStack = useRef<ImageData[]>([])
+  const redoStack = useRef<ImageData[]>([])
+  const [canUndo, setCanUndo] = useState(false)
+  const [canRedo, setCanRedo] = useState(false)
+
+  const saveCanvasState = useCallback(() => {
+    const canvas = drawCanvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    const currentImg = ctx.getImageData(0, 0, canvas.width, canvas.height)
+    undoStack.current.push(currentImg)
+    if (undoStack.current.length > 25) {
+      undoStack.current.shift()
+    }
+    redoStack.current = []
+    setCanUndo(true)
+    setCanRedo(false)
+  }, [])
 
   function executeCommand(ctx: CanvasRenderingContext2D, bgCtx: CanvasRenderingContext2D, cmd: DrawCommand) {
     switch (cmd.action) {
@@ -596,8 +768,8 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
         const density = cmd.density ?? 20
         const radius = cmd.radius ?? 30
         for (let i = 0; i < density; i++) {
-          const angle = Math.random() * Math.PI * 2
-          const r = Math.sqrt(Math.random()) * radius
+          const angle = seededUnit(i * 17 + Math.round(cmd.x) * 31) * Math.PI * 2
+          const r = Math.sqrt(seededUnit(i * 23 + Math.round(cmd.y) * 43)) * radius
           ctx.fillRect(cmd.x + Math.cos(angle) * r, cmd.y + Math.sin(angle) * r, 1.5, 1.5)
         }
         break
@@ -614,14 +786,11 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
     const bgCtx = bgCanvas.getContext('2d')
     if (!ctx || !bgCtx) return
 
-    saveCanvasState()
-    setIsAiPainting(true)
-
     for (let i = 0; i < commands.length; i++) {
       if (aiCancelRef.current) break
       setAiStatusMessage(`L'IA dessine… ${Math.round((i / commands.length) * 100)}%`)
       executeCommand(ctx, bgCtx, commands[i])
-      await new Promise(resolve => setTimeout(resolve, 80 + Math.random() * 60))
+      await new Promise(resolve => setTimeout(resolve, 100))
     }
 
     if (!aiCancelRef.current) {
@@ -635,7 +804,7 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
   }
 
   const handleAiPaint = useCallback(async () => {
-    const context = detectPageContext()
+    const context = await detectPageContext()
     if (!context) {
       setAiStatusMessage('ℹ️ Ouvrez une fiche pour lancer le dessin automatique')
       setIsAiPainting(true)
@@ -652,36 +821,6 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
     const commands = await generatePaintCommands(context)
     await animateAiPaint(commands)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const drawCanvasRef = useRef<HTMLCanvasElement | null>(null)
-  const bgCanvasRef = useRef<HTMLCanvasElement | null>(null)
-  const overlayRef = useRef<HTMLDivElement | null>(null)
-  const fileInputRef = useRef<HTMLInputElement | null>(null)
-
-  const drawing = useRef(false)
-  const lastPos = useRef<{ x: number; y: number } | null>(null)
-  const startPos = useRef<{ x: number; y: number } | null>(null)
-  const snapshotRef = useRef<ImageData | null>(null)
-
-  const undoStack = useRef<ImageData[]>([])
-  const redoStack = useRef<ImageData[]>([])
-  const [canUndo, setCanUndo] = useState(false)
-  const [canRedo, setCanRedo] = useState(false)
-
-  const saveCanvasState = useCallback(() => {
-    const canvas = drawCanvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    const currentImg = ctx.getImageData(0, 0, canvas.width, canvas.height)
-    undoStack.current.push(currentImg)
-    if (undoStack.current.length > 25) {
-      undoStack.current.shift()
-    }
-    redoStack.current = []
-    setCanUndo(true)
-    setCanRedo(false)
-  }, [])
 
   const handleUndo = useCallback(() => {
     const canvas = drawCanvasRef.current
@@ -709,20 +848,51 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
     setCanRedo(redoStack.current.length > 0)
   }, [])
 
-  function getPos(e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) {
+  function getPos(e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>, inkOffsetX = tool === 'pencil' ? 2 : -2) {
     const canvas = drawCanvasRef.current!
     const rect = canvas.getBoundingClientRect()
-    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX
-    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY
+    let clientX: number
+    let clientY: number
+    if ('touches' in e) {
+      const touch = e.touches[0] ?? e.changedTouches[0]
+      clientX = touch.clientX
+      clientY = touch.clientY
+    } else {
+      clientX = e.clientX
+      clientY = e.clientY
+    }
     return {
-      x: (clientX - rect.left) * (canvas.width / rect.width),
+      x: (clientX - rect.left + inkOffsetX) * (canvas.width / rect.width),
       y: (clientY - rect.top) * (canvas.height / rect.height),
     }
+  }
+
+  function sampleVisibleColor(pos: { x: number; y: number }): string | null {
+    const drawingCanvas = drawCanvasRef.current
+    const backgroundCanvas = bgCanvasRef.current
+    const drawingContext = drawingCanvas?.getContext('2d')
+    const backgroundContext = backgroundCanvas?.getContext('2d')
+    if (!drawingCanvas || !backgroundCanvas || !drawingContext || !backgroundContext) return null
+
+    const x = Math.max(0, Math.min(drawingCanvas.width - 1, Math.round(pos.x)))
+    const y = Math.max(0, Math.min(drawingCanvas.height - 1, Math.round(pos.y)))
+    const foreground = drawingContext.getImageData(x, y, 1, 1).data
+    const background = backgroundContext.getImageData(x, y, 1, 1).data
+    const alpha = foreground[3] / 255
+    const outAlpha = alpha + (background[3] / 255) * (1 - alpha)
+    if (outAlpha === 0) return '#ffffff'
+
+    const channels = [0, 1, 2].map((channel) => {
+      const composite = (foreground[channel] * alpha + background[channel] * (background[3] / 255) * (1 - alpha)) / outAlpha
+      return Math.round(composite).toString(16).padStart(2, '0')
+    })
+    return `#${channels.join('')}`
   }
 
   function applyStroke(ctx: CanvasRenderingContext2D, from: { x: number; y: number }, to: { x: number; y: number }) {
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
+    ctx.globalCompositeOperation = 'source-over'
 
     if (tool === 'eraser') {
       ctx.globalCompositeOperation = 'destination-out'
@@ -734,36 +904,48 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
       ctx.lineTo(to.x, to.y)
       ctx.stroke()
       ctx.globalCompositeOperation = 'source-over'
+      ctx.globalAlpha = 1
       return
     }
 
     ctx.strokeStyle = color
+    ctx.fillStyle = color
+    ctx.globalCompositeOperation = 'source-over'
     ctx.globalAlpha = opacity / 100
 
     if (tool === 'pencil') {
-      ctx.lineWidth = size
-      ctx.beginPath()
-      ctx.moveTo(from.x, from.y)
-      ctx.lineTo(to.x, to.y)
-      ctx.stroke()
+      const width = Math.max(1, size)
+      blendPaintStroke(ctx, from, to, width, color, opacity / 100,
+        (strokeCtx, localFrom, localTo) => {
+          strokeCtx.lineCap = 'round'
+          strokeCtx.lineJoin = 'round'
+          strokeCtx.globalCompositeOperation = 'source-over'
+          strokeCtx.beginPath()
+          strokeCtx.moveTo(localFrom.x, localFrom.y)
+          strokeCtx.lineTo(localTo.x, localTo.y)
+          strokeCtx.stroke()
+        })
     } else if (tool === 'brush') {
-      ctx.lineWidth = size * 2.5
+      const width = size * 2.5
+      ctx.lineCap = 'round'
+      ctx.lineJoin = 'round'
+      ctx.lineWidth = width
       ctx.beginPath()
       ctx.moveTo(from.x, from.y)
       ctx.lineTo(to.x, to.y)
       ctx.stroke()
     } else if (tool === 'highlighter') {
-      ctx.strokeStyle = color
-      ctx.lineWidth = size * 4
-      ctx.lineCap = 'square'
-      ctx.lineJoin = 'miter'
-      ctx.globalAlpha = (opacity / 100) * 0.3
-      ctx.beginPath()
-      ctx.moveTo(from.x, from.y)
-      ctx.lineTo(to.x, to.y)
-      ctx.stroke()
+      const width = size * 4
+      blendPaintStroke(ctx, from, to, width, color, (opacity / 100) * 0.3,
+        (strokeCtx, localFrom, localTo) => {
+          strokeCtx.lineCap = 'square'
+          strokeCtx.lineJoin = 'miter'
+          strokeCtx.beginPath()
+          strokeCtx.moveTo(localFrom.x, localFrom.y)
+          strokeCtx.lineTo(localTo.x, localTo.y)
+          strokeCtx.stroke()
+        })
     } else if (tool === 'calligraphy') {
-      ctx.lineWidth = 1.5
       const dx = to.x - from.x
       const dy = to.y - from.y
       const distance = Math.sqrt(dx * dx + dy * dy)
@@ -772,16 +954,21 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
         const t = i / steps
         const cx = from.x + dx * t
         const cy = from.y + dy * t
-        ctx.beginPath()
-        const offset = size * 1.2
-        ctx.moveTo(cx - offset, cy + offset)
-        ctx.lineTo(cx + offset, cy - offset)
-        ctx.stroke()
+        const localFrom = { x: cx - size * 1.2, y: cy + size * 1.2 }
+        const localTo = { x: cx + size * 1.2, y: cy - size * 1.2 }
+        blendPaintStroke(ctx, localFrom, localTo, 1.5, color, opacity / 100,
+          (strokeCtx, strokeFrom, strokeTo) => {
+            strokeCtx.beginPath()
+            strokeCtx.moveTo(strokeFrom.x, strokeFrom.y)
+            strokeCtx.lineTo(strokeTo.x, strokeTo.y)
+            strokeCtx.stroke()
+          })
       }
     } else if (tool === 'spray') {
+      ctx.globalCompositeOperation = 'multiply'
+      ctx.fillStyle = color
       const radius = size * 3
       const density = Math.min(size * 4, 80)
-      ctx.fillStyle = color
       const dx = to.x - from.x
       const dy = to.y - from.y
       const distance = Math.sqrt(dx * dx + dy * dy)
@@ -791,14 +978,14 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
         const cx = from.x + dx * t
         const cy = from.y + dy * t
         for (let i = 0; i < density; i++) {
-          const angle = Math.random() * Math.PI * 2
-          const r = Math.sqrt(Math.random()) * radius
-          const sx = cx + Math.cos(angle) * r
-          const sy = cy + Math.sin(angle) * r
-          ctx.fillRect(sx, sy, 1.5, 1.5)
+          const angle = seededUnit(i * 17 + s * 31 + cx) * Math.PI * 2
+          const r = Math.sqrt(seededUnit(i * 23 + s * 43 + cy)) * radius
+          ctx.fillRect(cx + Math.cos(angle) * r, cy + Math.sin(angle) * r, 1.5, 1.5)
         }
       }
+      ctx.globalCompositeOperation = 'source-over'
     }
+    ctx.globalAlpha = 1
   }
 
   function drawShape(ctx: CanvasRenderingContext2D, start: { x: number; y: number }, end: { x: number; y: number }) {
@@ -809,35 +996,115 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
     ctx.lineJoin = 'round'
     ctx.globalAlpha = opacity / 100
 
-    if (tool === 'line') {
-      ctx.beginPath()
-      ctx.moveTo(start.x, start.y)
-      ctx.lineTo(end.x, end.y)
-      ctx.stroke()
-    } else if (tool === 'rect') {
-      ctx.strokeRect(start.x, start.y, end.x - start.x, end.y - start.y)
-    } else if (tool === 'circle') {
-      const rx = (end.x - start.x) / 2
-      const ry = (end.y - start.y) / 2
-      ctx.beginPath()
-      ctx.ellipse(start.x + rx, start.y + ry, Math.abs(rx), Math.abs(ry), 0, 0, Math.PI * 2)
-      ctx.stroke()
-    } else if (tool === 'triangle') {
-      ctx.beginPath()
-      ctx.moveTo(start.x + (end.x - start.x) / 2, start.y)
-      ctx.lineTo(end.x, end.y)
-      ctx.lineTo(start.x, end.y)
-      ctx.closePath()
-      ctx.stroke()
+    const renderShape = (
+      strokeCtx: CanvasRenderingContext2D,
+      localStart: { x: number; y: number },
+      localEnd: { x: number; y: number },
+    ) => {
+      strokeCtx.lineWidth = size
+      strokeCtx.lineCap = 'round'
+      strokeCtx.lineJoin = 'round'
+
+      if (tool === 'line') {
+        strokeCtx.beginPath()
+        strokeCtx.moveTo(localStart.x, localStart.y)
+        strokeCtx.lineTo(localEnd.x, localEnd.y)
+        strokeCtx.stroke()
+      } else if (tool === 'rect') {
+        strokeCtx.strokeRect(localStart.x, localStart.y, localEnd.x - localStart.x, localEnd.y - localStart.y)
+      } else if (tool === 'circle') {
+        const rx = (localEnd.x - localStart.x) / 2
+        const ry = (localEnd.y - localStart.y) / 2
+        strokeCtx.beginPath()
+        strokeCtx.ellipse(localStart.x + rx, localStart.y + ry, Math.abs(rx), Math.abs(ry), 0, 0, Math.PI * 2)
+        strokeCtx.stroke()
+      } else if (tool === 'triangle') {
+        strokeCtx.beginPath()
+        strokeCtx.moveTo(localStart.x + (localEnd.x - localStart.x) / 2, localStart.y)
+        strokeCtx.lineTo(localEnd.x, localEnd.y)
+        strokeCtx.lineTo(localStart.x, localEnd.y)
+        strokeCtx.closePath()
+        strokeCtx.stroke()
+      }
     }
+
+    if (tool === 'line') {
+      blendPaintStroke(ctx, start, end, size, color, opacity / 100, renderShape)
+    } else {
+      const padding = size
+      const left = Math.max(0, Math.floor(Math.min(start.x, end.x) - padding))
+      const top = Math.max(0, Math.floor(Math.min(start.y, end.y) - padding))
+      const right = Math.min(ctx.canvas.width, Math.ceil(Math.max(start.x, end.x) + padding))
+      const bottom = Math.min(ctx.canvas.height, Math.ceil(Math.max(start.y, end.y) + padding))
+      const width = right - left
+      const height = bottom - top
+      if (width <= 0 || height <= 0) return
+
+      const destination = ctx.getImageData(left, top, width, height)
+      const shapeCanvas = document.createElement('canvas')
+      shapeCanvas.width = width
+      shapeCanvas.height = height
+      const shapeCtx = shapeCanvas.getContext('2d')
+      if (!shapeCtx) return
+      shapeCtx.strokeStyle = color
+      shapeCtx.globalAlpha = opacity / 100
+      renderShape(
+        shapeCtx,
+        { x: start.x - left, y: start.y - top },
+        { x: end.x - left, y: end.y - top },
+      )
+
+      const incoming = shapeCtx.getImageData(0, 0, width, height)
+      const output = destination.data
+      const source = incoming.data
+      for (let i = 0; i < output.length; i += 4) {
+        const sourceAlpha = source[i + 3] / 255
+        if (sourceAlpha <= 0) continue
+        const destinationAlpha = output[i + 3] / 255
+        if (destinationAlpha <= 0) {
+          output[i] = source[i]
+          output[i + 1] = source[i + 1]
+          output[i + 2] = source[i + 2]
+          output[i + 3] = source[i + 3]
+          continue
+        }
+        const destinationRgb: [number, number, number] = [output[i], output[i + 1], output[i + 2]]
+        const incomingRgb: [number, number, number] = [source[i], source[i + 1], source[i + 2]]
+        const pigmentAmount = sourceAlpha * (opacity <= 1 ? 0.58 : 0.58)
+        const mixed = mixtureRgb(destinationRgb, incomingRgb, pigmentAmount)
+
+        output[i] = Math.round(mixed[0])
+        output[i + 1] = Math.round(mixed[1])
+        output[i + 2] = Math.round(mixed[2])
+        output[i + 3] = Math.round(Math.max(destinationAlpha, sourceAlpha) * 255)
+      }
+      ctx.putImageData(destination, left, top)
+    }
+
+    ctx.globalAlpha = 1
   }
 
   function onDown(e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) {
     e.preventDefault()
+    const pos = getPos(e, tool === 'mix' ? 0 : 2)
+    if (tool === 'mix') {
+      const sampledColor = sampleVisibleColor(pos)
+      if (!sampledColor) return
+
+      if (mixSamples.length === 1) {
+        const [firstColor] = mixSamples
+        setMixSamples([firstColor, sampledColor])
+        setColor(mixColorsKubelkaMunk(firstColor, sampledColor))
+        setColorTarget('fg')
+      } else {
+        setMixSamples([sampledColor])
+      }
+      return
+    }
+
     const canvas = drawCanvasRef.current!
     const ctx = canvas.getContext('2d')!
     saveCanvasState()
-    const pos = getPos(e)
     if (tool === 'fill') {
       floodFill(ctx, pos.x, pos.y, color)
       return
@@ -861,15 +1128,16 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
       lastPos.current = pos
     } else {
       drawShape(ctx, startPos.current!, pos)
+      lastPos.current = pos
     }
   }
 
-  function onUp() {
+  function onUp(e?: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) {
     if (!drawing.current) return
     drawing.current = false
     const canvas = drawCanvasRef.current!
     const ctx = canvas.getContext('2d')!
-    const pos = lastPos.current || { x: 0, y: 0 }
+    const pos = e ? getPos(e) : lastPos.current || { x: 0, y: 0 }
     ctx.globalAlpha = opacity / 100
     if (['line', 'rect', 'circle', 'triangle'].includes(tool)) {
       drawShape(ctx, startPos.current!, pos)
@@ -940,6 +1208,69 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
     e.target.value = ''
   }, [saveCanvasState])
 
+  function rgbToHex(r: number, g: number, b: number): string {
+    const toHex = (value: number) => Math.max(0, Math.min(255, Math.round(value))).toString(16).padStart(2, '0')
+    return `#${toHex(r)}${toHex(g)}${toHex(b)}`
+  }
+
+  const draw = (ctx: CanvasRenderingContext2D, commands: DrawCommand[]) => {
+    ctx.save()
+    commands.forEach(cmd => {
+      if (cmd.action === 'setBg') {
+        ctx.save()
+        ctx.fillStyle = cmd.color
+        ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height)
+        ctx.restore()
+        return
+      }
+      if (cmd.action === 'setColor') {
+        ctx.fillStyle = cmd.color
+        ctx.strokeStyle = cmd.color
+        return
+      }
+      if (cmd.action === 'setSize') {
+        ctx.lineWidth = cmd.size
+        return
+      }
+      if (cmd.action === 'setOpacity') {
+        ctx.globalAlpha = cmd.opacity
+        return
+      }
+      if (cmd.action === 'clear') {
+        ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
+        return
+      }
+      if (cmd.action === 'line') {
+        ctx.beginPath()
+        ctx.moveTo(cmd.x1, cmd.y1)
+        ctx.lineTo(cmd.x2, cmd.y2)
+        ctx.stroke()
+      } else if (cmd.action === 'circle') {
+        ctx.beginPath()
+        ctx.ellipse(cmd.cx, cmd.cy, cmd.r, cmd.r, 0, 0, Math.PI * 2)
+        ctx.stroke()
+      } else if (cmd.action === 'rect') {
+        ctx.strokeRect(cmd.x, cmd.y, cmd.w, cmd.h)
+      } else if (cmd.action === 'fill') {
+        floodFill(ctx, cmd.x, cmd.y, cmd.color)
+      } else if (cmd.action === 'dot') {
+        const r = Math.max(ctx.lineWidth, 2) / 2
+        ctx.beginPath()
+        ctx.ellipse(cmd.x, cmd.y, r, r, 0, 0, Math.PI * 2)
+        ctx.fill()
+      } else if (cmd.action === 'spray') {
+        const density = cmd.density ?? 20
+        const radius = cmd.radius ?? 30
+        for (let i = 0; i < density; i++) {
+          const angle = seededUnit(i * 17 + Math.round(cmd.x) * 31) * Math.PI * 2
+          const r = Math.sqrt(seededUnit(i * 23 + Math.round(cmd.y) * 43)) * radius
+          ctx.fillRect(cmd.x + Math.cos(angle) * r, cmd.y + Math.sin(angle) * r, 1.5, 1.5)
+        }
+      }
+    })
+    ctx.restore()
+  }
+
   if (mode === 'panel') {
     return (
       <div className="w-full h-full min-h-[520px]">
@@ -958,10 +1289,11 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
           setColorTarget={setColorTarget}
           activePalette={activePalette}
           setActivePalette={setActivePalette}
+          mixSamples={mixSamples}
+          onResetMix={() => setMixSamples([])}
           drawCanvasRef={drawCanvasRef}
           bgCanvasRef={bgCanvasRef}
           fileInputRef={fileInputRef}
-          isOpen={isOpen}
           setIsOpen={setIsOpen}
           mode={mode}
           canUndo={canUndo}
@@ -998,10 +1330,10 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
         <FloatingButton onClick={() => setIsOpen(true)} />
       )}
 
-      {isOpen && (
+      {isOpen && typeof document !== 'undefined' && createPortal(
         <div
           ref={overlayRef}
-          className="fixed inset-0 z-[300] flex items-stretch justify-end"
+          className="fixed inset-0 z-[300] flex h-dvh items-stretch justify-end overflow-hidden"
         >
           {/* Transparent Backdrop */}
           <div
@@ -1011,7 +1343,7 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
 
           {/* Right Sliding Panel */}
           <div 
-            className="w-[min(720px,95vw)] h-full flex flex-col shadow-2xl animate-[slideIn_0.28s_cubic-bezier(0.22,1,0.36,1)]"
+            className="h-dvh w-[min(720px,95vw)] overflow-y-auto overscroll-contain shadow-2xl animate-[slideIn_0.28s_cubic-bezier(0.22,1,0.36,1)]"
           >
             <style>{`
               @keyframes slideIn {
@@ -1034,10 +1366,11 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
               setColorTarget={setColorTarget}
               activePalette={activePalette}
               setActivePalette={setActivePalette}
+              mixSamples={mixSamples}
+              onResetMix={() => setMixSamples([])}
               drawCanvasRef={drawCanvasRef}
               bgCanvasRef={bgCanvasRef}
               fileInputRef={fileInputRef}
-              isOpen={isOpen}
               setIsOpen={setIsOpen}
               mode={mode}
               canUndo={canUndo}
@@ -1065,8 +1398,33 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
               style={{ display: 'none' }}
             />
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   )
+}
+
+function seededUnit(seed: number): number {
+  const value = Math.sin(seed * 12.9898 + 78.233) * 43758.5453
+  return value - Math.floor(value)
+}
+
+function blendPaintStroke(
+  ctx: CanvasRenderingContext2D,
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  width: number,
+  color: string,
+  alpha: number,
+  renderStroke: (strokeCtx: CanvasRenderingContext2D, localFrom: { x: number; y: number }, localTo: { x: number; y: number }) => void,
+) {
+  ctx.save()
+  ctx.lineWidth = width
+  ctx.strokeStyle = color
+  ctx.fillStyle = color
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha))
+  ctx.globalCompositeOperation = 'source-over'
+  renderStroke(ctx, from, to)
+  ctx.restore()
 }

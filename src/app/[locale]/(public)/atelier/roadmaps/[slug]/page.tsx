@@ -2,7 +2,8 @@
 
 import { useCallback, useState, use } from 'react'
 import { Link } from '@/i18n/navigation'
-import { useDemoStore } from '@/lib/atelier/context/DemoStoreContext'
+import { isNotFound, useRoadmap } from '@/lib/atelier/hooks'
+import { AtelierError, AtelierLoading } from '@/components/atelier/AtelierState'
 import { countRoadmapFiches } from '@/lib/atelier/utils/roadmapUtils'
 import { Clock, BarChart3, BookOpen } from 'lucide-react'
 
@@ -16,10 +17,7 @@ export default function RoadmapDetailPage({ params }: RoadmapDetailPageProps) {
   const { slug } = use(params)
   const [currentStepIndex, setCurrentStepIndex] = useState(0)
   const [slideDirection, setSlideDirection] = useState<SlideDirection>('next')
-  const { getRoadmapBySlug, publishedFiches, isHydrated } = useDemoStore()
-  
-  const roadmap = getRoadmapBySlug(slug)
-  const isPublished = roadmap?.status === 'published'
+  const { roadmap, isLoading, isError, error, refetch } = useRoadmap(slug)
 
   const goToStep = useCallback((index: number) => {
     setCurrentStepIndex((prev) => {
@@ -29,16 +27,10 @@ export default function RoadmapDetailPage({ params }: RoadmapDetailPageProps) {
     })
   }, [])
 
-  if (!isHydrated) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-        <div className="w-12 h-12 border-4 border-accent border-t-transparent rounded-full animate-spin" />
-        <p className="text-muted-foreground animate-pulse text-sm">Chargement de la roadmap...</p>
-      </div>
-    )
-  }
+  if (isLoading) return <AtelierLoading label="Chargement de la roadmap..." />
+  if (isError && !isNotFound(error)) return <AtelierError onRetry={() => refetch()} />
 
-  if (!roadmap || !isPublished) {
+  if (!roadmap || roadmap.steps.length === 0) {
     return (
       <div className="space-y-8 py-8">
         <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono">
@@ -64,9 +56,7 @@ export default function RoadmapDetailPage({ params }: RoadmapDetailPageProps) {
   const prevStep = currentStepIndex > 0 ? roadmap.steps[currentStepIndex - 1] : null
   const nextStep = currentStepIndex < roadmap.steps.length - 1 ? roadmap.steps[currentStepIndex + 1] : null
   const currentStep = roadmap.steps[currentStepIndex]
-  const stepFiches = currentStep.ficheSlugs
-    .map((ficheSlug) => publishedFiches.find((f) => f.slug === ficheSlug))
-    .filter((f) => f !== undefined)
+  const stepFiches = currentStep.fiches
 
   return (
     <div className="space-y-10 py-8">

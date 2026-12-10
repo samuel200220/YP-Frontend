@@ -7,6 +7,7 @@ import type {
     ApproveArtistMfaRequest,
     ApproveArtistMfaResponse,
 } from '@/types/admin';
+import { noConflict } from 'leaflet';
 
 export class AdminArtistService {
     public static getPendingArtists(): CancelablePromise<Array<PendingArtist>> {

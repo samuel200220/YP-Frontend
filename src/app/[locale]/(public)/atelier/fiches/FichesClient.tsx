@@ -3,10 +3,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from '@/i18n/navigation'
 import { useSearchParams } from 'next/navigation'
-import { useDemoStore } from '@/lib/atelier/context/DemoStoreContext'
+import { usePublishedFiches } from '@/lib/atelier/hooks'
+import { AtelierError, AtelierLoading } from '@/components/atelier/AtelierState'
 import { HelpCircle, Clock, BarChart3 } from 'lucide-react'
 
 const LEVEL_ORDER: Record<string, number> = {
+  'Tous niveaux': 0,
   'Débutant': 1,
   'Intermédiaire': 2,
   'Avancé': 3,
@@ -14,7 +16,7 @@ const LEVEL_ORDER: Record<string, number> = {
 
 export default function FichesClient() {
   const searchParams = useSearchParams()
-  const { publishedFiches, isHydrated } = useDemoStore()
+  const { fiches: publishedFiches, isLoading, isError, refetch } = usePublishedFiches()
 
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategories, setSelectedCategories] = useState<Set<string>>(new Set())
@@ -25,8 +27,9 @@ export default function FichesClient() {
     const catParam = searchParams.get('cat') || searchParams.get('categorie')
     if (catParam) {
       // Find matching category in database (case insensitive match)
+      const wanted = catParam.toLowerCase()
       const matched = publishedFiches.find(
-        (f) => f.category.toLowerCase() === catParam.toLowerCase()
+        (f) => f.category.toLowerCase() === wanted || f.categorySlug === wanted
       )
       if (matched) {
         setSelectedCategories(new Set([matched.category]))
@@ -39,7 +42,8 @@ export default function FichesClient() {
   }, [publishedFiches])
 
   const filtered = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase()
+    const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    const query = normalize(searchQuery.trim())
 
     let result = publishedFiches.filter((f) => {
       const matchesCategory = selectedCategories.size === 0 || selectedCategories.has(f.category)
@@ -48,12 +52,12 @@ export default function FichesClient() {
       if (!query) return true
 
       return (
-        f.title.toLowerCase().includes(query) ||
-        f.question.toLowerCase().includes(query) ||
-        f.category.toLowerCase().includes(query) ||
-        f.tool.toLowerCase().includes(query) ||
-        f.tags.some((tag) => tag.toLowerCase().includes(query)) ||
-        (f.summary && f.summary.toLowerCase().includes(query))
+        normalize(f.title).includes(query) ||
+        normalize(f.question).includes(query) ||
+        normalize(f.category).includes(query) ||
+        normalize(f.tool).includes(query) ||
+        f.tags.some((tag) => normalize(tag).includes(query)) ||
+        (f.summary && normalize(f.summary).includes(query))
       )
     })
 
@@ -128,14 +132,8 @@ export default function FichesClient() {
     })
   }, [filtered])
 
-  if (!isHydrated) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-        <div className="w-12 h-12 border-4 border-accent border-t-transparent rounded-full animate-spin" />
-        <p className="text-muted-foreground animate-pulse text-sm">Chargement de l'Atelier...</p>
-      </div>
-    )
-  }
+  if (isLoading) return <AtelierLoading />
+  if (isError) return <AtelierError onRetry={() => refetch()} />
 
   return (
     <div className="space-y-10 py-8">
@@ -258,7 +256,7 @@ export default function FichesClient() {
                   {/* Body */}
                   <div className="p-5 flex-1 flex flex-col gap-3">
                     <div className="flex items-center justify-between text-[10px] uppercase font-bold tracking-wider text-muted-foreground/60">
-                      <span>{fiche.category} &middot; {fiche.tool}</span>
+                      <span>{fiche.category}{fiche.tool ? <> &middot; {fiche.tool}</> : null}</span>
                       <span className="px-2 py-0.5 rounded bg-accent/10 text-accent font-semibold">Fiche</span>
                     </div>
                     <h3 className="font-serif text-lg font-bold group-hover:text-accent transition-colors leading-tight">

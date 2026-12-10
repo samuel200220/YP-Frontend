@@ -28,6 +28,7 @@ import ActuCard from '@/components/artdashboard/ActuCard'
 import ConfirmModal from '@/components/ui/ConfirmModal'
 import WalletTab from '@/components/artdashboard/WalletTab'
 import DashboardSidebar from '@/components/dashboard/DashboardSidebar'
+import FicheManager from '@/components/artdashboard/FicheManager'
 
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArtistsService } from '@/lib/services/ArtistsService'
@@ -64,7 +65,7 @@ const GRADIENTS = [
 ]
 
 /* ── Petits composants inline ── */
-type Tab = 'oeuvres' | 'articles' | 'evenements' | 'actu' | 'portefeuille'
+type Tab = 'oeuvres' | 'articles' | 'evenements' | 'actu' | 'portefeuille' | 'fiches'
 type ModalState = { dataset: (Work | Article)[]; index: number } | null
 
 function PlusIcon() {
@@ -376,6 +377,7 @@ export default function ArtistDashboardPage() {
     { id: 'evenements', label: t('events'), icon: <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24"><path d="M2 9a2 2 0 0 1 0-4V3h20v2a2 2 0 0 1 0 4v2a2 2 0 0 1 0 4v2H2v-2a2 2 0 0 1 0-4V9z" /></svg> },
     { id: 'actu', label: t('actu'), icon: <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z" /><path d="M3 9h18" /><path d="M9 21V9" /></svg> },
     { id: 'portefeuille', label: t('wallet'), icon: <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4" /><path d="M4 6v12c0 1.1.9 2 2 2h14v-4" /><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z" /></svg> },
+    { id: 'fiches', label: 'Fiches', icon: <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24"><path d="M9 2H5a2 2 0 0 0-2 2v4m18-4h-4m4 0v18H5V8m0 0H2" /></svg> },
   ]
 
   if (!isReady) {
@@ -754,6 +756,9 @@ export default function ArtistDashboardPage() {
           </div>
         )}
         {tab === 'portefeuille' && <WalletTab />}
+        {tab === 'fiches' && (
+          <FicheManager />
+        )}
         </div>
       </div>
 

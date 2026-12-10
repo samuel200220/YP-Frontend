@@ -23,14 +23,40 @@ Le projet repose sur des technologies web modernes et performantes :
 
 ## Lancement du Projet en Local
 
-Pour faire tourner le projet sur votre machine, suivez ces étapes :
+Le frontend appelle le backend sur `http://localhost:8090` en développement.
+Depuis la racine du dépôt, créez la configuration locale et lancez PostgreSQL :
 
-1. Installez les dépendances :
-   ```bash
-   npm install
-   ```
-2. Lancez le serveur de développement :
-   ```bash
-   npm run dev
-   ```
-3. Ouvrez [http://localhost:3000](http://localhost:3000) dans votre navigateur pour voir le résultat.
+```bash
+cp backend/.env.example backend/.env.local
+docker compose --env-file backend/.env.local -f backend/docker-compose.yml up -d db
+```
+
+Dans un terminal séparé, démarrez le Kernel stub :
+
+```bash
+cd backend/kernel-stub
+node server.js
+```
+
+Le stub se seed automatiquement. Au besoin, réappliquez le seed depuis la
+racine avec `bash backend/scripts/seed-kernel-stub.sh`.
+
+Dans un autre terminal, démarrez le backend :
+
+```bash
+cd backend
+mvn spring-boot:run -Dspring-boot.run.profiles=local
+```
+
+Dans un autre terminal, installez les dépendances puis lancez le frontend :
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Ouvrez [http://localhost:3000](http://localhost:3000).
+
+Pour utiliser une autre URL d'API, définissez `NEXT_PUBLIC_API_URL` avant de
+lancer Next.js.

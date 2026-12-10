@@ -1,8 +1,10 @@
 'use client'
 
 import { Link } from '@/i18n/navigation'
-import { useDemoStore } from '@/lib/atelier/context/DemoStoreContext'
+import { usePublishedFiches, useTechniques } from '@/lib/atelier/hooks'
+import { AtelierError, AtelierLoading } from '@/components/atelier/AtelierState'
 import { Palette, Paintbrush, Gem, Pencil, Wind, Square, Sparkles, Ruler, ChevronRight } from 'lucide-react'
+import { useMemo, useState } from 'react'
 
 const TECHNIQUE_ICONS: Record<string, React.ReactNode> = {
   glacis: <Palette className="w-5 h-5" />,
@@ -11,32 +13,45 @@ const TECHNIQUE_ICONS: Record<string, React.ReactNode> = {
   frottis: <Pencil className="w-5 h-5" />,
   sfumato: <Wind className="w-5 h-5" />,
   grisaille: <Square className="w-5 h-5 fill-current/10" />,
-  vernis: <Sparkles className="w-5 h-5" />,
-  preparation: <Ruler className="w-5 h-5" />
+  'vernis-a-retoucher': <Sparkles className="w-5 h-5" />,
+  'preparation-du-support': <Ruler className="w-5 h-5" />
 }
 
 export default function TechniquesPage() {
-  const { publishedFiches, isHydrated } = useDemoStore()
+  const { techniques, isLoading, isError, refetch } = useTechniques()
+  const { fiches: publishedFiches } = usePublishedFiches()
+  const [query, setQuery] = useState('')
+  const [selectedLevel, setSelectedLevel] = useState<'Débutant' | 'Intermédiaire' | 'Avancé' | null>(null)
 
-  const techniquesList = [
-    { name: 'Glacis', slug: 'glacis', iconKey: 'glacis', desc: 'Couche de peinture transparente posée sur une couche sèche pour modifier la teinte sans masquer les valeurs sous-jacentes.', level: 'Intermédiaire' },
-    { name: 'Imprimature', slug: 'imprimature', iconKey: 'imprimature', desc: 'Teinte de fond qui établit une valeur moyenne et guide les ombres et les lumières dès l\'ébauche.', level: 'Intermédiaire' },
-    { name: 'Impasto', slug: null as string | null, iconKey: 'impasto', desc: 'Application de peinture en couches épaisses, créant relief et texture visibles — typique de la peinture à l\'huile.', level: 'Avancé' },
-    { name: 'Frottis', slug: null as string | null, iconKey: 'frottis', desc: 'Couche très mince de peinture opaque frottée sur la toile pour créer une transition douce entre deux tons.', level: 'Intermédiaire' },
-    { name: 'Sfumato', slug: null as string | null, iconKey: 'sfumato', desc: 'Technique de flou artistique sans contours nets, popularisée par Léonard de Vinci — transition vaporeuse.', level: 'Avancé' },
-    { name: 'Grisaille', slug: null as string | null, iconKey: 'grisaille', desc: 'Peinture monochrome en nuances de gris servant de sous-couche pour établir les valeurs avant les glacis colorés.', level: 'Intermédiaire' },
-    { name: 'Vernis à retoucher', slug: null as string | null, iconKey: 'vernis', desc: 'Vernis temporaire appliqué sur une couche sèche pour raviver les couleurs et permettre la reprise du travail.', level: 'Débutant' },
-    { name: 'Préparation du support', slug: 'gesso-acrylique', iconKey: 'preparation', desc: 'Apprêtage avec gesso acrylique pour uniformiser l\'absorption, sécuriser le fond et améliorer l\'accroche.', level: 'Débutant' },
-  ]
+  const normalizeSearchText = (value: string) =>
+    value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
-  if (!isHydrated) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-        <div className="w-12 h-12 border-4 border-accent border-t-transparent rounded-full animate-spin" />
-        <p className="text-muted-foreground animate-pulse text-sm">Chargement de l'Atelier...</p>
-      </div>
-    )
-  }
+  const filteredTechniques = useMemo(() => {
+    const normalizedQuery = normalizeSearchText(query.trim())
+
+    return techniques.filter((technique) => {
+      const linkedFiche = technique.ficheSlug ? publishedFiches.find((fiche) => fiche.slug === technique.ficheSlug) : undefined
+      const searchableText = normalizeSearchText([
+        technique.name,
+        technique.description,
+        technique.level,
+        linkedFiche?.title,
+        linkedFiche?.question,
+        linkedFiche?.summary,
+        linkedFiche?.category,
+        linkedFiche?.tool,
+        ...(linkedFiche?.tags ?? []),
+        ...(linkedFiche?.sections.flatMap((section) => [section.title, ...section.paragraphs]) ?? []),
+      ].filter(Boolean).join(' '))
+
+      const matchesQuery = !normalizedQuery || searchableText.includes(normalizedQuery)
+      const matchesLevel = selectedLevel ? technique.level === selectedLevel : true
+      return matchesQuery && matchesLevel
+    })
+  }, [query, selectedLevel, techniques, publishedFiches])
+
+  if (isLoading) return <AtelierLoading />
+  if (isError) return <AtelierError onRetry={() => refetch()} />
 
   return (
     <div className="space-y-12 py-8">
@@ -57,41 +72,98 @@ export default function TechniquesPage() {
         </div>
       </div>
 
-      {/* Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {techniquesList.map((technique) => {
-          const fiche = technique.slug ? publishedFiches.find((f) => f.slug === technique.slug) : null
-          return (
-            <div 
-              key={technique.name} 
-              className="flex flex-col bg-card border border-foreground/5 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all duration-300 gap-4"
-            >
-              <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent border border-accent/20">
-                {TECHNIQUE_ICONS[technique.iconKey]}
-              </div>
-              
-              <div className="flex-1 space-y-2">
-                <h3 className="font-bold text-lg">{technique.name}</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">{technique.desc}</p>
-              </div>
+      {/* Search & Filter */}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        {/* Search Bar */}
+        <div className="relative flex-1">
+          <input 
+            type="text" 
+            placeholder="Rechercher une technique..." 
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="w-full px-4 py-2 text-sm rounded-full bg-card border border-foreground/10 focus:ring-1 focus:ring-accent focus:outline-none placeholder:text-muted-foreground"
+          />
+        </div>
 
-              <div className="flex items-center justify-between pt-4 border-t border-foreground/5 mt-auto">
-                <span className="px-2 py-0.5 text-[9px] font-bold rounded bg-foreground/5 text-muted-foreground uppercase tracking-wider">
-                  {technique.level}
-                </span>
-                
-                {fiche ? (
-                  <Link href={`/atelier/fiches/${fiche.slug}`} className="text-xs font-bold text-accent hover:underline">
-                    Voir la fiche &rarr;
-                  </Link>
-                ) : (
-                  <span className="text-xs text-muted-foreground/60 italic font-medium">Fiche à venir</span>
-                )}
-              </div>
-            </div>
-          )
-        })}
+        {/* Level Filter */}
+        <div className="flex gap-2">
+          <button 
+            onClick={() => setSelectedLevel('Débutant')} 
+            className={`px-3 py-1 text-xs font-bold rounded-full transition-all duration-300 ${selectedLevel === 'Débutant' ? 'bg-accent text-accent-foreground' : 'bg-foreground/5 text-muted-foreground hover:bg-foreground/10'}`}
+          >
+            Débutant
+          </button>
+          <button 
+            onClick={() => setSelectedLevel('Intermédiaire')} 
+            className={`px-3 py-1 text-xs font-bold rounded-full transition-all duration-300 ${selectedLevel === 'Intermédiaire' ? 'bg-accent text-accent-foreground' : 'bg-foreground/5 text-muted-foreground hover:bg-foreground/10'}`}
+          >
+            Intermédiaire
+          </button>
+          <button 
+            onClick={() => setSelectedLevel('Avancé')} 
+            className={`px-3 py-1 text-xs font-bold rounded-full transition-all duration-300 ${selectedLevel === 'Avancé' ? 'bg-accent text-accent-foreground' : 'bg-foreground/5 text-muted-foreground hover:bg-foreground/10'}`}
+          >
+            Avancé
+          </button>
+          <button 
+            onClick={() => setSelectedLevel(null)} 
+            className={`px-3 py-1 text-xs font-bold rounded-full transition-all duration-300 ${selectedLevel === null ? 'bg-accent text-accent-foreground' : 'bg-foreground/5 text-muted-foreground hover:bg-foreground/10'}`}
+          >
+            Tous les niveaux
+          </button>
+        </div>
       </div>
+
+      {/* Grid */}
+      {filteredTechniques.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-foreground/10 py-14 text-center space-y-3">
+          <p className="text-sm text-muted-foreground">
+            Aucune technique ne correspond à « {query || 'votre sélection'} ».
+          </p>
+          <button
+            type="button"
+            onClick={() => { setQuery(''); setSelectedLevel(null) }}
+            className="px-4 py-2 rounded-lg bg-accent text-accent-foreground text-xs font-bold"
+          >
+            Réinitialiser la recherche
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {filteredTechniques.map((technique) => {
+            const ficheSlug = technique.ficheSlug
+            return (
+              <div
+                key={technique.slug}
+                className="flex flex-col bg-card border border-foreground/5 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all duration-300 gap-4"
+              >
+                <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent border border-accent/20">
+                  {TECHNIQUE_ICONS[technique.slug] ?? <Palette className="w-5 h-5" />}
+                </div>
+
+                <div className="flex-1 space-y-2">
+                  <h3 className="font-bold text-lg">{technique.name}</h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{technique.description}</p>
+                </div>
+
+                <div className="flex items-center justify-between pt-4 border-t border-foreground/5 mt-auto">
+                  <span className="px-2 py-0.5 text-[9px] font-bold rounded bg-foreground/5 text-muted-foreground uppercase tracking-wider">
+                    {technique.level}
+                  </span>
+
+                  {ficheSlug ? (
+                    <Link href={`/atelier/fiches/${ficheSlug}`} className="text-xs font-bold text-accent hover:underline">
+                      Voir la fiche &rarr;
+                    </Link>
+                  ) : (
+                    <span className="text-xs text-muted-foreground/60 italic font-medium">Fiche à venir</span>
+                  )}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }
