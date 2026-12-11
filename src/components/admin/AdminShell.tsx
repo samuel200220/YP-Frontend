@@ -11,11 +11,13 @@ import {
     Palette,
     LogOut,
     Shield,
+    ClipboardCheck,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
     { href: '/admin', label: 'Tableau de bord', icon: LayoutDashboard, exact: true },
     { href: '/admin/artists', label: 'Artistes en attente', icon: Palette },
+    { href: '/admin/moderation', label: 'Modération atelier', icon: ClipboardCheck },
     { href: '/admin/tenants', label: 'Organisations', icon: Building2 },
     { href: '/admin/users', label: 'Utilisateurs', icon: Users },
     { href: '/admin/blockchain', label: 'Audit Blockchain', icon: Shield },

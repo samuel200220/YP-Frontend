@@ -618,7 +618,8 @@
     "orderTitle": "Commande",
     "close": "Fermer",
     "artistSpace": "Espace Artiste",
-    "buyerSpace": "Espace Acheteur"
+    "buyerSpace": "Espace Acheteur",
+    "sheets": "Fiches"
   },
   "Chat": {
     "messaging": "Messagerie",
@@ -769,5 +770,71 @@
     "keywords": "art moderne, art contemporain, galerie d’art, acheter œuvre d’art, artistes, peinture, exposition, marketplace art, Cameroun, Afrique",
     "homeOgTitle": "YowPainter — L’art contemporain à portée de clic",
     "homeOgDescription": "Une marketplace élégante pour découvrir des artistes et acquérir des œuvres uniques."
+  },
+  "FicheManager": {
+    "title": "Mes fiches de peinture",
+    "subtitle": "Créez, modifiez et gérez vos contenus techniques.",
+    "newSheet": "Nouvelle fiche",
+    "loading": "Chargement des fiches…",
+    "loadError": "Impossible de charger vos fiches.",
+    "retry": "Réessayer",
+    "empty": "Vous n’avez encore créé aucune fiche.",
+    "status": {
+      "DRAFT": "Brouillon",
+      "REVIEW": "En révision",
+      "PUBLISHED": "Publié",
+      "REJECTED": "Rejeté",
+      "ARCHIVED": "Archivé"
+    },
+    "level": {
+      "BEGINNER": "Débutant",
+      "INTERMEDIATE": "Intermédiaire",
+      "ADVANCED": "Avancé"
+    },
+    "actions": {
+      "withdraw": "Retirer",
+      "archive": "Archiver",
+      "restore": "Republier",
+      "edit": "Modifier",
+      "delete": "Supprimer"
+    },
+    "notices": {
+      "withdrawn": "Fiche retirée de la modération (brouillon).",
+      "archived": "Fiche archivée.",
+      "restored": "Fiche republiée.",
+      "deleted": "Fiche supprimée.",
+      "submitted": "Fiche envoyée en révision. Un administrateur doit la valider avant sa publication.",
+      "draftSaved": "Brouillon enregistré."
+    },
+    "reviewHint": "En attente de validation par un administrateur.",
+    "form": {
+      "createTitle": "Créer une fiche",
+      "editTitle": "Modifier la fiche",
+      "publishedWarning": "Une fiche publiée qui est modifiée repasse en brouillon et doit être renvoyée en révision.",
+      "rejectionReason": "Motif du rejet : {reason}",
+      "requiredTitleQuestion": "Le titre et la question sont obligatoires.",
+      "requiredCategory": "Choisissez une catégorie.",
+      "requiredTag": "Ajoutez au moins un mot-clé avant d’envoyer la fiche en révision.",
+      "submitFailed": "{error} (le brouillon a bien été enregistré, vous pouvez le corriger puis le renvoyer.)",
+      "fieldTitle": "Titre",
+      "fieldQuestion": "Question",
+      "fieldCategory": "Catégorie",
+      "fieldTool": "Médium",
+      "fieldLevel": "Niveau",
+      "fieldDuration": "Durée",
+      "fieldSummary": "Synthèse",
+      "fieldSectionTitle": "Titre de section",
+      "fieldTags": "Mots-clés, séparés par des virgules",
+      "fieldContent": "Contenu",
+      "cancel": "Annuler",
+      "draft": "Brouillon",
+      "sending": "Envoi…",
+      "submit": "Envoyer en révision"
+    },
+    "deleteModal": {
+      "title": "Supprimer la fiche",
+      "message": "Supprimer définitivement « {title} » ?",
+      "confirm": "Supprimer"
+    }
   }
 }

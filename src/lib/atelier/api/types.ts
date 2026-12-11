@@ -57,6 +57,9 @@ export type KnowledgeSheet = {
   roadmaps?: KnowledgeRoadmapRef[] | null
   /** Motif du rejet par la moderation (espace artiste uniquement). */
   rejectionReason?: string | null
+  /** Date d'envoi en revision (espace artiste et moderation). */
+  submittedAt?: string | null
+  reviewedAt?: string | null
 }
 
 export type KnowledgeRoadmapStep = {
@@ -84,6 +87,15 @@ export type KnowledgeRoadmap = {
   updatedAt?: string | null
   // --- detail uniquement
   steps?: KnowledgeRoadmapStep[] | null
+  rejectionReason?: string | null
+  submittedAt?: string | null
+  reviewedAt?: string | null
+}
+
+/** Contenus en attente de moderation (statut REVIEW), les plus anciens d'abord. */
+export type ModerationQueue = {
+  sheets: KnowledgeSheet[]
+  roadmaps: KnowledgeRoadmap[]
 }
 
 export type KnowledgeCategory = {

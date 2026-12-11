@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from 'react'
-import { Archive, Edit3, Plus, RotateCcw, Trash2, Undo2 } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { useTranslations } from 'next-intl'
+import { Archive, ChevronDown, Edit3, Plus, RotateCcw, Trash2, Undo2 } from 'lucide-react'
 import ConfirmModal from '@/components/ui/ConfirmModal'
 import { artistKnowledgeApi } from '@/lib/atelier/api/artistApi'
 import type { KnowledgeContentStatus, KnowledgeLevel, KnowledgeSheet } from '@/lib/atelier/api/types'
@@ -21,19 +22,23 @@ type FicheForm = {
   tags: string
 }
 
-const LEVEL_OPTIONS: { value: KnowledgeLevel; label: string }[] = [
-  { value: 'BEGINNER', label: 'Débutant' },
-  { value: 'INTERMEDIATE', label: 'Intermédiaire' },
-  { value: 'ADVANCED', label: 'Avancé' },
-]
+const LEVELS: Exclude<KnowledgeLevel, 'ALL_LEVELS'>[] = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED']
 
-const STATUS_LABELS: Record<KnowledgeContentStatus, string> = {
-  DRAFT: 'Brouillon',
-  REVIEW: 'En révision',
-  PUBLISHED: 'Publié',
-  REJECTED: 'Rejeté',
-  ARCHIVED: 'Archivé',
+const STATUS_STYLES: Record<KnowledgeContentStatus, string> = {
+  DRAFT: 'border-foreground/10 text-foreground/60',
+  REVIEW: 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400',
+  PUBLISHED: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+  REJECTED: 'border-red-500/30 bg-red-500/10 text-red-500',
+  ARCHIVED: 'border-foreground/10 text-foreground/40',
 }
+
+/** Style commun des champs du formulaire (clair et sombre). */
+const FIELD =
+  'w-full rounded-lg border border-foreground/10 bg-foreground/[0.03] px-3 py-2.5 text-sm text-foreground ' +
+  'placeholder:text-foreground/30 outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20'
+
+const ACTION_BUTTON =
+  'flex items-center gap-1.5 px-3 py-2 rounded-lg border border-foreground/10 text-xs hover:border-accent hover:text-accent'
 
 const emptyForm = (categoryId: string): FicheForm => ({
   title: '',
@@ -87,7 +92,33 @@ function formToRequest(form: FicheForm) {
   }
 }
 
+function Field({ label, className = '', children }: { label: string; className?: string; children: ReactNode }) {
+  return (
+    <label className={`space-y-1.5 ${className}`}>
+      <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-foreground/50">{label}</span>
+      {children}
+    </label>
+  )
+}
+
+/** Liste deroulante native stylee : fleche personnalisee, options lisibles en mode sombre. */
+function Select({ value, onChange, children }: { value: string; onChange: (value: string) => void; children: ReactNode }) {
+  return (
+    <div className="relative">
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={`${FIELD} appearance-none cursor-pointer pr-10 [&>option]:bg-background [&>option]:text-foreground`}
+      >
+        {children}
+      </select>
+      <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-foreground/40" />
+    </div>
+  )
+}
+
 export default function FicheManager() {
+  const t = useTranslations('FicheManager')
   const { sheets, isLoading, isError, refetch } = useMySheets()
   const { categories } = useCategories()
   const saveSheet = useSaveSheet()
@@ -131,11 +162,16 @@ export default function FicheManager() {
 
   async function save(submit: boolean) {
     if (!form.title.trim() || !form.question.trim()) {
-      setError('Le titre et la question sont obligatoires.')
+      setError(t('form.requiredTitleQuestion'))
       return
     }
     if (!form.categoryId) {
-      setError('Choisissez une catégorie.')
+      setError(t('form.requiredCategory'))
+      return
+    }
+    // Regle du backend : au moins un tag pour soumettre (message traduit cote client).
+    if (submit && !form.tags.split(',').some((tag) => tag.trim())) {
+      setError(t('form.requiredTag'))
       return
     }
     try {
@@ -143,13 +179,9 @@ export default function FicheManager() {
       setIsFormOpen(false)
       setEditing(null)
       setError('')
-      setNotice(submit ? 'Fiche envoyée en révision.' : 'Brouillon enregistré.')
+      setNotice(submit ? t('notices.submitted') : t('notices.draftSaved'))
     } catch (err) {
-      setError(
-        submit
-          ? `${apiErrorMessage(err)} (le brouillon a bien été enregistré, vous pouvez le corriger puis le renvoyer.)`
-          : apiErrorMessage(err),
-      )
+      setError(submit ? t('form.submitFailed', { error: apiErrorMessage(err) }) : apiErrorMessage(err))
     }
   }
 
@@ -164,14 +196,14 @@ export default function FicheManager() {
   }
 
   if (isLoading) {
-    return <p className="text-sm text-foreground/50">Chargement des fiches…</p>
+    return <p className="text-sm text-foreground/50">{t('loading')}</p>
   }
 
   if (isError) {
     return (
       <div className="rounded-2xl border border-dashed border-foreground/15 py-14 text-center text-sm text-foreground/60 space-y-3">
-        <p>Impossible de charger vos fiches.</p>
-        <button onClick={() => refetch()} className="px-4 py-2 rounded-full text-xs font-bold border border-foreground/10">Réessayer</button>
+        <p>{t('loadError')}</p>
+        <button onClick={() => refetch()} className="px-4 py-2 rounded-full text-xs font-bold border border-foreground/10">{t('retry')}</button>
       </div>
     )
   }
@@ -180,11 +212,11 @@ export default function FicheManager() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-semibold">Mes fiches de peinture</h2>
-          <p className="text-sm text-foreground/55 mt-1">Créez, modifiez et gérez vos contenus techniques.</p>
+          <h2 className="font-serif text-2xl font-semibold">{t('title')}</h2>
+          <p className="text-sm text-foreground/55 mt-1">{t('subtitle')}</p>
         </div>
         <button onClick={openCreate} className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-foreground text-background text-xs font-bold hover:bg-accent hover:text-white transition-colors">
-          <Plus size={16} /> Nouvelle fiche
+          <Plus size={16} /> {t('newSheet')}
         </button>
       </div>
 
@@ -192,43 +224,44 @@ export default function FicheManager() {
 
       {sheets.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-foreground/15 py-14 text-center text-sm text-foreground/50">
-          Vous n’avez encore créé aucune fiche.
+          {t('empty')}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {sheets.map((fiche) => (
-            <article key={fiche.id} className="rounded-2xl border border-foreground/10 bg-card p-5 space-y-4">
+            <article key={fiche.id} className="rounded-2xl border border-foreground/10 bg-foreground/[0.02] p-5 space-y-4">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-[10px] uppercase tracking-widest text-accent font-bold">{fiche.category?.name}</p>
                   <h3 className="font-serif text-xl font-semibold mt-1">{fiche.title}</h3>
                 </div>
-                <span className="text-[10px] px-2 py-1 rounded-full border border-foreground/10 text-foreground/60">
-                  {STATUS_LABELS[fiche.status]}
+                <span className={`shrink-0 text-[10px] px-2 py-1 rounded-full border ${STATUS_STYLES[fiche.status]}`}>
+                  {t(`status.${fiche.status}`)}
                 </span>
               </div>
               <p className="text-sm text-foreground/60 line-clamp-3">{fiche.summary}</p>
+              {fiche.status === 'REVIEW' && <p className="text-xs text-foreground/45 italic">{t('reviewHint')}</p>}
               <div className="flex flex-wrap justify-end gap-2 border-t border-foreground/5 pt-4">
                 {fiche.status === 'REVIEW' && (
-                  <button onClick={() => runAction(withdrawSheet, fiche, 'Fiche retirée de la modération (brouillon).')} className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-foreground/10 text-xs hover:border-accent hover:text-accent">
-                    <Undo2 size={14} /> Retirer
+                  <button onClick={() => runAction(withdrawSheet, fiche, t('notices.withdrawn'))} className={ACTION_BUTTON}>
+                    <Undo2 size={14} /> {t('actions.withdraw')}
                   </button>
                 )}
                 {fiche.status === 'PUBLISHED' && (
-                  <button onClick={() => runAction(archiveSheet, fiche, 'Fiche archivée.')} className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-foreground/10 text-xs hover:border-accent hover:text-accent">
-                    <Archive size={14} /> Archiver
+                  <button onClick={() => runAction(archiveSheet, fiche, t('notices.archived'))} className={ACTION_BUTTON}>
+                    <Archive size={14} /> {t('actions.archive')}
                   </button>
                 )}
                 {fiche.status === 'ARCHIVED' && (
-                  <button onClick={() => runAction(restoreSheet, fiche, 'Fiche republiée.')} className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-foreground/10 text-xs hover:border-accent hover:text-accent">
-                    <RotateCcw size={14} /> Republier
+                  <button onClick={() => runAction(restoreSheet, fiche, t('notices.restored'))} className={ACTION_BUTTON}>
+                    <RotateCcw size={14} /> {t('actions.restore')}
                   </button>
                 )}
-                <button onClick={() => openEdit(fiche)} className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-foreground/10 text-xs hover:border-accent hover:text-accent">
-                  <Edit3 size={14} /> Modifier
+                <button onClick={() => openEdit(fiche)} className={ACTION_BUTTON}>
+                  <Edit3 size={14} /> {t('actions.edit')}
                 </button>
                 <button onClick={() => setDeleteTarget(fiche)} className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-red-500/20 text-red-500 text-xs hover:bg-red-500/10">
-                  <Trash2 size={14} /> Supprimer
+                  <Trash2 size={14} /> {t('actions.delete')}
                 </button>
               </div>
             </article>
@@ -240,33 +273,59 @@ export default function FicheManager() {
         <div className="fixed inset-0 z-[260] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setIsFormOpen(false)} />
           <div className="relative bg-background w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-foreground/10 shadow-2xl p-6 md:p-8">
-            <h2 className="font-serif text-2xl font-semibold mb-6">{editing ? 'Modifier la fiche' : 'Créer une fiche'}</h2>
+            <h2 className="font-serif text-2xl font-semibold mb-6">{editing ? t('form.editTitle') : t('form.createTitle')}</h2>
             {editing?.status === 'PUBLISHED' && (
-              <p className="mb-4 rounded-lg bg-amber-500/10 text-amber-600 px-4 py-3 text-sm">Une fiche publiée qui est modifiée repasse en brouillon et doit être renvoyée en révision.</p>
+              <p className="mb-4 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 px-4 py-3 text-sm">{t('form.publishedWarning')}</p>
             )}
             {editing?.status === 'REJECTED' && editing.rejectionReason && (
-              <p className="mb-4 rounded-lg bg-red-500/10 text-red-500 px-4 py-3 text-sm">Motif du rejet : {editing.rejectionReason}</p>
+              <p className="mb-4 rounded-lg bg-red-500/10 text-red-500 px-4 py-3 text-sm">{t('form.rejectionReason', { reason: editing.rejectionReason })}</p>
             )}
 
             {error && <p className="mb-4 rounded-lg bg-red-500/10 text-red-500 px-4 py-3 text-sm">{error}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <label className="space-y-1 md:col-span-2"><span className="text-xs font-bold">Titre</span><input value={form.title} onChange={(e) => setField('title', e.target.value)} className="w-full rounded-lg border border-foreground/10 bg-card px-3 py-2.5 text-sm" /></label>
-              <label className="space-y-1 md:col-span-2"><span className="text-xs font-bold">Question</span><input value={form.question} onChange={(e) => setField('question', e.target.value)} className="w-full rounded-lg border border-foreground/10 bg-card px-3 py-2.5 text-sm" /></label>
-              <label className="space-y-1"><span className="text-xs font-bold">Catégorie</span><select value={form.categoryId} onChange={(e) => setField('categoryId', e.target.value)} className="w-full rounded-lg border border-foreground/10 bg-card px-3 py-2.5 text-sm">{categories.map((category) => <option key={category.id} value={category.id}>{category.isRoot ? category.name : `— ${category.name}`}</option>)}</select></label>
-              <label className="space-y-1"><span className="text-xs font-bold">Médium</span><input value={form.tool} onChange={(e) => setField('tool', e.target.value)} className="w-full rounded-lg border border-foreground/10 bg-card px-3 py-2.5 text-sm" /></label>
-              <label className="space-y-1"><span className="text-xs font-bold">Niveau</span><select value={form.level} onChange={(e) => setField('level', e.target.value)} className="w-full rounded-lg border border-foreground/10 bg-card px-3 py-2.5 text-sm">{LEVEL_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-              <label className="space-y-1"><span className="text-xs font-bold">Durée</span><input value={form.duration} onChange={(e) => setField('duration', e.target.value)} className="w-full rounded-lg border border-foreground/10 bg-card px-3 py-2.5 text-sm" /></label>
-              <label className="space-y-1 md:col-span-2"><span className="text-xs font-bold">Synthèse</span><textarea rows={3} value={form.summary} onChange={(e) => setField('summary', e.target.value)} className="w-full rounded-lg border border-foreground/10 bg-card px-3 py-2.5 text-sm resize-y" /></label>
-              <label className="space-y-1"><span className="text-xs font-bold">Titre de section</span><input value={form.sectionTitle} onChange={(e) => setField('sectionTitle', e.target.value)} className="w-full rounded-lg border border-foreground/10 bg-card px-3 py-2.5 text-sm" /></label>
-              <label className="space-y-1"><span className="text-xs font-bold">Mots-clés, séparés par des virgules</span><input value={form.tags} onChange={(e) => setField('tags', e.target.value)} className="w-full rounded-lg border border-foreground/10 bg-card px-3 py-2.5 text-sm" /></label>
-              <label className="space-y-1 md:col-span-2"><span className="text-xs font-bold">Contenu</span><textarea rows={8} value={form.sectionBody} onChange={(e) => setField('sectionBody', e.target.value)} className="w-full rounded-lg border border-foreground/10 bg-card px-3 py-2.5 text-sm resize-y" /></label>
+              <Field label={t('form.fieldTitle')} className="md:col-span-2">
+                <input value={form.title} onChange={(e) => setField('title', e.target.value)} className={FIELD} />
+              </Field>
+              <Field label={t('form.fieldQuestion')} className="md:col-span-2">
+                <input value={form.question} onChange={(e) => setField('question', e.target.value)} className={FIELD} />
+              </Field>
+              <Field label={t('form.fieldCategory')}>
+                <Select value={form.categoryId} onChange={(value) => setField('categoryId', value)}>
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.id}>{category.isRoot ? category.name : `— ${category.name}`}</option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label={t('form.fieldTool')}>
+                <input value={form.tool} onChange={(e) => setField('tool', e.target.value)} className={FIELD} />
+              </Field>
+              <Field label={t('form.fieldLevel')}>
+                <Select value={form.level} onChange={(value) => setField('level', value)}>
+                  {LEVELS.map((level) => <option key={level} value={level}>{t(`level.${level}`)}</option>)}
+                </Select>
+              </Field>
+              <Field label={t('form.fieldDuration')}>
+                <input value={form.duration} onChange={(e) => setField('duration', e.target.value)} className={FIELD} />
+              </Field>
+              <Field label={t('form.fieldSummary')} className="md:col-span-2">
+                <textarea rows={3} value={form.summary} onChange={(e) => setField('summary', e.target.value)} className={`${FIELD} resize-y`} />
+              </Field>
+              <Field label={t('form.fieldSectionTitle')}>
+                <input value={form.sectionTitle} onChange={(e) => setField('sectionTitle', e.target.value)} className={FIELD} />
+              </Field>
+              <Field label={t('form.fieldTags')}>
+                <input value={form.tags} onChange={(e) => setField('tags', e.target.value)} className={FIELD} />
+              </Field>
+              <Field label={t('form.fieldContent')} className="md:col-span-2">
+                <textarea rows={8} value={form.sectionBody} onChange={(e) => setField('sectionBody', e.target.value)} className={`${FIELD} resize-y`} />
+              </Field>
             </div>
 
             <div className="flex justify-end gap-3 mt-6">
-              <button onClick={() => setIsFormOpen(false)} className="px-4 py-2.5 rounded-full text-xs font-bold border border-foreground/10">Annuler</button>
-              <button disabled={saveSheet.isPending} onClick={() => save(false)} className="px-4 py-2.5 rounded-full text-xs font-bold border border-foreground/10 disabled:opacity-60">Brouillon</button>
-              <button disabled={saveSheet.isPending} onClick={() => save(true)} className="px-5 py-2.5 rounded-full text-xs font-bold bg-accent text-white disabled:opacity-60">{saveSheet.isPending ? 'Envoi…' : 'Envoyer en révision'}</button>
+              <button onClick={() => setIsFormOpen(false)} className="px-4 py-2.5 rounded-full text-xs font-bold border border-foreground/10">{t('form.cancel')}</button>
+              <button disabled={saveSheet.isPending} onClick={() => save(false)} className="px-4 py-2.5 rounded-full text-xs font-bold border border-foreground/10 disabled:opacity-60">{t('form.draft')}</button>
+              <button disabled={saveSheet.isPending} onClick={() => save(true)} className="px-5 py-2.5 rounded-full text-xs font-bold bg-accent text-white disabled:opacity-60">{saveSheet.isPending ? t('form.sending') : t('form.submit')}</button>
             </div>
           </div>
         </div>
@@ -276,12 +335,12 @@ export default function FicheManager() {
         isOpen={!!deleteTarget}
         onClose={() => setDeleteTarget(null)}
         onConfirm={() => {
-          if (deleteTarget) void runAction(deleteSheet, deleteTarget, 'Fiche supprimée.')
+          if (deleteTarget) void runAction(deleteSheet, deleteTarget, t('notices.deleted'))
           setDeleteTarget(null)
         }}
-        title="Supprimer la fiche"
-        message={`Supprimer définitivement « ${deleteTarget?.title ?? ''} » ?`}
-        confirmLabel="Supprimer"
+        title={t('deleteModal.title')}
+        message={t('deleteModal.message', { title: deleteTarget?.title ?? '' })}
+        confirmLabel={t('deleteModal.confirm')}
       />
     </div>
   )

@@ -618,7 +618,8 @@
     "orderTitle": "Order",
     "close": "Close",
     "artistSpace": "Artist Space",
-    "buyerSpace": "Buyer Space"
+    "buyerSpace": "Buyer Space",
+    "sheets": "Sheets"
   },
   "Chat": {
     "messaging": "Messaging",
@@ -769,5 +770,71 @@
     "keywords": "modern art, contemporary art, art gallery, buy artwork, artists, painting, exhibition, art marketplace, Cameroon, Africa",
     "homeOgTitle": "YowPainter — Contemporary art at your fingertips",
     "homeOgDescription": "An elegant marketplace to discover artists and acquire unique works."
+  },
+  "FicheManager": {
+    "title": "My painting sheets",
+    "subtitle": "Create, edit and manage your technical content.",
+    "newSheet": "New sheet",
+    "loading": "Loading sheets…",
+    "loadError": "Unable to load your sheets.",
+    "retry": "Try again",
+    "empty": "You haven’t created any sheet yet.",
+    "status": {
+      "DRAFT": "Draft",
+      "REVIEW": "In review",
+      "PUBLISHED": "Published",
+      "REJECTED": "Rejected",
+      "ARCHIVED": "Archived"
+    },
+    "level": {
+      "BEGINNER": "Beginner",
+      "INTERMEDIATE": "Intermediate",
+      "ADVANCED": "Advanced"
+    },
+    "actions": {
+      "withdraw": "Withdraw",
+      "archive": "Archive",
+      "restore": "Republish",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "notices": {
+      "withdrawn": "Sheet withdrawn from review (draft).",
+      "archived": "Sheet archived.",
+      "restored": "Sheet republished.",
+      "deleted": "Sheet deleted.",
+      "submitted": "Sheet sent for review. An administrator must approve it before it is published.",
+      "draftSaved": "Draft saved."
+    },
+    "reviewHint": "Waiting for approval by an administrator.",
+    "form": {
+      "createTitle": "Create a sheet",
+      "editTitle": "Edit sheet",
+      "publishedWarning": "Editing a published sheet turns it back into a draft; it must be sent for review again.",
+      "rejectionReason": "Rejection reason: {reason}",
+      "requiredTitleQuestion": "Title and question are required.",
+      "requiredCategory": "Choose a category.",
+      "requiredTag": "Add at least one keyword before sending the sheet for review.",
+      "submitFailed": "{error} (the draft was saved; you can fix it and send it again.)",
+      "fieldTitle": "Title",
+      "fieldQuestion": "Question",
+      "fieldCategory": "Category",
+      "fieldTool": "Medium",
+      "fieldLevel": "Level",
+      "fieldDuration": "Duration",
+      "fieldSummary": "Summary",
+      "fieldSectionTitle": "Section title",
+      "fieldTags": "Keywords, comma-separated",
+      "fieldContent": "Content",
+      "cancel": "Cancel",
+      "draft": "Draft",
+      "sending": "Sending…",
+      "submit": "Send for review"
+    },
+    "deleteModal": {
+      "title": "Delete sheet",
+      "message": "Permanently delete “{title}”?",
+      "confirm": "Delete"
+    }
   }
 }

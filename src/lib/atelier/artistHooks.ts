@@ -14,7 +14,8 @@ export function apiErrorMessage(error: unknown): string {
 }
 
 export function useMySheets() {
-  const query = useQuery({ queryKey: KEY, queryFn: () => artistKnowledgeApi.listMine() })
+  // Recharge a chaque ouverture de l'onglet : le statut peut avoir ete change par la moderation.
+  const query = useQuery({ queryKey: KEY, queryFn: () => artistKnowledgeApi.listMine(), refetchOnMount: 'always' })
   return { sheets: query.data ?? [], isLoading: query.isLoading, isError: query.isError, refetch: query.refetch }
 }
 

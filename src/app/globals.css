@@ -40,6 +40,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
+    /* Listes déroulantes, barres de défilement et champs natifs en sombre */
+    color-scheme: dark;
     /* Thème sombre : Noir profond Musée (par défaut système) */
     --background: #121211;
     --foreground: #F5F4F0;
@@ -56,6 +58,7 @@
 
 /* Overrides manuels — priorité sur la media query grâce à la specificité */
 html.dark {
+  color-scheme: dark;
   --background: #121211;
   --foreground: #F5F4F0;
   --accent: #D48878;
@@ -69,6 +72,7 @@ html.dark {
 }
 
 html.light {
+  color-scheme: light;
   --background: #F2EFE9;
   --foreground: #141210;
   --accent: #C26D5C;

@@ -618,7 +618,8 @@
     "sold": "Sold",
     "close": "Schließen",
     "artistSpace": "Künstlerbereich",
-    "buyerSpace": "Käuferbereich"
+    "buyerSpace": "Käuferbereich",
+    "sheets": "Merkblätter"
   },
   "Chat": {
     "messaging": "Nachrichten",
@@ -769,5 +770,71 @@
     "keywords": "moderne Kunst, zeitgenössische Kunst, Kunstgalerie, Kunstwerk kaufen, Künstler, Malerei, Ausstellung, Kunstmarktplatz, Kamerun, Afrika",
     "homeOgTitle": "YowPainter — Zeitgenössische Kunst per Klick",
     "homeOgDescription": "Ein eleganter Marktplatz, um Künstler zu entdecken und einzigartige Werke zu erwerben."
+  },
+  "FicheManager": {
+    "title": "Meine Mal-Merkblätter",
+    "subtitle": "Erstellen, bearbeiten und verwalten Sie Ihre technischen Inhalte.",
+    "newSheet": "Neues Merkblatt",
+    "loading": "Merkblätter werden geladen…",
+    "loadError": "Ihre Merkblätter konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "empty": "Sie haben noch kein Merkblatt erstellt.",
+    "status": {
+      "DRAFT": "Entwurf",
+      "REVIEW": "In Prüfung",
+      "PUBLISHED": "Veröffentlicht",
+      "REJECTED": "Abgelehnt",
+      "ARCHIVED": "Archiviert"
+    },
+    "level": {
+      "BEGINNER": "Anfänger",
+      "INTERMEDIATE": "Fortgeschritten",
+      "ADVANCED": "Experte"
+    },
+    "actions": {
+      "withdraw": "Zurückziehen",
+      "archive": "Archivieren",
+      "restore": "Erneut veröffentlichen",
+      "edit": "Bearbeiten",
+      "delete": "Löschen"
+    },
+    "notices": {
+      "withdrawn": "Merkblatt aus der Prüfung zurückgezogen (Entwurf).",
+      "archived": "Merkblatt archiviert.",
+      "restored": "Merkblatt erneut veröffentlicht.",
+      "deleted": "Merkblatt gelöscht.",
+      "submitted": "Merkblatt zur Prüfung gesendet. Ein Administrator muss es vor der Veröffentlichung freigeben.",
+      "draftSaved": "Entwurf gespeichert."
+    },
+    "reviewHint": "Wartet auf Freigabe durch einen Administrator.",
+    "form": {
+      "createTitle": "Merkblatt erstellen",
+      "editTitle": "Merkblatt bearbeiten",
+      "publishedWarning": "Ein veröffentlichtes Merkblatt wird bei Änderung wieder zum Entwurf und muss erneut zur Prüfung gesendet werden.",
+      "rejectionReason": "Ablehnungsgrund: {reason}",
+      "requiredTitleQuestion": "Titel und Frage sind Pflichtfelder.",
+      "requiredCategory": "Wählen Sie eine Kategorie.",
+      "requiredTag": "Fügen Sie mindestens ein Schlagwort hinzu, bevor Sie das Merkblatt zur Prüfung senden.",
+      "submitFailed": "{error} (Der Entwurf wurde gespeichert; Sie können ihn korrigieren und erneut senden.)",
+      "fieldTitle": "Titel",
+      "fieldQuestion": "Frage",
+      "fieldCategory": "Kategorie",
+      "fieldTool": "Medium",
+      "fieldLevel": "Niveau",
+      "fieldDuration": "Dauer",
+      "fieldSummary": "Zusammenfassung",
+      "fieldSectionTitle": "Abschnittstitel",
+      "fieldTags": "Schlagwörter, durch Kommas getrennt",
+      "fieldContent": "Inhalt",
+      "cancel": "Abbrechen",
+      "draft": "Entwurf",
+      "sending": "Wird gesendet…",
+      "submit": "Zur Prüfung senden"
+    },
+    "deleteModal": {
+      "title": "Merkblatt löschen",
+      "message": "„{title}“ endgültig löschen?",
+      "confirm": "Löschen"
+    }
   }
 }
