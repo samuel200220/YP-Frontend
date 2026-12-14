@@ -5,7 +5,10 @@ import { createPortal } from 'react-dom'
 import { generatePaintCommands, type AIContext, type DrawCommand } from '@/lib/atelier/aiPaintService'
 import { useQueryClient } from '@tanstack/react-query'
 import { ficheQuery, roadmapQuery } from '@/lib/atelier/hooks'
-import { mixColorsKubelkaMunk } from '@/lib/atelier/kubelkaMunk'
+import ColorMixer, { nameOf, type Pigment } from './ColorMixer'
+import ExercisePanel from './ExercisePanel'
+import { mixPigments } from '@/lib/atelier/kubelkaMunk'
+import { usePathname } from '@/i18n/navigation'
 
 // ─── Palettes de couleurs artistiques ───────────────────────────────────────────
 const PALETTES = {
@@ -29,6 +32,9 @@ const PALETTES = {
 
 type PaletteType = keyof typeof PALETTES
 
+/** 'pick' : on preleve une couleur sur la toile pour le melangeur. */
+type CanvasView = 'draw' | 'mix' | 'pick'
+
 const TOOLS = [
   { id: 'pencil',      label: 'Crayon',       icon: '✏️',   desc: 'Trait fin et précis' },
   { id: 'brush',       label: 'Pinceau',      icon: '🖌️',   desc: 'Trait fluide classique' },
@@ -41,7 +47,6 @@ const TOOLS = [
   { id: 'rect',        label: 'Rectangle',    icon: '▭',    desc: 'Dessiner un rectangle' },
   { id: 'circle',      label: 'Cercle',       icon: '○',    desc: 'Dessiner un cercle' },
   { id: 'triangle',    label: 'Triangle',     icon: '▲',    desc: 'Dessiner un triangle' },
-  { id: 'mix',         label: 'Mélanger',     icon: '🎨',   desc: 'Mélanger deux couleurs prélevées sur la toile' },
 ] as const
 
 const SIZES = [2, 4, 8, 14, 22, 32, 48]
@@ -148,7 +153,9 @@ function PanelContent({
   opacity, setOpacity,
   colorTarget, setColorTarget,
   activePalette, setActivePalette,
-  mixSamples, onResetMix,
+  exerciseSlot,
+  view, setView,
+  pigments, setPigments,
   drawCanvasRef,
   bgCanvasRef: _bgCanvasRef,
   fileInputRef,
@@ -183,8 +190,11 @@ function PanelContent({
   setColorTarget: (t: 'fg' | 'bg') => void
   activePalette: PaletteType
   setActivePalette: (p: PaletteType) => void
-  mixSamples: string[]
-  onResetMix: () => void
+  exerciseSlot?: React.ReactNode
+  view: CanvasView
+  setView: (v: CanvasView) => void
+  pigments: Pigment[]
+  setPigments: (p: Pigment[]) => void
   drawCanvasRef: React.RefObject<HTMLCanvasElement | null>
   bgCanvasRef: React.RefObject<HTMLCanvasElement | null>
   fileInputRef: React.RefObject<HTMLInputElement | null>
@@ -236,7 +246,7 @@ function PanelContent({
   }, [bgColor, _bgCanvasRef])
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#f4ece1] font-sans text-[#2a2019]">
+    <div className="flex h-full min-h-0 flex-col overflow-y-auto bg-[#f4ece1] font-sans text-[#2a2019]">
       {/* Header Bar */}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b-2 border-black/30 bg-[#2a2019] px-3 py-2 sm:px-5 sm:py-3">
         <div className="flex items-center gap-2">
@@ -335,8 +345,45 @@ function PanelContent({
         </div>
       </div>
 
+      {/* Onglets : dessiner / melanger */}
+      <div role="tablist" className="grid shrink-0 grid-cols-2 border-b border-black/15 bg-[#ebdcc5] text-sm font-bold">
+        {([['draw', '✏️ Dessiner'], ['mix', '🎨 Mélanger les couleurs']] as const).map(([id, label]) => {
+          const active = id === 'mix' ? view !== 'draw' : view === 'draw'
+          return (
+            <button
+              key={id}
+              role="tab"
+              aria-selected={active}
+              disabled={isAiPainting}
+              onClick={() => setView(id)}
+              className={`border-b-4 py-2 ${active ? 'border-[#9d6a3b] bg-[#fff9f0]' : 'border-transparent opacity-60'}`}
+            >
+              {label}
+            </button>
+          )
+        })}
+      </div>
+
+      {exerciseSlot}
+
+      {view === 'mix' && (
+        <div className="min-h-[340px] shrink-0 flex-1">
+          <ColorMixer
+            pigments={pigments}
+            onChange={setPigments}
+            onPickFromCanvas={() => setView('pick')}
+            onUseColor={(mixed) => {
+              setColor(mixed)
+              setColorTarget('fg')
+              if (tool === 'eraser') setTool('brush')
+              setView('draw')
+            }}
+          />
+        </div>
+      )}
+
       {/* Main Toolbar & Settings */}
-      <div className="flex shrink-0 flex-col gap-2 border-b border-black/15 bg-[#ebdcc5] p-2 sm:p-3">
+      <div className={`${view === 'draw' ? 'flex' : 'hidden'} shrink-0 flex-col gap-2 border-b border-black/15 bg-[#ebdcc5] p-2 sm:p-3`}>
         {/* Row 1: Brush styles */}
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs font-bold text-[#5b3221] mr-1 min-w-[40px]">Style :</span>
@@ -420,41 +467,15 @@ function PanelContent({
         </div>
       </div>
 
-      {tool === 'mix' && (
-        <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-[#2a2019]/15 bg-[#fff9f0] px-3 py-2 text-xs">
-          <strong className="text-[#5b3221]">Mélange Kubelka–Munk :</strong>
-          <span className="text-[#5b3221]/75">
-            {mixSamples.length === 0
-              ? 'cliquez sur la toile pour choisir la première couleur'
-              : mixSamples.length === 1
-                ? 'choisissez la deuxième couleur'
-                : 'mélange calculé, appliqué comme couleur active'}
-          </span>
-          <div className="flex items-center gap-1" aria-label="Couleurs sélectionnées">
-            {[0, 1].map((index) => (
-              <span
-                key={index}
-                title={mixSamples[index] ?? 'Couleur à sélectionner'}
-                className="h-5 w-5 rounded-full border border-black/25"
-                style={{ backgroundColor: mixSamples[index] ?? '#ffffff' }}
-              />
-            ))}
-            {mixSamples.length === 2 && <span className="mx-1 text-[#5b3221]">→</span>}
-            {mixSamples.length === 2 && (
-              <span title={`Résultat : ${color}`} className="h-5 w-5 rounded-full border-2 border-[#9d6a3b]" style={{ backgroundColor: color }} />
-            )}
-          </div>
-          {mixSamples.length > 0 && (
-            <button onClick={onResetMix} className="ml-auto rounded border border-[#2a2019]/20 px-2 py-1 hover:bg-[#ebdcc5]">
-              Recommencer
-            </button>
-          )}
-          <span className="basis-full text-[10px] text-[#5b3221]/60">Approximation RGB du modèle ; un mélange pigmentaire exact demande les spectres des pigments.</span>
+      {view === 'pick' && (
+        <div role="status" className="flex shrink-0 items-center gap-2 border-b border-[#2a2019]/15 bg-[#fff9f0] px-3 py-2 text-xs">
+          <span>💧 Touchez la toile à l’endroit dont vous voulez la couleur.</span>
+          <button onClick={() => setView('mix')} className="ml-auto rounded border border-[#2a2019]/20 px-2 py-1">Annuler</button>
         </div>
       )}
 
       {/* Canvas Drawing Area */}
-      <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#cbd2c7] p-2 sm:p-3">
+      <div className={`${view === 'mix' ? 'hidden' : 'flex'} relative min-h-[340px] shrink-0 flex-1 items-center justify-center overflow-hidden bg-[#cbd2c7] p-2 sm:p-3`}>
         <style>{`
           @keyframes aiPulse {
             0%, 100% { transform: scale(1); opacity: 0.8; }
@@ -485,7 +506,7 @@ function PanelContent({
             onTouchStart={isAiPainting ? undefined : onTouchStart}
             onTouchMove={isAiPainting ? undefined : onTouchMove}
             onTouchEnd={isAiPainting ? undefined : onTouchEnd}
-            className="relative block w-full h-full shadow-lg border border-black/10"
+            className="relative block w-full h-full touch-none shadow-lg border border-black/10"
             style={{ cursor: isAiPainting ? 'not-allowed' : 'none' }}
           />
 
@@ -517,7 +538,7 @@ function PanelContent({
       </div>
 
       {/* Colors & Palette Drawer */}
-      <div className="flex shrink-0 flex-col gap-1.5 border-t border-[#2a2019]/20 bg-[#ebdcc5] p-2 sm:p-3">
+      <div className={`${view === 'draw' ? 'flex' : 'hidden'} shrink-0 flex-col gap-1.5 border-t border-[#2a2019]/20 bg-[#ebdcc5] p-2 sm:p-3`}>
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs font-bold text-[#5b3221] mr-1">Palette :</span>
           {(Object.keys(PALETTES) as PaletteType[]).map((pKey) => (
@@ -628,12 +649,15 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
   const [opacity, setOpacity] = useState(100)
   const [colorTarget, setColorTarget] = useState<'fg' | 'bg'>('fg')
   const [activePalette, setActivePalette] = useState<PaletteType>('terres')
-  const [mixSamples, setMixSamples] = useState<string[]>([])
+  const [view, setView] = useState<CanvasView>('draw')
+  const [pigments, setPigments] = useState<Pigment[]>([])
 
   const [isAiPainting, setIsAiPainting] = useState(false)
   const [aiStatusMessage, setAiStatusMessage] = useState('')
   const aiCancelRef = useRef(false)
   const queryClient = useQueryClient()
+  // Un devoir n'est propose que sur la page d'une fiche ; ailleurs l'atelier est inchange.
+  const ficheSlug = usePathname().match(/^\/atelier\/fiches\/([^/]+)/)?.[1]
 
   useEffect(() => {
     const openCanvas = () => setIsOpen(true)
@@ -1086,22 +1110,18 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
 
   function onDown(e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) {
     e.preventDefault()
-    const pos = getPos(e, tool === 'mix' ? 0 : 2)
-    if (tool === 'mix') {
-      const sampledColor = sampleVisibleColor(pos)
-      if (!sampledColor) return
-
-      if (mixSamples.length === 1) {
-        const [firstColor] = mixSamples
-        setMixSamples([firstColor, sampledColor])
-        setColor(mixColorsKubelkaMunk(firstColor, sampledColor))
-        setColorTarget('fg')
-      } else {
-        setMixSamples([sampledColor])
+    if (view === 'pick') {
+      const sampled = sampleVisibleColor(getPos(e, 0))
+      if (sampled) {
+        if (!pigments.some((p) => p.color === sampled)) {
+          setPigments([...pigments.slice(-3), { color: sampled, parts: 1 }])
+        }
+        setView('mix')
       }
       return
     }
 
+    const pos = getPos(e, 2)
     const canvas = drawCanvasRef.current!
     const ctx = canvas.getContext('2d')!
     saveCanvasState()
@@ -1151,6 +1171,27 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
     saveCanvasState()
     ctx.clearRect(0, 0, canvas.width, canvas.height)
   }, [saveCanvasState])
+
+  /** Travail rendu pour le devoir : la toile seule (sans le fond) et le melange dose. */
+  function getSubmission() {
+    const canvas = drawCanvasRef.current
+    if (!canvas) return null
+    return {
+      canvas: canvas.toDataURL('image/png'),
+      pigments: pigments.map((p) => ({ name: nameOf(p.color), parts: p.parts })),
+      mixedColor: pigments.length > 0 ? mixPigments(pigments) : undefined,
+    }
+  }
+
+  const exerciseSlot = ficheSlug ? (
+    <ExercisePanel key={ficheSlug} slug={ficheSlug} getSubmission={getSubmission} onNewCanvas={handleClearCanvas}
+      onPickColor={(picked) => {
+        setColor(picked)
+        setColorTarget('fg')
+        if (tool === 'eraser') setTool('pencil')
+        setView('draw')
+      }} />
+  ) : null
 
   const handleDownload = useCallback(() => {
     const drawCanvas = drawCanvasRef.current
@@ -1289,8 +1330,11 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
           setColorTarget={setColorTarget}
           activePalette={activePalette}
           setActivePalette={setActivePalette}
-          mixSamples={mixSamples}
-          onResetMix={() => setMixSamples([])}
+          exerciseSlot={exerciseSlot}
+          view={view}
+          setView={setView}
+          pigments={pigments}
+          setPigments={setPigments}
           drawCanvasRef={drawCanvasRef}
           bgCanvasRef={bgCanvasRef}
           fileInputRef={fileInputRef}
@@ -1366,8 +1410,11 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
               setColorTarget={setColorTarget}
               activePalette={activePalette}
               setActivePalette={setActivePalette}
-              mixSamples={mixSamples}
-              onResetMix={() => setMixSamples([])}
+              exerciseSlot={exerciseSlot}
+          view={view}
+              setView={setView}
+              pigments={pigments}
+              setPigments={setPigments}
               drawCanvasRef={drawCanvasRef}
               bgCanvasRef={bgCanvasRef}
               fileInputRef={fileInputRef}

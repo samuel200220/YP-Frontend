@@ -25,7 +25,7 @@ export default function AdminDashboardPage() {
             title: 'Artistes en attente',
             value: pendingCount,
             icon: Palette,
-            href: '/admin/artists',
+            href: '/admin/moderation',
             color: 'text-accent',
         },
         {
@@ -57,7 +57,7 @@ export default function AdminDashboardPage() {
                         {pendingCount} artiste(s) en attente d&apos;approbation
                     </p>
                     <Link
-                        href="/admin/artists"
+                        href="/admin/moderation"
                         className="inline-flex items-center gap-2 px-5 py-2.5 bg-accent text-white rounded-full text-xs uppercase tracking-widest font-bold hover:bg-accent/90"
                     >
                         Gérer <ArrowRight size={14} />

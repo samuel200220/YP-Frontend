@@ -81,6 +81,7 @@ export type VisitorQuestion = {
   text: string
   authorName: string
   status: 'pending' | 'answered'
+  answerText?: string
   ficheSlug?: string
   roadmapSlug?: string
   createdAt: string

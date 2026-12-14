@@ -139,6 +139,19 @@ export default function ArtistApprovalModal({
                                 ({artist.artistName}) — {artist.email}
                             </p>
 
+                            <dl className="max-h-40 overflow-y-auto rounded-xl border border-foreground/10 p-4 text-sm space-y-2">
+                                {[
+                                    ['Ville', artist.location],
+                                    ['Spécialités', artist.specialties?.join(', ')],
+                                    ['Type de peinture', artist.bio],
+                                ].map(([label, value]) => (
+                                    <div key={label}>
+                                        <dt className="text-[10px] uppercase tracking-widest font-bold text-foreground/40">{label}</dt>
+                                        <dd className="text-foreground/70">{value || 'Non renseigné'}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+
                             <div className="p-4 rounded-xl bg-accent/5 border border-accent/20 text-sm">
                                 <div className="flex items-start gap-2">
                                     <ShieldCheck size={18} className="text-accent shrink-0 mt-0.5" />

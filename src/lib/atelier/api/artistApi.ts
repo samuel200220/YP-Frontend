@@ -1,12 +1,14 @@
 import { OpenAPI } from '@/lib/core/OpenAPI'
 import { request } from '@/lib/core/request'
-import type { KnowledgeSheet, KnowledgeSheetRequest } from './types'
+import type { KnowledgeQuestion, KnowledgeSheet, KnowledgeSheetRequest } from './types'
 
 /**
  * Espace artiste de l'atelier (role ARTIST). Le jeton JWT est ajoute automatiquement
  * par `OpenAPI.TOKEN` (voir `lib/apiInit.ts`).
  */
 const BASE = '/api/knowledge/sheets'
+
+export type QuestionAnswer = { answerText: string } | { sheetId: string }
 
 export const artistKnowledgeApi = {
   listMine(): Promise<KnowledgeSheet[]> {
@@ -47,5 +49,20 @@ export const artistKnowledgeApi = {
 
   remove(id: string): Promise<void> {
     return request(OpenAPI, { method: 'DELETE', url: `${BASE}/{id}`, path: { id } }) as Promise<void>
+  },
+
+  /** Questions de visiteurs encore sans reponse. */
+  listPendingQuestions(): Promise<KnowledgeQuestion[]> {
+    return request(OpenAPI, {
+      method: 'GET', url: '/api/knowledge/questions', query: { status: 'PENDING' },
+    }) as Promise<KnowledgeQuestion[]>
+  },
+
+  /** Repond a une question, par un texte ou avec une de mes fiches. */
+  answerQuestion(id: string, answer: QuestionAnswer): Promise<KnowledgeQuestion> {
+    return request(OpenAPI, {
+      method: 'POST', url: '/api/knowledge/questions/{id}/link', path: { id },
+      body: answer, mediaType: 'application/json',
+    }) as Promise<KnowledgeQuestion>
   },
 }

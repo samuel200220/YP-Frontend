@@ -26,6 +26,7 @@ export default function RegisterPage() {
     email: "",
     password: "",
     artistName: "",
+    paintingInfo: "",
   });
   const [avatar, setAvatar] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -83,6 +84,7 @@ export default function RegisterPage() {
         role: role === "ARTIST" ? RegisterRequest.role.ROLE_ARTIST : RegisterRequest.role.ROLE_BUYER,
         artistName: role === "ARTIST" ? (formData.artistName || `${formData.firstName} ${formData.lastName}`) : undefined,
         slug: generatedSlug,
+        paintingInfo: role === "ARTIST" ? formData.paintingInfo.trim() : undefined,
         imageURL: avatarUrl, // Atomic: image URL sent during registration
       };
 
@@ -230,6 +232,24 @@ export default function RegisterPage() {
                   placeholder={t("artistNamePlaceholder")}
                   className="w-full bg-transparent border-b border-foreground/10 py-3 px-2 sm:px-4 outline-none focus:border-accent transition-all text-base sm:text-lg font-light tracking-tight placeholder:text-foreground/5"
                 />
+              </div>
+            )}
+
+            {role === "ARTIST" && (
+              <div className="space-y-2 group">
+                <label htmlFor="paintingInfo" className="text-[10px] uppercase tracking-[0.3em] font-bold text-foreground/40 group-focus-within:text-accent transition-colors px-2 sm:px-4">{t("paintingInfo")}</label>
+                <textarea
+                  id="paintingInfo"
+                  required
+                  minLength={30}
+                  maxLength={2000}
+                  rows={4}
+                  value={formData.paintingInfo}
+                  onChange={(e) => setFormData({ ...formData, paintingInfo: e.target.value })}
+                  placeholder={t("paintingInfoPlaceholder")}
+                  className="w-full bg-transparent border border-foreground/10 rounded-xl py-3 px-4 outline-none focus:border-accent transition-all text-sm font-light resize-y placeholder:text-foreground/30"
+                />
+                <p className="text-xs text-foreground/50 px-2 sm:px-4">{t("paintingInfoHint")}</p>
               </div>
             )}
 

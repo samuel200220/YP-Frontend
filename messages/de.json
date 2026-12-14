@@ -264,7 +264,10 @@
     "terms": "Nutzungsbedingungen",
     "termsSuffix": ".",
     "alreadyAccount": "Schon ein Konto?",
-    "login": "Einloggen"
+    "login": "Einloggen",
+    "paintingInfo": "Ihre Art der Malerei",
+    "paintingInfoPlaceholder": "Z. B. Ölmalerei, Porträts und Landschaften, impressionistischer Stil, seit 5 Jahren…",
+    "paintingInfoHint": "Mindestens 30 Zeichen. Der Administrator liest dies, um Ihr Konto zu prüfen."
   },
   "Cart": {
     "emptyTitle": "Ihr Warenkorb ist leer",
@@ -835,6 +838,19 @@
       "title": "Merkblatt löschen",
       "message": "„{title}“ endgültig löschen?",
       "confirm": "Löschen"
+    },
+    "questions": {
+      "title": "Fragen der Besucher",
+      "hint": "Antworten Sie mit einem Text, sofort sichtbar, oder verknüpfen Sie ein Merkblatt (sichtbar nach Veröffentlichung).",
+      "empty": "Keine offene Frage.",
+      "loadError": "Die Fragen konnten nicht geladen werden.",
+      "choose": "Eines meiner Merkblätter wählen…",
+      "answer": "Antworten",
+      "create": "Merkblatt als Antwort erstellen",
+      "answered": "Antwort gespeichert.",
+      "write": "Schreiben Sie Ihre Antwort…",
+      "sendText": "Antwort senden",
+      "orSheet": "Oder mit einem Merkblatt antworten"
     }
   }
 }

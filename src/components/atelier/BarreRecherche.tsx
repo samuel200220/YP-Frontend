@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useRouter } from '@/i18n/navigation'
+import OnlineResults from './OnlineResults'
 import { knowledgeApi } from '@/lib/atelier/api/knowledgeApi'
 import { toFiche, toRoadmap } from '@/lib/atelier/mappers'
 
@@ -23,6 +24,7 @@ export default function BarreRecherche({ placeholder = 'Rechercher…' }: Props)
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<SearchResult[]>([])
   const [isOpen, setIsOpen] = useState(false)
+  const [searched, setSearched] = useState('')
   const [focusedIndex, setFocusedIndex] = useState(-1)
   const inputRef = useRef<HTMLInputElement>(null)
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -58,7 +60,8 @@ export default function BarreRecherche({ placeholder = 'Rechercher…' }: Props)
           })),
         ]
         setResults(hits)
-        setIsOpen(hits.length > 0)
+        setSearched(q)
+        setIsOpen(true)
         setFocusedIndex(-1)
       } catch {
         if (!cancelled) {
@@ -125,7 +128,7 @@ export default function BarreRecherche({ placeholder = 'Rechercher…' }: Props)
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
-          onFocus={() => { if (results.length > 0) setIsOpen(true) }}
+          onFocus={() => { if (query.trim() && searched) setIsOpen(true) }}
           className="border-none bg-transparent flex-1 outline-none text-sm font-inherit text-foreground placeholder:text-muted-foreground/60"
         />
         {query && (
@@ -139,6 +142,13 @@ export default function BarreRecherche({ placeholder = 'Rechercher…' }: Props)
           </button>
         )}
       </div>
+
+      {isOpen && results.length === 0 && searched === query.trim() && (
+        <div className="absolute top-[calc(100%+0.5rem)] left-0 right-0 z-[100] bg-popover text-popover-foreground border border-foreground/10 rounded-2xl shadow-xl max-h-[400px] overflow-y-auto">
+          <p className="px-4 pt-3 text-sm font-semibold">Aucune fiche ni roadmap sur YowPainter pour « {searched} ».</p>
+          <OnlineResults query={searched} />
+        </div>
+      )}
 
       {isOpen && results.length > 0 && (
         <div

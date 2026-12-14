@@ -106,6 +106,7 @@ export function toQuestion(question: KnowledgeQuestion): VisitorQuestion {
     text: question.text,
     authorName: question.authorName || 'Visiteur anonyme',
     status: question.status === 'ANSWERED' ? 'answered' : 'pending',
+    answerText: question.answerText ?? undefined,
     ficheSlug: question.sheetSlug ?? undefined,
     roadmapSlug: question.roadmapSlug ?? undefined,
     createdAt: question.createdAt,

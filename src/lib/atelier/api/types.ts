@@ -128,6 +128,7 @@ export type KnowledgeQuestion = {
   text: string
   authorName?: string | null
   status: KnowledgeQuestionStatus
+  answerText?: string | null
   sheetId?: string | null
   sheetSlug?: string | null
   roadmapId?: string | null
@@ -157,4 +158,11 @@ export type KnowledgeSheetRequest = {
   categoryId: string
   tags?: string[]
   sections?: { label?: string; title: string; paragraphs: string[] }[]
+}
+
+export interface OnlineReference {
+  title: string
+  excerpt: string
+  url: string
+  source: string
 }

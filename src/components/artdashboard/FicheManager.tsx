@@ -1,5 +1,6 @@
 'use client'
 
+import VisitorQuestions from './VisitorQuestions'
 import { useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { Archive, ChevronDown, Edit3, Plus, RotateCcw, Trash2, Undo2 } from 'lucide-react'
@@ -136,9 +137,9 @@ export default function FicheManager() {
 
   const defaultCategoryId = categories.find((category) => category.slug === 'technique')?.id ?? categories[0]?.id ?? ''
 
-  function openCreate() {
+  function openCreate(question = '') {
     setEditing(null)
-    setForm(emptyForm(defaultCategoryId))
+    setForm({ ...emptyForm(defaultCategoryId), question })
     setError('')
     setIsFormOpen(true)
   }
@@ -215,7 +216,7 @@ export default function FicheManager() {
           <h2 className="font-serif text-2xl font-semibold">{t('title')}</h2>
           <p className="text-sm text-foreground/55 mt-1">{t('subtitle')}</p>
         </div>
-        <button onClick={openCreate} className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-foreground text-background text-xs font-bold hover:bg-accent hover:text-white transition-colors">
+        <button onClick={() => openCreate()} className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-foreground text-background text-xs font-bold hover:bg-accent hover:text-white transition-colors">
           <Plus size={16} /> {t('newSheet')}
         </button>
       </div>
@@ -330,6 +331,8 @@ export default function FicheManager() {
           </div>
         </div>
       )}
+
+      <VisitorQuestions sheets={sheets} onCreateSheet={openCreate} />
 
       <ConfirmModal
         isOpen={!!deleteTarget}

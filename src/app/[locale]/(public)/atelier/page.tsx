@@ -317,6 +317,11 @@ export default function AtelierPage() {
                         <span>{dateStr}</span>
                       </div>
                       <p className="text-sm font-medium leading-relaxed">{q.text}</p>
+                      {q.answerText && (
+                        <p className="whitespace-pre-line rounded-lg border-l-2 border-accent bg-accent/5 px-3 py-2 text-sm text-foreground/80">
+                          {q.answerText}
+                        </p>
+                      )}
                       
                       {q.status === 'answered' ? (
                         <div className="flex items-center gap-3">

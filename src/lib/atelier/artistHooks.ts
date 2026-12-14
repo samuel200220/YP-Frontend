@@ -1,7 +1,7 @@
 'use client'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { artistKnowledgeApi } from './api/artistApi'
+import { artistKnowledgeApi, type QuestionAnswer } from './api/artistApi'
 import type { KnowledgeSheetRequest } from './api/types'
 
 const KEY = ['atelier', 'artist', 'sheets'] as const
@@ -43,6 +43,27 @@ export function useSheetAction(action: 'withdraw' | 'archive' | 'restore' | 'rem
       await artistKnowledgeApi[action](id)
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: KEY }),
+    meta: { suppressError: true },
+  })
+}
+
+const QUESTIONS_KEY = ['atelier', 'artist', 'questions'] as const
+
+export function usePendingQuestions() {
+  const query = useQuery({
+    queryKey: QUESTIONS_KEY,
+    queryFn: () => artistKnowledgeApi.listPendingQuestions(),
+    refetchOnMount: 'always',
+  })
+  return { questions: query.data ?? [], isLoading: query.isLoading, isError: query.isError }
+}
+
+export function useAnswerQuestion() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, answer }: { id: string; answer: QuestionAnswer }) =>
+      artistKnowledgeApi.answerQuestion(id, answer),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['atelier'] }),
     meta: { suppressError: true },
   })
 }

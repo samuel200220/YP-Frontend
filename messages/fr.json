@@ -264,7 +264,10 @@
     "terms": "Conditions d'Utilisation",
     "termsSuffix": ".",
     "alreadyAccount": "Deja un compte ?",
-    "login": "Connectez-vous"
+    "login": "Connectez-vous",
+    "paintingInfo": "Votre type de peinture",
+    "paintingInfoPlaceholder": "Ex. : peinture à l'huile, portraits et paysages, style impressionniste, depuis 5 ans…",
+    "paintingInfoHint": "30 caractères minimum. L'administrateur lit ce texte pour vérifier votre compte."
   },
   "Cart": {
     "emptyTitle": "Votre panier est vide",
@@ -835,6 +838,19 @@
       "title": "Supprimer la fiche",
       "message": "Supprimer définitivement « {title} » ?",
       "confirm": "Supprimer"
+    },
+    "questions": {
+      "title": "Questions des visiteurs",
+      "hint": "Répondez par un texte, visible tout de suite, ou en reliant une de vos fiches (visible dès sa publication).",
+      "empty": "Aucune question en attente.",
+      "loadError": "Impossible de charger les questions.",
+      "choose": "Choisir une de mes fiches…",
+      "answer": "Répondre",
+      "create": "Créer une fiche pour répondre",
+      "answered": "Réponse enregistrée.",
+      "write": "Écrivez votre réponse…",
+      "sendText": "Envoyer la réponse",
+      "orSheet": "Ou répondre avec une fiche"
     }
   }
 }

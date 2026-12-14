@@ -1,5 +1,6 @@
 'use client'
 
+import OnlineResults from '@/components/atelier/OnlineResults'
 import { useMemo, useState } from 'react'
 import { Link } from '@/i18n/navigation'
 import { usePublishedRoadmaps } from '@/lib/atelier/hooks'
@@ -84,6 +85,7 @@ export default function RoadmapsPage() {
                   ? 'Aucune roadmap ne correspond à votre recherche.'
                   : 'Aucune roadmap publiée pour le moment.'}
               </p>
+              {searchQuery.trim() && <OnlineResults query={searchQuery} />}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

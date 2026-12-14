@@ -388,7 +388,8 @@ export default function ArtistDashboardPage() {
     )
   }
 
-  const showPendingScreen = false;
+  // Tant que le super admin n'a pas verifie le compte, le tableau de bord reste ferme.
+  const showPendingScreen = user?.canAccessDashboard === false;
 
   if (showPendingScreen) {
     const handleRefresh = async () => {
@@ -451,11 +452,11 @@ export default function ArtistDashboardPage() {
             </div>
 
             <h1 className="font-serif text-3xl md:text-4xl font-medium tracking-tight mb-4 text-foreground">
-              Organisation en attente
+              Compte en cours de vérification
             </h1>
 
             <p className="text-foreground/70 font-light leading-relaxed mb-8">
-              Votre compte artiste a bien été créé, mais votre organisation n'est pas encore activée ou validée par notre équipe sur le Kernel Core.
+              Votre compte peintre a bien été créé. Un administrateur doit vérifier votre dossier avant que vous puissiez publier quoi que ce soit.
             </p>
 
             <div className="space-y-4">

@@ -57,3 +57,18 @@ export function mixColorsKubelkaMunk(colorA: string, colorB: string, ratio = 0.5
 
   return `#${mixed.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`
 }
+/** Melange de plusieurs pigments dosés en parts (moyenne ponderee des K/S par canal). */
+export function mixPigments(pigments: { color: string; parts: number }[]): string {
+  const total = pigments.reduce((sum, p) => sum + p.parts, 0)
+  if (total <= 0) throw new Error('Aucun pigment à mélanger')
+
+  const mixedKs = [0, 0, 0]
+  for (const { color, parts } of pigments) {
+    parseHexColor(color).map(srgbToLinear).forEach((channel, index) => {
+      mixedKs[index] += reflectanceToKubelkaMunk(channel) * (parts / total)
+    })
+  }
+
+  const channels = mixedKs.map((ks) => Math.round(linearToSrgb(kubelkaMunkToReflectance(ks)) * 255))
+  return `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`
+}

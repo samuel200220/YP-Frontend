@@ -8,6 +8,7 @@ import type {
   KnowledgeSheet,
   KnowledgeSheetFilters,
   KnowledgeTechnique,
+  OnlineReference,
 } from './types'
 
 /** Taille maximale de page acceptee par le backend. */
@@ -65,6 +66,15 @@ export const knowledgeApi = {
       url: `${PUBLIC}/questions`,
       query: { limit },
     }) as Promise<KnowledgeQuestion[]>
+  },
+
+  /** Recherche en ligne, reservee aux utilisateurs connectes. */
+  searchOnline(q: string, lang?: string): Promise<OnlineReference[]> {
+    return request(OpenAPI, {
+      method: 'GET',
+      url: '/api/knowledge/online-search',
+      query: { q, lang },
+    }) as Promise<OnlineReference[]>
   },
 
   askQuestion(text: string, authorName?: string): Promise<KnowledgeQuestion> {

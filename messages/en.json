@@ -264,7 +264,10 @@
     "terms": "Terms of Use",
     "termsSuffix": ".",
     "alreadyAccount": "Already have an account?",
-    "login": "Sign in"
+    "login": "Sign in",
+    "paintingInfo": "Your type of painting",
+    "paintingInfoPlaceholder": "E.g. oil painting, portraits and landscapes, impressionist style, for 5 years…",
+    "paintingInfoHint": "At least 30 characters. The administrator reads this to verify your account."
   },
   "Cart": {
     "emptyTitle": "Your cart is empty",
@@ -835,6 +838,19 @@
       "title": "Delete sheet",
       "message": "Permanently delete “{title}”?",
       "confirm": "Delete"
+    },
+    "questions": {
+      "title": "Visitor questions",
+      "hint": "Answer with a text, visible right away, or link one of your sheets (visible once published).",
+      "empty": "No pending question.",
+      "loadError": "Could not load the questions.",
+      "choose": "Choose one of my sheets…",
+      "answer": "Answer",
+      "create": "Create a sheet to answer",
+      "answered": "Answer saved.",
+      "write": "Write your answer…",
+      "sendText": "Send answer",
+      "orSheet": "Or answer with a sheet"
     }
   }
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import OnlineResults from '@/components/atelier/OnlineResults'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from '@/i18n/navigation'
 import { useSearchParams } from 'next/navigation'
@@ -233,6 +234,7 @@ export default function FichesClient() {
               >
                 Réinitialiser les filtres
               </button>
+              {searchQuery.trim() && <OnlineResults query={searchQuery} />}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

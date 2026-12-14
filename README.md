@@ -23,6 +23,9 @@ Le projet repose sur des technologies web modernes et performantes :
 
 ## Lancement du Projet en Local
 
+> Raccourci : si `YP-backend` est à côté de ce dépôt, `bash ../YP-backend/scripts/demarrer.sh` lance tout
+> (base, faux kernel, backend et ce frontend). Arrêt : `bash ../YP-backend/scripts/arreter.sh`.
+
 Le frontend appelle le backend sur `http://localhost:8090` en développement.
 Depuis la racine du dépôt, créez la configuration locale et lancez PostgreSQL :
 

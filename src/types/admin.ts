@@ -5,6 +5,9 @@ export interface PendingArtist {
     lastName: string;
     artistName: string;
     slug: string;
+    location?: string | null;
+    specialties?: string[];
+    bio?: string | null;
     status: string;
     kernelUserId?: string;
     kernelActorId?: string;

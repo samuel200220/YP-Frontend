@@ -29,9 +29,9 @@ export default function AdminArtistsPage() {
         <div>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                 <div>
-                    <h1 className="font-serif text-3xl font-bold mb-1">Artistes en attente</h1>
+                    <h1 className="font-serif text-3xl font-bold mb-1">Peintres à vérifier</h1>
                     <p className="text-foreground/50 text-sm">
-                        GET /api/admin/artists/pending — Approuver via POST /approve
+                        Un peintre ne peut rien publier tant que vous n&apos;avez pas vérifié son dossier.
                     </p>
                 </div>
                 <button
@@ -105,7 +105,7 @@ export default function AdminArtistsPage() {
                                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white rounded-lg text-xs font-bold hover:bg-accent/90"
                                             >
                                                 <CheckCircle size={14} />
-                                                Approuver
+                                                Examiner et approuver
                                             </button>
                                         </td>
                                     </tr>
@@ -114,7 +114,7 @@ export default function AdminArtistsPage() {
                         </table>
                         {filtered.length === 0 && (
                             <p className="p-8 text-center text-foreground/50 italic">
-                                Aucun artiste en attente.
+                                Aucun peintre à vérifier.
                             </p>
                         )}
                     </div>
