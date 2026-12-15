@@ -1,4 +1,5 @@
 'use client'
+import LikeButton from '@/components/shop/LikeButton'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Work, Article } from './types'
@@ -26,8 +27,6 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
   const [mounted, setMounted] = useState(false)
   const [idx, setIdx]         = useState(initialIndex)
   const [currentImgIdx, setCurrentImgIdx] = useState(0)
-  const [liked, setLiked]     = useState(false)
-  const [likes, setLikes]     = useState(0)
   const [input, setInput]     = useState('')
   const bodyRef               = useRef<HTMLDivElement>(null)
   const touchX                = useRef(0)
@@ -54,8 +53,6 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
 
   useEffect(() => {
     setMounted(true)
-    setLiked(false)
-    setLikes(item.likes)
     setCurrentImgIdx(0) // Reset media index when switching artworks
     if (bodyRef.current) bodyRef.current.scrollTop = 0
   }, [idx, item])
@@ -105,10 +102,6 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
     }
     if (mode === 'carousel') return false
     return dir === -1 ? idx > 0 : idx < dataset.length - 1
-  }
-
-  const toggleLike = () => {
-    setLiked(p => { setLikes(l => l + (p ? -1 : 1)); return !p })
   }
 
   const send = () => {
@@ -377,13 +370,7 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
             {/* likes / commentaires / partages — sous le scroll, toujours visible */}
             <div className="flex items-center justify-between px-6 py-4 border-t border-foreground/10 shrink-0 bg-background">
               <div className="flex items-center gap-6">
-                <button onClick={toggleLike}
-                        className={`flex items-center gap-2 text-sm font-medium transition-colors ${liked ? 'text-accent' : 'text-foreground/60 hover:text-foreground'}`}>
-                  <svg className="w-5 h-5" fill={liked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                  </svg>
-                  {likes}
-                </button>
+                <LikeButton key={item.id} artistId={item.artistId || user?.id || ''} artworkId={item.id} count={item.likes || 0} />
                 <button className="flex items-center gap-2 text-sm font-medium text-foreground/60 hover:text-foreground transition-colors">
                   <MessageSquare size={18} strokeWidth={1.8} />
                   {item.comments}

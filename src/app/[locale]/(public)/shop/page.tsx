@@ -147,6 +147,7 @@ export default function ShopIndexPage() {
                   if (artwork) {
                     const tempWork: Work = {
                       id: artwork.id!,
+                      artistId: artwork.artistId,
                       title: artwork.title!,
                       type: artwork.imageUrls && artwork.imageUrls.length > 0 ? 'image' : 'video',
                       bg: '#000',

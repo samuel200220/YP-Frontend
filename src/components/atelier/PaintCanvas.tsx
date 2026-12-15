@@ -657,7 +657,9 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
   const aiCancelRef = useRef(false)
   const queryClient = useQueryClient()
   // Un devoir n'est propose que sur la page d'une fiche ; ailleurs l'atelier est inchange.
-  const ficheSlug = usePathname().match(/^\/atelier\/fiches\/([^/]+)/)?.[1]
+  const exerciseMatch = usePathname().match(/^\/atelier\/(fiches|roadmaps)\/([^/]+)/)
+  const ficheSlug = exerciseMatch?.[2]
+  const exerciseTarget = exerciseMatch?.[1] === 'roadmaps' ? 'roadmaps' : 'sheets'
 
   useEffect(() => {
     const openCanvas = () => setIsOpen(true)
@@ -1184,7 +1186,7 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
   }
 
   const exerciseSlot = ficheSlug ? (
-    <ExercisePanel key={ficheSlug} slug={ficheSlug} getSubmission={getSubmission} onNewCanvas={handleClearCanvas}
+    <ExercisePanel key={`${exerciseTarget}:${ficheSlug}`} target={exerciseTarget} slug={ficheSlug} getSubmission={getSubmission} onNewCanvas={handleClearCanvas}
       onPickColor={(picked) => {
         setColor(picked)
         setColorTarget('fg')

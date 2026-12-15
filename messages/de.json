@@ -490,6 +490,7 @@
       "draft": "Entwurf",
       "published": "Veröffentlicht",
       "onSale": "Zu verkaufen",
+      "sold": "Verkauft",
       "archived": "Archiviert"
     },
     "edit": "Bearbeiten",
@@ -806,14 +807,14 @@
       "archived": "Merkblatt archiviert.",
       "restored": "Merkblatt erneut veröffentlicht.",
       "deleted": "Merkblatt gelöscht.",
-      "submitted": "Merkblatt zur Prüfung gesendet. Ein Administrator muss es vor der Veröffentlichung freigeben.",
+      "submitted": "Merkblatt veröffentlicht.",
       "draftSaved": "Entwurf gespeichert."
     },
     "reviewHint": "Wartet auf Freigabe durch einen Administrator.",
     "form": {
       "createTitle": "Merkblatt erstellen",
       "editTitle": "Merkblatt bearbeiten",
-      "publishedWarning": "Ein veröffentlichtes Merkblatt wird bei Änderung wieder zum Entwurf und muss erneut zur Prüfung gesendet werden.",
+      "publishedWarning": "Ein veröffentlichtes Merkblatt wird bei Änderung wieder zum Entwurf: Veröffentlichen Sie es danach erneut.",
       "rejectionReason": "Ablehnungsgrund: {reason}",
       "requiredTitleQuestion": "Titel und Frage sind Pflichtfelder.",
       "requiredCategory": "Wählen Sie eine Kategorie.",
@@ -832,7 +833,21 @@
       "cancel": "Abbrechen",
       "draft": "Entwurf",
       "sending": "Wird gesendet…",
-      "submit": "Zur Prüfung senden"
+      "submit": "Veröffentlichen",
+      "exerciseSection": "Übung zum Merkblatt",
+      "exerciseHint": "Eine kurze Übung zu diesem Merkblatt: Besucher machen sie im Atelier und erhalten eine Rückmeldung. Zum Veröffentlichen erforderlich.",
+      "exerciseKind": "Art der Übung",
+      "kindDRAWING": "Zeichnung",
+      "kindLINE": "Striche",
+      "kindMIX": "Farbmischung",
+      "exerciseTitle": "Titel der Übung",
+      "exerciseSteps": "Schritte (eine pro Zeile, höchstens 4)",
+      "exerciseTraits": "Anzahl der Striche",
+      "exerciseColors": "Zu verwendende Farben (mindestens eine)",
+      "exerciseColorsMix": "Zu mischende Pigmente (2 oder 3, das erste mit dem größten Anteil)",
+      "requiredExercise": "Fügen Sie vor der Veröffentlichung eine Übung (Titel und Schritte) zum Merkblatt hinzu.",
+      "allRequired": "Füllen Sie alle Felder aus, um das Merkblatt zu erstellen (keines ist optional).",
+      "missingFields": "Noch auszufüllen: {fields}."
     },
     "deleteModal": {
       "title": "Merkblatt löschen",

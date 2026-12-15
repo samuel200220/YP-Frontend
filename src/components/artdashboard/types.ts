@@ -1,5 +1,6 @@
 export type Work = {
   id: string;
+  artistId?: string;
   title: string;
   type: 'image' | 'video';
   bg: string;

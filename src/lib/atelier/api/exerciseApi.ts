@@ -1,13 +1,8 @@
 import { OpenAPI } from '@/lib/core/OpenAPI'
 import { request } from '@/lib/core/request'
+import type { ExerciseDefinition } from './types'
 
-export type Exercise = {
-  kind: 'DRAWING' | 'LINE' | 'MIX'
-  title: string
-  instructions: string
-  criteria: string[]
-  colors: string[]
-}
+export type Exercise = ExerciseDefinition
 
 export type ExerciseReview = {
   score: number
@@ -24,16 +19,19 @@ export type ExerciseSubmission = {
   mixedColor?: string
 }
 
-const URL = '/api/public/knowledge/sheets/{slug}/exercise'
+/** Le devoir d'une fiche, ou l'exercice final d'une roadmap. */
+export type ExerciseTarget = 'sheets' | 'roadmaps'
+
+const url = (target: ExerciseTarget) => `/api/public/knowledge/${target}/{slug}/exercise`
 
 export const exerciseApi = {
-  get(slug: string): Promise<Exercise> {
-    return request(OpenAPI, { method: 'GET', url: URL, path: { slug } }) as Promise<Exercise>
+  get(target: ExerciseTarget, slug: string): Promise<Exercise> {
+    return request(OpenAPI, { method: 'GET', url: url(target), path: { slug } }) as Promise<Exercise>
   },
 
-  review(slug: string, body: ExerciseSubmission): Promise<ExerciseReview> {
+  review(target: ExerciseTarget, slug: string, body: ExerciseSubmission): Promise<ExerciseReview> {
     return request(OpenAPI, {
-      method: 'POST', url: `${URL}/review`, path: { slug }, body, mediaType: 'application/json',
+      method: 'POST', url: `${url(target)}/review`, path: { slug }, body, mediaType: 'application/json',
     }) as Promise<ExerciseReview>
   },
 }

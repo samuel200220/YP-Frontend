@@ -490,6 +490,7 @@
       "draft": "Brouillon",
       "published": "Publié",
       "onSale": "En Vente",
+      "sold": "Vendu",
       "archived": "Archivé"
     },
     "edit": "Modifier",
@@ -806,14 +807,14 @@
       "archived": "Fiche archivée.",
       "restored": "Fiche republiée.",
       "deleted": "Fiche supprimée.",
-      "submitted": "Fiche envoyée en révision. Un administrateur doit la valider avant sa publication.",
+      "submitted": "Fiche publiée.",
       "draftSaved": "Brouillon enregistré."
     },
     "reviewHint": "En attente de validation par un administrateur.",
     "form": {
       "createTitle": "Créer une fiche",
       "editTitle": "Modifier la fiche",
-      "publishedWarning": "Une fiche publiée qui est modifiée repasse en brouillon et doit être renvoyée en révision.",
+      "publishedWarning": "Une fiche publiée qui est modifiée repasse en brouillon : republiez-la après vos changements.",
       "rejectionReason": "Motif du rejet : {reason}",
       "requiredTitleQuestion": "Le titre et la question sont obligatoires.",
       "requiredCategory": "Choisissez une catégorie.",
@@ -832,7 +833,21 @@
       "cancel": "Annuler",
       "draft": "Brouillon",
       "sending": "Envoi…",
-      "submit": "Envoyer en révision"
+      "submit": "Publier",
+      "exerciseSection": "Devoir de la fiche",
+      "exerciseHint": "Un exercice court en rapport avec cette fiche : le visiteur le fait dans l'atelier, puis une correction lui est donnée. Obligatoire pour publier.",
+      "exerciseKind": "Type de devoir",
+      "kindDRAWING": "Dessin",
+      "kindLINE": "Traits",
+      "kindMIX": "Mélange de couleurs",
+      "exerciseTitle": "Titre du devoir",
+      "exerciseSteps": "Étapes (une par ligne, 4 maximum)",
+      "exerciseTraits": "Nombre de traits",
+      "exerciseColors": "Couleurs à utiliser (au moins une)",
+      "exerciseColorsMix": "Pigments à mélanger (2 ou 3, le premier en plus grande part)",
+      "requiredExercise": "Ajoutez un devoir (titre et étapes) en rapport avec la fiche avant de la publier.",
+      "allRequired": "Complétez tous les champs pour créer la fiche (aucun n’est facultatif).",
+      "missingFields": "Champs à compléter : {fields}."
     },
     "deleteModal": {
       "title": "Supprimer la fiche",

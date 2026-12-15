@@ -3,11 +3,12 @@
 import { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { BASE_PIGMENTS } from './ColorMixer'
-import { exerciseApi, type ExerciseSubmission } from '@/lib/atelier/api/exerciseApi'
+import { exerciseApi, type ExerciseSubmission, type ExerciseTarget } from '@/lib/atelier/api/exerciseApi'
 
 const KIND_LABELS = { DRAWING: 'Dessin', LINE: 'Traits', MIX: 'Mélange' }
 
 type Props = {
+  target: ExerciseTarget
   slug: string
   /** Travail en cours : la toile (fond transparent) et le melange dose. */
   getSubmission: () => ExerciseSubmission | null
@@ -16,17 +17,17 @@ type Props = {
 }
 
 /** Devoir de la fiche ouverte, avec sa correction. A monter avec `key={slug}`. */
-export default function ExercisePanel({ slug, getSubmission, onNewCanvas, onPickColor }: Props) {
+export default function ExercisePanel({ target, slug, getSubmission, onNewCanvas, onPickColor }: Props) {
   const [open, setOpen] = useState(true)
   const exercise = useQuery({
-    queryKey: ['atelier', 'exercise', slug],
-    queryFn: () => exerciseApi.get(slug),
+    queryKey: ['atelier', 'exercise', target, slug],
+    queryFn: () => exerciseApi.get(target, slug),
     staleTime: Infinity,
     retry: false,
     meta: { suppressError: true },
   })
   const review = useMutation({
-    mutationFn: (submission: ExerciseSubmission) => exerciseApi.review(slug, submission),
+    mutationFn: (submission: ExerciseSubmission) => exerciseApi.review(target, slug, submission),
     meta: { suppressError: true },
   })
 
@@ -45,14 +46,14 @@ export default function ExercisePanel({ slug, getSubmission, onNewCanvas, onPick
         onClick={() => setOpen(!open)}
         className="flex w-full items-center gap-2 px-3 py-2 text-left font-bold text-[#5b3221]"
       >
-        <span>📝 Votre devoir{exercise.data ? ` · ${KIND_LABELS[exercise.data.kind]}` : ''}</span>
+        <span>📝 {target === 'roadmaps' ? 'Exercice final' : 'Votre devoir'}{exercise.data ? ` · ${KIND_LABELS[exercise.data.kind]}` : ''}</span>
         <span className="ml-auto">{open ? '▲ Réduire' : '▼ Voir'}</span>
       </button>
 
       {open && (
         <div className="space-y-2 px-3 pb-3">
-          {exercise.isLoading && <p>Préparation du devoir à partir de la fiche…</p>}
-          {exercise.isError && <p className="text-rose-700">Impossible de préparer le devoir pour cette fiche.</p>}
+          {exercise.isLoading && <p>Préparation de l’exercice…</p>}
+          {exercise.isError && <p className="text-rose-700">Impossible de préparer l’exercice.</p>}
 
           {exercise.data && (
             <>

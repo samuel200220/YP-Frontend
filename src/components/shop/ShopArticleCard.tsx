@@ -5,9 +5,8 @@ import Link from 'next/link'
 import { ProductResponse } from '@/lib/models/ProductResponse'
 import { ArtworkResponse } from '@/lib/models/ArtworkResponse'
 import { formatPrice } from '@/lib/utils'
-import { ShoppingCart } from 'lucide-react'
-import { useCartStore } from '@/store/cartStore'
-import { toast } from '@/lib/toast'
+import LikeButton from './LikeButton'
+import AddToCartButton from './AddToCartButton'
 
 interface ShopArticleCardProps {
   product: ProductResponse
@@ -23,7 +22,6 @@ interface ShopArticleCardProps {
 }
 
 export default function ShopArticleCard({ product, artist, artwork, hideArtistHeader, onClickImage }: ShopArticleCardProps) {
-  const { addItem } = useCartStore()
   const imageUrl = artwork?.imageUrls?.[0] || '/images/placeholder.png'
   const artistSlug = artist?.slug || artist?.username || product.artistId || 'artist'
 
@@ -72,31 +70,16 @@ export default function ShopArticleCard({ product, artist, artwork, hideArtistHe
             <h3 className="font-serif text-lg font-semibold leading-tight text-foreground group-hover:text-accent transition-colors">
               {product.name}
             </h3>
-            <button 
-              onClick={(e) => {
-                e.stopPropagation();
-                addItem({
-                  id: product.id!,
-                  title: product.name!,
-                  price: product.price || 0,
-                  imageUrl: imageUrl,
-                  artistId: product.artistId!,
-                  artistName: artist?.name || 'Artiste Yow'
-                });
-                toast.success(`${product.name} ajouté au panier`);
-              }}
-              className="p-2 rounded-full bg-foreground/5 text-foreground hover:bg-accent hover:text-white transition-all shadow-sm"
-              title="Ajouter au panier"
-            >
-              <ShoppingCart size={16} />
-            </button>
+            <LikeButton productId={product.id!} className="shrink-0 p-1" />
           </div>
           <p className="text-[11px] text-foreground/40 font-bold uppercase tracking-widest leading-relaxed">
             {product.description || "Édition limitée & certifiée"}
           </p>
         </div>
 
-        <div className="mt-auto pt-4 border-t border-foreground/5 flex items-center justify-between">
+        <AddToCartButton product={product} imageUrl={imageUrl} artistName={artist?.name} className="mt-auto mb-4" />
+
+        <div className="pt-4 border-t border-foreground/5 flex items-center justify-between">
           <div className="flex flex-col">
             <span className="text-[9px] uppercase tracking-[0.2em] text-foreground/30 font-black mb-0.5">Prix d&apos;acquisition</span>
             <span className="font-display text-xl font-black text-accent tracking-tight">
@@ -104,12 +87,12 @@ export default function ShopArticleCard({ product, artist, artwork, hideArtistHe
             </span>
           </div>
           
-          <Link 
+          {product.artworkId && <Link 
             href={`/${artistSlug}/gallery/${artwork?.id || product.artworkId}`}
             className="text-[10px] uppercase tracking-widest font-black text-foreground hover:text-accent transition-colors border-b border-foreground/10 hover:border-accent pb-1"
           >
             Voir les détails →
-          </Link>
+          </Link>}
         </div>
       </div>
     </article>

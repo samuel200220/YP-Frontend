@@ -32,6 +32,7 @@ function ArtworkPostWithArtist({ artwork, index, artistData, locale, artistFallb
 
     const work: Work = {
         id: artwork.id!,
+        artistId: artwork.artistId,
         title: artwork.title!,
         type: (artwork.videoUrls && artwork.videoUrls.length > 0) ? 'video' : 'image',
         bg: GRADIENTS[index % GRADIENTS.length],
@@ -107,6 +108,7 @@ export default function ArtworkGrid({ artworks, isLoading }: ArtworkGridProps) {
                     const artistData = artwork.artistId ? artistsMap?.get(artwork.artistId) : undefined;
                     return {
                         id: artwork.id!,
+                        artistId: artwork.artistId,
                         title: artwork.title!,
                         type: (artwork.videoUrls && artwork.videoUrls.length > 0) ? 'video' : 'image',
                         bg: GRADIENTS[i % GRADIENTS.length],

@@ -53,6 +53,8 @@ export type KnowledgeSheet = {
   updatedAt?: string | null
   // --- detail uniquement
   sections?: KnowledgeSection[] | null
+  /** Devoir de la fiche (detail). */
+  exercise?: ExerciseDefinition | null
   relatedSheets?: KnowledgeSheet[] | null
   roadmaps?: KnowledgeRoadmapRef[] | null
   /** Motif du rejet par la moderation (espace artiste uniquement). */
@@ -158,6 +160,8 @@ export type KnowledgeSheetRequest = {
   categoryId: string
   tags?: string[]
   sections?: { label?: string; title: string; paragraphs: string[] }[]
+  /** Obligatoire pour publier. */
+  exercise?: ExerciseInput
 }
 
 export interface OnlineReference {
@@ -166,3 +170,19 @@ export interface OnlineReference {
   url: string
   source: string
 }
+
+export type ExerciseKind = 'DRAWING' | 'LINE' | 'MIX'
+
+/** Devoir tel que le serveur le renvoie. */
+export type ExerciseDefinition = {
+  kind: ExerciseKind
+  title: string
+  /** Une etape par ligne. */
+  instructions: string
+  criteria: string[]
+  colors: string[]
+  minItems: number
+}
+
+/** Devoir tel que le peintre le saisit. */
+export type ExerciseInput = Pick<ExerciseDefinition, 'kind' | 'title' | 'instructions' | 'colors' | 'minItems'>

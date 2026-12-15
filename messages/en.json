@@ -490,6 +490,7 @@
       "draft": "Draft",
       "published": "Published",
       "onSale": "On Sale",
+      "sold": "Sold",
       "archived": "Archived"
     },
     "edit": "Edit",
@@ -806,14 +807,14 @@
       "archived": "Sheet archived.",
       "restored": "Sheet republished.",
       "deleted": "Sheet deleted.",
-      "submitted": "Sheet sent for review. An administrator must approve it before it is published.",
+      "submitted": "Sheet published.",
       "draftSaved": "Draft saved."
     },
     "reviewHint": "Waiting for approval by an administrator.",
     "form": {
       "createTitle": "Create a sheet",
       "editTitle": "Edit sheet",
-      "publishedWarning": "Editing a published sheet turns it back into a draft; it must be sent for review again.",
+      "publishedWarning": "Editing a published sheet turns it back into a draft: publish it again after your changes.",
       "rejectionReason": "Rejection reason: {reason}",
       "requiredTitleQuestion": "Title and question are required.",
       "requiredCategory": "Choose a category.",
@@ -832,7 +833,21 @@
       "cancel": "Cancel",
       "draft": "Draft",
       "sending": "Sending…",
-      "submit": "Send for review"
+      "submit": "Publish",
+      "exerciseSection": "Sheet exercise",
+      "exerciseHint": "A short exercise related to this sheet: visitors do it in the workshop, then get feedback. Required to publish.",
+      "exerciseKind": "Exercise type",
+      "kindDRAWING": "Drawing",
+      "kindLINE": "Strokes",
+      "kindMIX": "Colour mixing",
+      "exerciseTitle": "Exercise title",
+      "exerciseSteps": "Steps (one per line, 4 maximum)",
+      "exerciseTraits": "Number of strokes",
+      "exerciseColors": "Colours to use (at least one)",
+      "exerciseColorsMix": "Pigments to mix (2 or 3, the first in the largest share)",
+      "requiredExercise": "Add an exercise (title and steps) related to the sheet before publishing it.",
+      "allRequired": "Fill in every field to create the sheet (none is optional).",
+      "missingFields": "Fields to complete: {fields}."
     },
     "deleteModal": {
       "title": "Delete sheet",

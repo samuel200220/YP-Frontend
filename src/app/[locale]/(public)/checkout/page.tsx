@@ -6,17 +6,19 @@ import { ArrowLeft, CheckCircle2, Loader2, MapPin, Phone, CreditCard } from "luc
 import { useEffect, useState } from "react";
 import { ShopOrdersService } from "@/lib/services/ShopOrdersService";
 import { toast } from "@/lib/toast";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useAuthStore } from "@/store/authStore";
+import { payOrder, type PaymentOutcome } from "@/components/shop/PayOrderButton";
+import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 
 export default function CheckoutPage() {
   const t = useTranslations("Checkout");
-  const { items, getTotal, clearCart } = useCartStore();
+  const { items, getTotal, removeItem } = useCartStore();
+  const { user, isAuthenticated } = useAuthStore();
   const [mounted, setMounted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [completed, setCompleted] = useState(false);
-  const [orderIds, setOrderIds] = useState<string[]>([]);
-  const router = useRouter();
+  const [orders, setOrders] = useState<{ id: string; title: string; amount: number; outcome: PaymentOutcome }[]>([]);
 
   const [shippingAddress, setShippingAddress] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -34,6 +36,16 @@ export default function CheckoutPage() {
     );
   }
 
+  if (!completed && (!isAuthenticated || user?.role !== "ROLE_BUYER")) {
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center gap-4 px-6 pt-32 pb-24 text-center">
+        <p className="font-serif text-3xl">Connectez-vous avec un compte collectionneur pour commander.</p>
+        <p className="text-foreground/50">Votre panier ({formatPrice(getTotal())}) est conservé.</p>
+        <Link href="/login" className="text-accent underline">Se connecter</Link>
+      </div>
+    );
+  }
+
   const handlePlaceOrder = async () => {
     if (!shippingAddress.trim()) {
       toast.error(t("addressRequired"));
@@ -45,28 +57,29 @@ export default function CheckoutPage() {
     }
 
     setLoading(true);
+    const done: typeof orders = [];
     try {
-      const ids: string[] = [];
-      
-      // On place une commande pour CHAQUE article du panier
-      // car le backend semble être structuré ainsi (productId par commande)
+      // Une commande par article (chaque boutique est celle d'un peintre).
       for (const item of items) {
-        const res = await ShopOrdersService.placeOrder(item.artistId, {
+        const order = await ShopOrdersService.placeOrder(item.artistId, {
           productId: item.id,
           quantity: item.quantity,
-          shippingAddress: shippingAddress,
+          shippingAddress: shippingAddress.trim(),
         });
-        if (res.id) ids.push(res.id);
+        // L'article commande quitte le panier : une nouvelle tentative ne le commande pas deux fois.
+        removeItem(item.id);
+        const outcome = await payOrder(order.id!, phoneNumber.trim());
+        done.push({ id: order.id!, title: `${item.quantity} × ${item.title}`, amount: order.totalAmount ?? item.price * item.quantity, outcome });
       }
-
-      setOrderIds(ids);
-      setCompleted(true);
-      clearCart();
-      toast.success(t("successToast"));
     } catch (err) {
-      toast.error(err, t("errorToast"));
+      const message = (err as { body?: { message?: string } }).body?.message;
+      toast.error(message || t("errorToast"));
     } finally {
       setLoading(false);
+      if (done.length > 0) {
+        setOrders(done);
+        setCompleted(true);
+      }
     }
   };
 
@@ -78,11 +91,22 @@ export default function CheckoutPage() {
         </div>
         <h1 className="font-serif text-5xl md:text-7xl mb-6 tracking-tighter italic">{t("successTitle")}</h1>
         <p className="text-foreground/50 max-w-lg mb-12 font-light text-xl leading-relaxed">
-          {t("successDescription")}
+          {orders.every((o) => o.outcome.paid) ? "Vos paiements sont confirmés." : "Certaines commandes restent à payer depuis « Mes achats »."}
         </p>
+        <ul className="mb-10 w-full max-w-lg space-y-2 text-left">
+          {orders.map((order) => (
+            <li key={order.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-foreground/10 px-4 py-3 text-sm">
+              <span>{order.title}</span>
+              <span className="font-black text-accent">{formatPrice(order.amount)}</span>
+              <span className={order.outcome.paid ? "text-green-600" : "text-amber-600"}>
+                {order.outcome.paid ? "Payée" : order.outcome.message}
+              </span>
+            </li>
+          ))}
+        </ul>
         <div className="flex flex-wrap justify-center gap-6">
            <Link 
-            href="/artdashboard" 
+            href="/amadashboard" 
             className="px-10 py-4 border border-foreground/10 rounded-2xl text-[10px] font-black uppercase tracking-[0.3em] hover:bg-foreground/5 transition-all"
           >
             {t("trackPurchases")}

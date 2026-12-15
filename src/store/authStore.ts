@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { useCartStore } from '@/store/cartStore';
 import { persist } from 'zustand/middleware';
 import type { AuthResponse } from '@/lib/models/AuthResponse';
 import { AuthenticationService } from '@/lib/services/AuthenticationService';
@@ -291,6 +292,8 @@ export const useAuthStore = create<AuthState>()(
                 }
 
                 clearLegacyTenantStorage();
+                // Le panier appartient a la session : le suivant ne doit pas en heriter.
+                useCartStore.getState().clearCart();
 
                 // Supprimer tous les cookies sauf NEXT_LOCALE pour garder la langue
                 if (typeof document !== 'undefined') {
@@ -321,7 +324,9 @@ export const useAuthStore = create<AuthState>()(
 
                 // Rediriger physiquement pour forcer le nettoyage du cache React Query et des états en mémoire
                 if (typeof window !== 'undefined') {
-                    const loginPath = role === 'ROLE_ADMIN' ? '/admin/login' : '/login';
+                    // L'administrateur quitte la zone d'administration : retour a l'accueil du site,
+                    // pas a la page de connexion admin.
+                    const loginPath = role === 'ROLE_ADMIN' ? '' : '/login';
                     const pathSegments = window.location.pathname.split('/');
                     const potentialLocale = pathSegments[1];
                     const locales = ['fr', 'en', 'de'];

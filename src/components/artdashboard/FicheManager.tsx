@@ -1,12 +1,13 @@
 'use client'
 
+import { BASE_PIGMENTS } from '@/components/atelier/ColorMixer'
 import VisitorQuestions from './VisitorQuestions'
 import { useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { Archive, ChevronDown, Edit3, Plus, RotateCcw, Trash2, Undo2 } from 'lucide-react'
 import ConfirmModal from '@/components/ui/ConfirmModal'
 import { artistKnowledgeApi } from '@/lib/atelier/api/artistApi'
-import type { KnowledgeContentStatus, KnowledgeLevel, KnowledgeSheet } from '@/lib/atelier/api/types'
+import type { KnowledgeContentStatus, KnowledgeLevel, KnowledgeSheet, ExerciseInput, ExerciseKind } from '@/lib/atelier/api/types'
 import { apiErrorMessage, useMySheets, useSaveSheet, useSheetAction } from '@/lib/atelier/artistHooks'
 import { useCategories } from '@/lib/atelier/hooks'
 
@@ -21,7 +22,12 @@ type FicheForm = {
   sectionTitle: string
   sectionBody: string
   tags: string
+  exercise: ExerciseForm
 }
+
+type ExerciseForm = { kind: ExerciseKind; title: string; steps: string; colors: string[]; minItems: number }
+
+const emptyExercise = (): ExerciseForm => ({ kind: 'DRAWING', title: '', steps: '', colors: [], minItems: 3 })
 
 const LEVELS: Exclude<KnowledgeLevel, 'ALL_LEVELS'>[] = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED']
 
@@ -52,6 +58,7 @@ const emptyForm = (categoryId: string): FicheForm => ({
   sectionTitle: '',
   sectionBody: '',
   tags: '',
+  exercise: emptyExercise(),
 })
 
 function sheetToForm(sheet: KnowledgeSheet): FicheForm {
@@ -67,6 +74,10 @@ function sheetToForm(sheet: KnowledgeSheet): FicheForm {
     sectionTitle: section?.title ?? '',
     sectionBody: section?.paragraphs.join('\n\n') ?? '',
     tags: (sheet.tags ?? []).map((tag) => tag.name).join(', '),
+    exercise: sheet.exercise
+      ? { kind: sheet.exercise.kind, title: sheet.exercise.title, steps: sheet.exercise.instructions,
+          colors: sheet.exercise.colors, minItems: sheet.exercise.minItems || 3 }
+      : emptyExercise(),
   }
 }
 
@@ -90,7 +101,44 @@ function formToRequest(form: FicheForm) {
     categoryId: form.categoryId,
     tags: form.tags.split(',').map((tag) => tag.trim()).filter(Boolean),
     sections,
+    exercise: exerciseToInput(form.exercise),
   }
+}
+
+/** Devoir saisi, ou rien tant qu'il est vide (un brouillon peut s'en passer). */
+function exerciseToInput(exercise: ExerciseForm): ExerciseInput | undefined {
+  if (!exercise.title.trim() && !exercise.steps.trim()) return undefined
+  return {
+    kind: exercise.kind,
+    title: exercise.title.trim(),
+    instructions: exercise.steps.split('\n').map((line) => line.trim()).filter(Boolean).join('\n'),
+    colors: exercise.colors,
+    minItems: exercise.kind === 'LINE' ? exercise.minItems : 0,
+  }
+}
+
+const MAX_EXERCISE_STEPS = 4
+
+/** Cles des champs du formulaire encore vides ou invalides : la fiche n'est creee que lorsqu'il n'y en a plus. */
+function missingFields(form: FicheForm): string[] {
+  const { exercise } = form
+  const steps = exercise.steps.split('\n').map((line) => line.trim()).filter(Boolean)
+  const minutes = parseInt(form.duration, 10)
+  const checks: [string, boolean][] = [
+    ['fieldTitle', !!form.title.trim()],
+    ['fieldQuestion', !!form.question.trim()],
+    ['fieldCategory', !!form.categoryId],
+    ['fieldTool', !!form.tool.trim()],
+    ['fieldDuration', Number.isFinite(minutes) && minutes > 0 && minutes <= 600],
+    ['fieldSummary', !!form.summary.trim()],
+    ['fieldSectionTitle', !!form.sectionTitle.trim()],
+    ['fieldContent', !!form.sectionBody.trim()],
+    ['fieldTags', form.tags.split(',').some((tag) => tag.trim())],
+    ['exerciseTitle', !!exercise.title.trim()],
+    ['exerciseSteps', steps.length >= 1 && steps.length <= MAX_EXERCISE_STEPS],
+    [exercise.kind === 'MIX' ? 'exerciseColorsMix' : 'exerciseColors', exercise.colors.length >= (exercise.kind === 'MIX' ? 2 : 1)],
+  ]
+  return checks.filter(([, ok]) => !ok).map(([key]) => key)
 }
 
 function Field({ label, className = '', children }: { label: string; className?: string; children: ReactNode }) {
@@ -157,22 +205,29 @@ export default function FicheManager() {
     }
   }
 
-  function setField(field: keyof FicheForm, value: string) {
+  function setExercise(patch: Partial<ExerciseForm>) {
+    setForm((current) => ({ ...current, exercise: { ...current.exercise, ...patch } }))
+  }
+
+  /** Coche ou decoche une couleur a partir de l'etat le plus recent (clics rapproches). */
+  function toggleColor(name: string) {
+    setForm((current) => {
+      const colors = current.exercise.colors
+      return { ...current, exercise: { ...current.exercise, colors: colors.includes(name) ? colors.filter((c) => c !== name) : [...colors, name] } }
+    })
+  }
+
+  function setField(field: Exclude<keyof FicheForm, 'exercise'>, value: string) {
     setForm((current) => ({ ...current, [field]: value }))
   }
 
+  const missing = missingFields(form)
+  const missingLabels = missing.map((key) => t(`form.${key}`)).join(', ')
+
   async function save(submit: boolean) {
-    if (!form.title.trim() || !form.question.trim()) {
-      setError(t('form.requiredTitleQuestion'))
-      return
-    }
-    if (!form.categoryId) {
-      setError(t('form.requiredCategory'))
-      return
-    }
-    // Regle du backend : au moins un tag pour soumettre (message traduit cote client).
-    if (submit && !form.tags.split(',').some((tag) => tag.trim())) {
-      setError(t('form.requiredTag'))
+    // Aucune fiche, meme en brouillon, tant que tous les champs ne sont pas remplis.
+    if (missing.length > 0) {
+      setError(t('form.missingFields', { fields: missingLabels }))
       return
     }
     try {
@@ -283,6 +338,7 @@ export default function FicheManager() {
             )}
 
             {error && <p className="mb-4 rounded-lg bg-red-500/10 text-red-500 px-4 py-3 text-sm">{error}</p>}
+            <p className="mb-4 text-xs text-foreground/55">{t('form.allRequired')}</p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Field label={t('form.fieldTitle')} className="md:col-span-2">
@@ -321,12 +377,59 @@ export default function FicheManager() {
               <Field label={t('form.fieldContent')} className="md:col-span-2">
                 <textarea rows={8} value={form.sectionBody} onChange={(e) => setField('sectionBody', e.target.value)} className={`${FIELD} resize-y`} />
               </Field>
+
+              <fieldset className="md:col-span-2 space-y-4 rounded-2xl border border-accent/30 bg-accent/5 p-5">
+                <legend className="px-2 text-xs font-bold uppercase tracking-widest text-accent">{t('form.exerciseSection')}</legend>
+                <p className="text-xs text-foreground/60">{t('form.exerciseHint')}</p>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <Field label={t('form.exerciseKind')}>
+                    <Select value={form.exercise.kind} onChange={(value) => setExercise({ kind: value as ExerciseKind })}>
+                      <option value="DRAWING">{t('form.kindDRAWING')}</option>
+                      <option value="LINE">{t('form.kindLINE')}</option>
+                      <option value="MIX">{t('form.kindMIX')}</option>
+                    </Select>
+                  </Field>
+                  <Field label={t('form.exerciseTitle')}>
+                    <input maxLength={80} value={form.exercise.title} onChange={(e) => setExercise({ title: e.target.value })} className={FIELD} />
+                  </Field>
+                  <Field label={t('form.exerciseSteps')} className="md:col-span-2">
+                    <textarea rows={3} value={form.exercise.steps} onChange={(e) => setExercise({ steps: e.target.value })} className={`${FIELD} resize-y`} />
+                  </Field>
+                  {form.exercise.kind === 'LINE' && (
+                    <Field label={t('form.exerciseTraits')}>
+                      <input type="number" min={1} max={10} value={form.exercise.minItems}
+                        onChange={(e) => setExercise({ minItems: Number(e.target.value) || 1 })} className={FIELD} />
+                    </Field>
+                  )}
+                  <div className="md:col-span-2 space-y-2">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-foreground/50">
+                      {form.exercise.kind === 'MIX' ? t('form.exerciseColorsMix') : t('form.exerciseColors')}
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {BASE_PIGMENTS.map((pigment) => {
+                        const on = form.exercise.colors.includes(pigment.name)
+                        return (
+                          <button key={pigment.name} type="button" aria-pressed={on}
+                            onClick={() => toggleColor(pigment.name)}
+                            className={`flex items-center gap-1.5 rounded-full border py-1 pl-1 pr-3 text-xs ${on ? 'border-accent bg-background font-bold' : 'border-foreground/15 opacity-70'}`}>
+                            <span className="h-5 w-5 rounded-full border border-black/25" style={{ backgroundColor: pigment.color }} />
+                            {pigment.name}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </fieldset>
             </div>
 
-            <div className="flex justify-end gap-3 mt-6">
+            {missing.length > 0 && (
+              <p className="mt-6 text-right text-xs text-amber-600 dark:text-amber-400">{t('form.missingFields', { fields: missingLabels })}</p>
+            )}
+            <div className={`flex justify-end gap-3 ${missing.length > 0 ? 'mt-2' : 'mt-6'}`}>
               <button onClick={() => setIsFormOpen(false)} className="px-4 py-2.5 rounded-full text-xs font-bold border border-foreground/10">{t('form.cancel')}</button>
-              <button disabled={saveSheet.isPending} onClick={() => save(false)} className="px-4 py-2.5 rounded-full text-xs font-bold border border-foreground/10 disabled:opacity-60">{t('form.draft')}</button>
-              <button disabled={saveSheet.isPending} onClick={() => save(true)} className="px-5 py-2.5 rounded-full text-xs font-bold bg-accent text-white disabled:opacity-60">{saveSheet.isPending ? t('form.sending') : t('form.submit')}</button>
+              <button disabled={saveSheet.isPending || missing.length > 0} onClick={() => save(false)} className="px-4 py-2.5 rounded-full text-xs font-bold border border-foreground/10 disabled:opacity-40 disabled:cursor-not-allowed">{t('form.draft')}</button>
+              <button disabled={saveSheet.isPending || missing.length > 0} onClick={() => save(true)} className="px-5 py-2.5 rounded-full text-xs font-bold bg-accent text-white disabled:opacity-40 disabled:cursor-not-allowed">{saveSheet.isPending ? t('form.sending') : t('form.submit')}</button>
             </div>
           </div>
         </div>

@@ -16,6 +16,14 @@ export interface PendingArtist {
     createdAt: string;
 }
 
+export interface RegisteredArtist {
+    id: string;
+    name: string;
+    slug: string;
+    email: string;
+    status: string;
+}
+
 export interface ApproveArtistRequest {
     bootstrapMfaCode?: string | null;
     kernelActorId?: string | null;

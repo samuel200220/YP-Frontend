@@ -1,12 +1,14 @@
 'use client'
 
+import LikeButton from '@/components/shop/LikeButton'
+import AddToCartButton from '@/components/shop/AddToCartButton'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ArtworksService } from '@/lib/services/ArtworksService'
 import { useParams, useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { Skeleton } from '@/components/ui/Skeleton'
-import { ChevronLeft, Heart, Share2 } from 'lucide-react'
+import { ChevronLeft, Share2 } from 'lucide-react'
 import Link from 'next/link'
 import { formatPrice } from '@/lib/utils'
 
@@ -27,7 +29,7 @@ export default function ArtworkDetailPage() {
   const { data: products } = useQuery({
     queryKey: ['artist-products', slug],
     queryFn: () => ShopOrdersService.getProductsByArtist(slug),
-    enabled: !!slug && artwork?.status === 'ON_SALE'
+    enabled: !!slug && !!artwork
   })
 
   const associatedProduct = products?.find(p => p.artworkId === id)
@@ -174,9 +176,8 @@ export default function ArtworkDetailPage() {
                  </span>
               </div>
               <div className="flex gap-2 sm:gap-4 shrink-0">
-                 <button className="w-11 h-11 sm:w-14 sm:h-14 rounded-full border border-foreground/10 flex items-center justify-center hover:bg-accent hover:border-accent hover:text-white transition-all">
-                    <Heart className="w-5 h-5 sm:w-6 sm:h-6" />
-                 </button>
+                 <LikeButton artistId={artwork.artistId!} artworkId={artwork.id!} count={artwork.likeCount || 0}
+                    className="h-11 sm:h-14 rounded-full border border-foreground/10 px-4 justify-center" />
                  <button className="w-11 h-11 sm:w-14 sm:h-14 rounded-full border border-foreground/10 flex items-center justify-center hover:bg-accent hover:border-accent hover:text-white transition-all">
                     <Share2 className="w-5 h-5 sm:w-6 sm:h-6" />
                  </button>
@@ -198,12 +199,11 @@ export default function ArtworkDetailPage() {
                </div>
             </div>
 
-            <button 
-              disabled={artwork.status !== 'ON_SALE' || (associatedProduct?.stockQuantity === 0)}
-              className="w-full bg-foreground text-background py-6 text-xs uppercase tracking-[0.5em] font-bold hover:bg-accent transition-all disabled:opacity-30 disabled:cursor-not-allowed shadow-xl"
-            >
-              {associatedProduct?.stockQuantity === 0 ? 'En rupture de stock' : artwork.status === 'ON_SALE' ? 'Initialiser l\'acquisition' : 'Indisponible'}
-            </button>
+            {associatedProduct ? (
+              <AddToCartButton product={associatedProduct} imageUrl={artwork.imageUrls?.[0]} artistName={artwork.artistName} className="py-6" />
+            ) : (
+              <p className="text-center text-xs uppercase tracking-widest text-foreground/40">Cette œuvre n’est pas proposée à la vente.</p>
+            )}
           </div>
 
         </div>
