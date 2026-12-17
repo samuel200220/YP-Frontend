@@ -81,6 +81,7 @@ export default function ShopArticleCard({ product, artist, artwork, hideArtistHe
                   price: product.price || 0,
                   imageUrl: imageUrl,
                   artistId: product.artistId!,
+                  artistSlug: artist?.slug || artist?.username,
                   artistName: artist?.name || 'Artiste Yow'
                 });
                 toast.success(`${product.name} ajouté au panier`);

@@ -205,7 +205,7 @@ export const useAuthStore = create<AuthState>()(
                             case 'PENDING_EMAIL':
                                 pendingReason = 'EMAIL_NOT_VERIFIED';
                                 nextAction = 'VERIFY_EMAIL';
-                                kernelVerificationUrl = 'https://kernel-core.yowyob.com';
+                                kernelVerificationUrl = 'https://kernel-core-dev.yowyob.com';
                                 break;
                             case 'EMAIL_VERIFIED':
                                 pendingReason = 'BUSINESS_ACTOR_NOT_SUBMITTED';

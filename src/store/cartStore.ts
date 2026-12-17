@@ -8,6 +8,7 @@ export interface CartItem {
     price: number;
     imageUrl: string;
     artistId: string;
+    artistSlug?: string;
     artistName: string;
     quantity: number;
 }

@@ -1,11 +1,11 @@
 // components/events/TicketReservation.tsx
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import { reserveTicket } from '@/lib/api/events';
-import { PaymentsService } from '@/lib/services/PaymentsService';
+import { monitorYowyobCheckout, openYowyobCheckoutPopup } from '@/lib/yowyobCheckout';
 import type { Event } from '@/lib/types/event';
 
 interface TicketReservationProps {
@@ -20,78 +20,30 @@ export function TicketReservation({ event, artistSlug, onSuccess }: TicketReserv
     const [loading, setLoading] = useState(false);
     const [email, setEmail] = useState(user?.email || '');
     const [name, setName] = useState(user ? (user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : (user.artistName || user.firstName || user.email?.split('@')[0] || '')) : '');
-    const [phoneNumber, setPhoneNumber] = useState('');
     const [error, setError] = useState('');
     const [paymentProcessing, setPaymentProcessing] = useState(false);
+    const stopMonitorRef = useRef<(() => void) | null>(null);
+
+    useEffect(() => {
+        return () => {
+            stopMonitorRef.current?.();
+        };
+    }, []);
 
     const isSoldOut = event.status === 'FULL' || (event.maxAttendees
         ? event.currentAttendees >= event.maxAttendees
         : false);
 
-    /**
-     * Interroge le backend (qui rafraîchit auprès du Kernel) jusqu'à ce que le
-     * paiement soit confirmé, puis redirige vers le billet. Le paiement lui-même
-     * se déroule dans la fenêtre `paymentWindow` (page hébergée MyCoolPay).
-     */
-    const pollPaymentStatus = (reservationId: string, paymentWindow: Window | null) => {
-        setPaymentProcessing(true);
-        let attempts = 0;
-        const maxAttempts = 100; // ~5 min à 3 s
-
-        const timer = setInterval(async () => {
-            attempts += 1;
-
-            // Le payeur a fermé la fenêtre sans finir : on arrête d'attendre.
-            if (paymentWindow && paymentWindow.closed && attempts > 2) {
-                clearInterval(timer);
-                setPaymentProcessing(false);
-                setLoading(false);
-                setError("Fenêtre de paiement fermée. Si vous avez déjà payé, votre billet sera validé sous peu.");
-                return;
-            }
-
-            try {
-                const res = await PaymentsService.getPaymentStatus(reservationId);
-                if (res.status === 'SUCCEEDED') {
-                    clearInterval(timer);
-                    try { paymentWindow?.close(); } catch { /* ignore */ }
-                    if (onSuccess) onSuccess();
-                    router.push(`/tickets/${reservationId}`);
-                    return;
-                }
-                if (res.status === 'FAILED') {
-                    clearInterval(timer);
-                    try { paymentWindow?.close(); } catch { /* ignore */ }
-                    setPaymentProcessing(false);
-                    setLoading(false);
-                    setError("Le paiement a échoué ou a été annulé. Aucun montant n'a été débité.");
-                    return;
-                }
-            } catch {
-                // Erreur réseau ponctuelle : on continue de poller.
-            }
-
-            if (attempts >= maxAttempts) {
-                clearInterval(timer);
-                setPaymentProcessing(false);
-                setLoading(false);
-                setError("Délai de confirmation dépassé. Si vous avez payé, votre billet sera validé sous peu (consultez « Mes billets »).");
-            }
-        }, 3000);
-    };
-
     const handleReservation = async () => {
-        if (!name || !email || (event.eventType === 'PAID' && !phoneNumber)) {
+        if (!name || !email) {
             setError('Veuillez remplir tous les champs obligatoires');
             return;
         }
 
-        // Pour un événement payant, on ouvre la fenêtre de paiement SYNCHRONEMENT
-        // (dans le handler du clic) afin d'éviter le blocage des popups : les
-        // navigateurs bloquent window.open appelé après un await.
+        // Ouverture synchrone de la popup YowYob Payment (anti-popup-blocker).
         let paymentWindow: Window | null = null;
         if (event.eventType === 'PAID') {
-            paymentWindow = window.open('', 'yowpainter_payment', 'width=480,height=760');
+            paymentWindow = openYowyobCheckoutPopup();
         }
 
         setLoading(true);
@@ -102,11 +54,10 @@ export function TicketReservation({ event, artistSlug, onSuccess }: TicketReserv
             const reservation = await reserveTicket(event.id, {
                 userName: name,
                 userEmail: email,
-                phoneNumber: phoneNumber || undefined,
                 artistSlug: artistSlug,
+                isPaid: event.eventType === 'PAID',
             });
 
-            // Sauvegarder le billet enrichi avec les infos saisies (car le backend ne renvoie pas tjs l'email/nom dans la réponse initiale)
             const enrichedTicket = {
                 ...reservation,
                 userName: name,
@@ -116,40 +67,47 @@ export function TicketReservation({ event, artistSlug, onSuccess }: TicketReserv
             };
             localStorage.setItem(`ticket_${reservation.id}`, JSON.stringify(enrichedTicket));
 
-            // Événement payant : le paiement Mobile Money se finalise sur la page
-            // hébergée du PSP. Le backend renvoie une redirectUrl (MyCoolPay) qu'il
-            // faut charger dans la fenêtre de paiement, puis on POLL le statut pour
-            // rediriger vers le billet dès que le Kernel confirme l'encaissement
-            // (c'est aussi ce qui crédite le portefeuille de l'artiste).
             if (event.eventType === 'PAID') {
-                const redirectUrl = (reservation as { checkout?: { redirectUrl?: string } })?.checkout?.redirectUrl;
-                if (redirectUrl) {
-                    if (paymentWindow) {
-                        paymentWindow.location.href = redirectUrl;
-                    } else {
-                        // Popup bloqué : repli sur la fenêtre courante. Au retour,
-                        // la page /payment/return vérifiera le statut.
-                        window.location.href = redirectUrl;
-                        return;
-                    }
-                    pollPaymentStatus(reservation.id, paymentWindow);
+                const checkout = (reservation as { checkout?: { checkoutUrl?: string; redirectUrl?: string; sessionId?: string; checkoutSessionId?: string } })?.checkout;
+                const checkoutUrl = checkout?.checkoutUrl || checkout?.redirectUrl;
+                if (checkoutUrl) {
+                    stopMonitorRef.current = monitorYowyobCheckout({
+                        referenceId: reservation.id,
+                        sessionId: checkout?.sessionId || checkout?.checkoutSessionId,
+                        checkoutUrl,
+                        popup: paymentWindow,
+                        onPaid: () => {
+                            if (onSuccess) onSuccess();
+                            router.push(`/tickets/${reservation.id}`);
+                        },
+                        onFailed: () => {
+                            setPaymentProcessing(false);
+                            setLoading(false);
+                            setError("Le paiement a échoué ou a été annulé. Aucun montant n'a été débité.");
+                        },
+                        onClosed: () => {
+                            setPaymentProcessing(false);
+                            setLoading(false);
+                            setError("Fenêtre YowYob Payment fermée. Si vous avez déjà payé, votre billet sera validé sous peu.");
+                        },
+                        onTimeout: () => {
+                            setPaymentProcessing(false);
+                            setLoading(false);
+                            setError("Session expirée. Si vous avez payé, consultez « Mes billets ».");
+                        },
+                    });
                     return;
                 }
-                // Pas de redirectUrl → le PSP a refusé d'initier l'encaissement
-                // (montant trop bas ou numéro Mobile Money invalide).
                 try { paymentWindow?.close(); } catch { /* ignore */ }
-                setError("Le paiement n'a pas pu être initié. Vérifiez votre numéro Mobile Money (MTN/Orange) et un montant d'au moins 100 FCFA.");
+                setError("Impossible d'initier la session YowYob Payment.");
                 setLoading(false);
                 setPaymentProcessing(false);
                 return;
             }
 
             if (onSuccess) onSuccess();
-
-            // Événement gratuit → billet immédiat.
             router.push(`/tickets/${reservation.id}`);
             setLoading(false);
-
         } catch (err: any) {
             try { paymentWindow?.close(); } catch { /* ignore */ }
             setError(err.message || 'Erreur lors de la réservation');
@@ -193,9 +151,11 @@ export function TicketReservation({ event, artistSlug, onSuccess }: TicketReserv
             {event.eventType === 'PAID' && (
                 <div className="mb-8 p-6 bg-accent/10 rounded-[2rem] border border-accent/20">
                     <p className="text-4xl font-black text-accent tracking-tighter">
-                        {event.price?.toLocaleString()} <span className="text-sm font-normal opacity-60">CFA</span>
+                        {event.price?.toLocaleString()} <span className="text-sm font-normal opacity-60">XAF</span>
                     </p>
-                    <p className="text-[10px] uppercase tracking-widest text-accent/60 mt-1 font-bold">Tarif unique</p>
+                    <p className="text-[10px] uppercase tracking-widest text-accent/60 mt-1 font-bold">
+                        Paiement via portefeuille YowYob Payment
+                    </p>
                 </div>
             )}
 
@@ -224,21 +184,6 @@ export function TicketReservation({ event, artistSlug, onSuccess }: TicketReserv
                     />
                 </div>
 
-                {event.eventType === 'PAID' && (
-                    <div>
-                        <label className="block text-[10px] uppercase tracking-widest font-bold text-foreground/40 mb-2 ml-4">NUMÉRO MOBILE MONEY</label>
-                        <input
-                            type="tel"
-                            value={phoneNumber}
-                            onChange={(e) => setPhoneNumber(e.target.value)}
-                            disabled={loading || paymentProcessing}
-                            className="w-full px-6 py-4 bg-white/50 dark:bg-white/5 border border-foreground/5 dark:border-white/10 rounded-2xl focus:outline-none focus:border-accent/40 focus:bg-white dark:focus:bg-white/10 transition-all text-sm font-medium disabled:opacity-50"
-                            placeholder="6xx xxx xxx"
-                        />
-                        <p className="text-[9px] text-foreground/40 mt-2 ml-4 italic">Un prompt de validation apparaîtra sur votre téléphone</p>
-                    </div>
-                )}
-
                 {error && (
                     <div className="px-4 py-3 bg-red-50 dark:bg-red-900/10 text-red-500 text-[10px] font-bold uppercase tracking-widest rounded-xl border border-red-100 dark:border-red-900/20">
                         {error}
@@ -253,7 +198,7 @@ export function TicketReservation({ event, artistSlug, onSuccess }: TicketReserv
                     {paymentProcessing ? (
                         <span className="flex items-center justify-center gap-3">
                             <span className="w-4 h-4 border-2 border-background/30 border-t-background rounded-full animate-spin" />
-                            Validation USSD en cours...
+                            Validation sur YowYob Payment...
                         </span>
                     ) : loading ? (
                         <span className="flex items-center justify-center gap-3">
@@ -261,25 +206,24 @@ export function TicketReservation({ event, artistSlug, onSuccess }: TicketReserv
                             Traitement...
                         </span>
                     ) : (
-                        event.eventType === 'FREE' ? 'Confirmer la réservation' : 'Payer et réserver'
+                        event.eventType === 'FREE' ? 'Confirmer la réservation' : 'Payer avec YowYob Payment'
                     )}
                 </button>
             </div>
 
-            {/* PAYMENT PROCESSING OVERLAY */}
             {paymentProcessing && (
                 <div className="absolute inset-0 z-50 bg-white/60 dark:bg-black/80 backdrop-blur-md flex flex-col items-center justify-center p-8 text-center animate-in fade-in duration-500 rounded-[2.5rem]">
                     <div className="relative w-20 h-20 mb-6">
                         <div className="absolute inset-0 border-4 border-accent/10 rounded-full"></div>
                         <div className="absolute inset-0 border-4 border-accent border-t-transparent rounded-full animate-spin"></div>
                     </div>
-                    <p className="font-serif text-xl italic text-foreground/80 mb-2">Sécurisation du paiement</p>
+                    <p className="font-serif text-xl italic text-foreground/80 mb-2">Règlement sur YowYob Payment</p>
                     <p className="text-[10px] uppercase tracking-[0.4em] text-accent font-black animate-pulse">Ne pas fermer cette fenêtre</p>
                 </div>
             )}
 
             <p className="text-[10px] text-foreground/30 text-center mt-8 italic">
-                Un billet sécurisé vous sera transmis instantanément
+                Un billet sécurisé vous sera transmis instantanément après validation
             </p>
         </div>
     );
