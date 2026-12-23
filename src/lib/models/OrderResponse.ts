@@ -7,6 +7,10 @@ export type OrderResponse = {
     id?: string;
     buyerId?: string;
     buyerName?: string;
+    artistId?: string;
+    artistSlug?: string;
+    artistName?: string;
+    organizationId?: string;
     status?: OrderResponse.status;
     totalAmount?: number;
     shippingAddress?: string;
@@ -24,4 +28,3 @@ export namespace OrderResponse {
         REFUNDED = 'REFUNDED',
     }
 }
-

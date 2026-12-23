@@ -1,15 +1,11 @@
 'use client'
-import LikeButton from '@/components/shop/LikeButton'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Work, Article } from './types'
-import { ArtworksService } from '@/lib/services/ArtworksService'
-import { toast } from '@/lib/toast'
-import { useQueryClient } from '@tanstack/react-query'
-import { Loader2, Edit2, ShoppingBag, MessageSquare, Trash2, X } from 'lucide-react'
+import { Edit2, ShoppingBag, Trash2, X } from 'lucide-react'
 import Image from 'next/image'
 import { useAuthStore } from '@/store/authStore'
-import { useQuery } from '@tanstack/react-query'
+import ArtworkCommentsPanel from '@/components/artwork/ArtworkCommentsPanel'
 
 type Item = Work | Article
 type Comment = { name: string; initials: string; text: string; time: string }
@@ -27,11 +23,9 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
   const [mounted, setMounted] = useState(false)
   const [idx, setIdx]         = useState(initialIndex)
   const [currentImgIdx, setCurrentImgIdx] = useState(0)
-  const [input, setInput]     = useState('')
   const bodyRef               = useRef<HTMLDivElement>(null)
   const touchX                = useRef(0)
   const touchY                = useRef(0)
-  const queryClient           = useQueryClient()
   const { user }              = useAuthStore()
 
   const item                  = dataset[idx] as any
@@ -41,13 +35,6 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
   ];
 
   const currentMedia = mediaItems[currentImgIdx];
-
-  // Fetch real comments
-  const { data: realComments, isLoading: isCommentsLoading } = useQuery({
-    queryKey: ['artwork-comments', item.id],
-    queryFn: () => ArtworksService.getComments(user?.slug || '', item.id),
-    enabled: !!user?.slug && !!item.id,
-  })
 
   const displayName = user?.artistName || `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'Artiste'
 
@@ -60,8 +47,20 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
   useEffect(() => {
     const fn = (e: KeyboardEvent) => {
       if (e.key === 'Escape')     onClose()
-      if (e.key === 'ArrowLeft')  navigatePrimary(-1)
-      if (e.key === 'ArrowRight') navigatePrimary(1)
+      if (e.key === 'ArrowLeft') {
+        if (mediaItems.length > 1 && currentImgIdx > 0) {
+          setCurrentImgIdx(p => p - 1)
+        } else {
+          go(-1)
+        }
+      }
+      if (e.key === 'ArrowRight') {
+        if (mediaItems.length > 1 && currentImgIdx < mediaItems.length - 1) {
+          setCurrentImgIdx(p => p + 1)
+        } else {
+          go(1)
+        }
+      }
     }
     window.addEventListener('keydown', fn)
     return () => window.removeEventListener('keydown', fn)
@@ -81,40 +80,10 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
     if (n >= 0 && n < mediaItems.length) setCurrentImgIdx(n)
   }
 
-  /** Flèches principales : d'abord les médias de l'œuvre, puis l'œuvre suivante/précédente. */
-  const navigatePrimary = (dir: -1 | 1) => {
-    if (mediaItems.length > 1) {
-      const nextImg = currentImgIdx + dir
-      if (nextImg >= 0 && nextImg < mediaItems.length) {
-        setCurrentImgIdx(nextImg)
-        return
-      }
-    }
-    // Mode carousel (vue publique) : uniquement les médias de l'œuvre ouverte
-    if (mode === 'carousel') return
-    go(dir)
-  }
-
-  const canNavigatePrimary = (dir: -1 | 1) => {
-    if (mediaItems.length > 1) {
-      const nextImg = currentImgIdx + dir
-      return nextImg >= 0 && nextImg < mediaItems.length
-    }
-    if (mode === 'carousel') return false
-    return dir === -1 ? idx > 0 : idx < dataset.length - 1
-  }
-
-  const send = () => {
-    if (!input.trim()) return
-    // TODO: Implement ArtworksService.addComment mutation
-    toast.success("Commentaire envoyé (simulé)")
-    setInput('')
-  }
-
   const ArrowBtn = ({ dir }: { dir: -1 | 1 }) => (
     <button
-      onClick={() => navigatePrimary(dir)}
-      disabled={!canNavigatePrimary(dir)}
+      onClick={() => go(dir)}
+      disabled={dir === -1 ? idx === 0 : idx === dataset.length - 1}
       className="hidden md:flex items-center justify-center w-10 h-10 rounded-full bg-white border border-black/10 shadow-sm hover:bg-cream transition-colors disabled:opacity-0 shrink-0"
     >
       <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
@@ -150,14 +119,12 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
               const dy = e.changedTouches[0].clientY - touchY.current;
               
               if (Math.abs(dx) > 50) {
-                // Horizontal swipe -> médias de la même œuvre
+                // Horizontal swipe -> scroll media of the SAME artwork
                 if (mediaItems.length > 1) {
                   goImg(dx > 0 ? -1 : 1)
-                } else if (mode !== 'carousel') {
-                  go(dx > 0 ? -1 : 1)
                 }
-              } else if (Math.abs(dy) > 50 && mode !== 'carousel') {
-                // Vertical swipe -> autre œuvre (dashboard uniquement)
+              } else if (Math.abs(dy) > 50) {
+                // Vertical swipe -> change artwork
                 go(dy > 0 ? -1 : 1)
               }
             }}
@@ -211,14 +178,14 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
                     <button 
                       onClick={(e) => { e.stopPropagation(); goImg(-1); }}
                       disabled={currentImgIdx === 0}
-                      className={`absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white transition-all hover:bg-white/20 disabled:hidden z-30 ${mode === 'carousel' ? 'opacity-100' : 'opacity-0 group-hover/img:opacity-100'}`}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white opacity-0 group-hover/img:opacity-100 transition-all hover:bg-white/20 disabled:hidden z-30"
                     >
                       <svg viewBox="0 0 24 24" className="w-5 h-5"><polyline points="15 18 9 12 15 6" fill="none" stroke="currentColor" strokeWidth={2.5} /></svg>
                     </button>
                     <button 
                       onClick={(e) => { e.stopPropagation(); goImg(1); }}
                       disabled={currentImgIdx === mediaItems.length - 1}
-                      className={`absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white transition-all hover:bg-white/20 disabled:hidden z-30 ${mode === 'carousel' ? 'opacity-100' : 'opacity-0 group-hover/img:opacity-100'}`}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white opacity-0 group-hover/img:opacity-100 transition-all hover:bg-white/20 disabled:hidden z-30"
                     >
                       <svg viewBox="0 0 24 24" className="w-5 h-5"><polyline points="9 6 15 12 9 18" fill="none" stroke="currentColor" strokeWidth={2.5} /></svg>
                     </button>
@@ -288,36 +255,13 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
                 </div>
               </div>
               
-              <div className="border-t border-foreground/10"/>
-              
-              <div className="flex flex-col gap-5">
-                <h3 className="text-[10px] font-bold text-foreground/40 uppercase tracking-[0.2em]">Commentaires</h3>
-                {isCommentsLoading ? (
-                  <div className="flex justify-center py-4"><Loader2 className="w-5 h-5 animate-spin text-accent/30" /></div>
-                ) : realComments && realComments.length > 0 ? (
-                  realComments.map((c: any, i: number) => (
-                    <div key={i} className="flex gap-3">
-                      <div className="w-8 h-8 rounded-full bg-foreground/5 shrink-0 flex items-center justify-center text-[11px] font-semibold text-accent font-display overflow-hidden border border-foreground/10">
-                        {c.userProfilePictureUrl ? (
-                          <Image src={c.userProfilePictureUrl} alt="" width={32} height={32} className="object-cover" />
-                        ) : (
-                          (c.userFullName || 'A').charAt(0)
-                        )}
-                      </div>
-                      <div className="flex-1 bg-foreground/5 p-3 rounded-xl rounded-tl-sm">
-                        <div className="text-xs font-bold mb-1">{c.userFullName}</div>
-                        <div className="text-sm leading-relaxed text-foreground/80 font-light">{c.content}</div>
-                        <div className="text-[10px] text-foreground/40 mt-2 uppercase tracking-widest">{new Date(c.createdAt).toLocaleDateString()}</div>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <div className="flex flex-col items-center justify-center py-8 text-center opacity-40">
-                    <MessageSquare size={32} strokeWidth={1} className="mb-3" />
-                    <p className="text-sm italic font-light">Aucun commentaire pour le moment.</p>
-                  </div>
-                )}
-              </div>
+              {item.type !== 'Article' && item.id && (
+                <>
+                  <div className="border-t border-foreground/10"/>
+                  {/* Réactions + commentaires + réponses adossés au module ratings du kernel */}
+                  <ArtworkCommentsPanel artworkId={item.id} />
+                </>
+              )}
             </div>
 
             {/* ── Footer: Admin Actions (Artist Only) ── */}
@@ -366,41 +310,6 @@ export default function PostModal({ dataset, initialIndex, onClose, onEdit, onSe
                 </div>
               </div>
             )}
-
-            {/* likes / commentaires / partages — sous le scroll, toujours visible */}
-            <div className="flex items-center justify-between px-6 py-4 border-t border-foreground/10 shrink-0 bg-background">
-              <div className="flex items-center gap-6">
-                <LikeButton key={item.id} artistId={item.artistId || user?.id || ''} artworkId={item.id} count={item.likes || 0} />
-                <button className="flex items-center gap-2 text-sm font-medium text-foreground/60 hover:text-foreground transition-colors">
-                  <MessageSquare size={18} strokeWidth={1.8} />
-                  {item.comments}
-                </button>
-              </div>
-              <button className="flex items-center gap-2 text-sm font-medium text-foreground/60 hover:text-foreground transition-colors">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-                  <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-                </svg>
-                {item.shares}
-              </button>
-            </div>
-
-            {/* input commentaire — toujours visible */}
-            <div className="flex items-center gap-3 px-6 py-4 border-t border-foreground/10 shrink-0 bg-background">
-              <input
-                value={input}
-                onChange={e => setInput(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && send()}
-                placeholder="Ajouter un commentaire…"
-                className="flex-1 bg-foreground/5 border border-foreground/10 rounded-full px-5 py-3 text-sm outline-none focus:border-accent transition-colors"
-              />
-              <button onClick={send}
-                      className="w-11 h-11 rounded-full bg-ink text-white flex items-center justify-center shrink-0 hover:bg-accent transition-colors shadow-md">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
-                  <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
-                </svg>
-              </button>
-            </div>
 
           </div>
           )}

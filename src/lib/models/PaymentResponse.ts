@@ -4,12 +4,26 @@
 /* eslint-disable */
 export type PaymentResponse = {
     id?: string;
+    userId?: string;
+    payerEmail?: string;
     referenceId?: string;
     referenceType?: string;
     amount?: number;
     currency?: string;
     status?: PaymentResponse.status;
+    checkoutSessionId?: string;
+    kernelOrderId?: string;
+    provider?: string;
+    method?: string;
+    providerReference?: string;
+    checkoutUrl?: string;
+    redirectUrl?: string;
+    phoneNumber?: string;
+    tenantId?: string;
+    invoiceId?: string;
+    failureReason?: string;
     createdAt?: string;
+    updatedAt?: string;
 };
 export namespace PaymentResponse {
     export enum status {
@@ -19,4 +33,3 @@ export namespace PaymentResponse {
         REFUNDED = 'REFUNDED',
     }
 }
-

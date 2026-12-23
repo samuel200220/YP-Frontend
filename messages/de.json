@@ -39,9 +39,17 @@
     "becomeArtist": "Kuenstler werden",
     "archives": "Archive",
     "support": "Hilfe & Support",
-    "terms": "Bedingungen",
+    "terms": "Nutzungsbedingungen",
     "privacy": "Datenschutz",
-    "rights": "Art Without Walls."
+    "cookies": "Cookies & Werbung",
+    "rights": "Yowyob Inc. Ltd — YowPainter (A YOWYOB SYSTEM)"
+  },
+  "CookieConsent": {
+    "title": "Wir respektieren Ihre Privatsphäre",
+    "description": "Wir verwenden Cookies und ähnliche Technologien (localStorage), um Ihr Surfen zu sichern, Zielgruppen zu messen und Ihre Arbeit im Atelier zu speichern.",
+    "acceptAll": "Alle akzeptieren",
+    "acceptEssential": "Nur essenzielle",
+    "learnMore": "Mehr erfahren"
   },
   "Gallery": {
     "metadataTitle": "Oeffentliche Galerie",
@@ -867,5 +875,24 @@
       "sendText": "Antwort senden",
       "orSheet": "Oder mit einem Merkblatt antworten"
     }
+  },
+  "RateApp": {
+    "ctaTitle": "Gefällt Ihnen YowPainter?",
+    "ctaButton": "Bewertung abgeben",
+    "modalTitle": "YowPainter bewerten",
+    "modalSubtitle": "Ihr Feedback hilft uns, die Plattform zu verbessern.",
+    "scoreLabel": "Ihre Bewertung",
+    "feedbackLabel": "Ihre Bewertung (öffentlich geteilt)",
+    "feedbackPlaceholder": "Wie war Ihre Erfahrung?",
+    "submit": "Senden",
+    "submitting": "Senden…",
+    "successTitle": "Danke!",
+    "successMessage": "Ihre Bewertung wurde gespeichert.",
+    "errorMessage": "Bewertung konnte nicht gespeichert werden. Bitte erneut versuchen.",
+    "scoreRequired": "Bitte wählen Sie eine Bewertung.",
+    "loginRequired": "Melden Sie sich an, um eine Bewertung abzugeben.",
+    "login": "Anmelden",
+    "anonymous": "Benutzer",
+    "close": "Schließen"
   }
 }

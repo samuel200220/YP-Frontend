@@ -51,7 +51,7 @@ function RegisterSuccessContent() {
       <div className="flex flex-col gap-4">
         {(role === "ROLE_ARTIST" || role === "ARTIST") && (
           <a
-            href="https://kernel-core.yowyob.com"
+            href="https://kernel-core-dev.yowyob.com"
             target="_blank"
             rel="noopener noreferrer"
             className="w-full bg-accent text-white py-5 px-8 text-xs uppercase tracking-[0.4em] font-bold hover:bg-foreground hover:shadow-[0_20px_50px_rgba(var(--accent-rgb),0.3)] transition-all duration-500 shadow-xl group flex items-center justify-center gap-4 mb-2"

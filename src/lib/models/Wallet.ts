@@ -12,5 +12,5 @@ export type Wallet = {
     blockchainWalletId?: string;
     blockchainFingerprint?: string;
     blockchainPublicKey?: string;
+    kernelWalletId?: string;
 };
-

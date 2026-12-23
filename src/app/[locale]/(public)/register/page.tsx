@@ -57,6 +57,14 @@ export default function RegisterPage() {
     setLoading(true);
     setError(null);
 
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{10,}$/;
+    if (!passwordRegex.test(formData.password)) {
+      const pwdError = "Le mot de passe doit contenir au moins 10 caractères, 1 majuscule, 1 minuscule, 1 chiffre et 1 symbole.";
+      setError(pwdError);
+      setLoading(false);
+      return;
+    }
+
     try {
       let avatarUrl = "";
       if (avatar) {
@@ -284,6 +292,9 @@ export default function RegisterPage() {
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
+              <p className="text-[10px] text-foreground/40 px-4 pt-1">
+                Min. 10 caractères, 1 majuscule, 1 minuscule, 1 chiffre, 1 symbole.
+              </p>
             </div>
 
             <div className="pt-6 sm:pt-8">

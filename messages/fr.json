@@ -39,9 +39,17 @@
     "becomeArtist": "Devenir Artiste",
     "archives": "Archives",
     "support": "Aide & Support",
-    "terms": "Conditions",
-    "privacy": "Privacy",
-    "rights": "Art Without Walls."
+    "terms": "Conditions Générales",
+    "privacy": "Confidentialité & Données",
+    "cookies": "Cookies & Publicité",
+    "rights": "Yowyob Inc. Ltd — YowPainter (A YOWYOB SYSTEM)"
+  },
+  "CookieConsent": {
+    "title": "Respect de votre vie privée",
+    "description": "Nous utilisons des cookies et technologies similaires (localStorage) pour sécuriser votre navigation, mesurer l'audience et sauvegarder vos créations dans l'Atelier.",
+    "acceptAll": "Tout accepter",
+    "acceptEssential": "Essentiels uniquement",
+    "learnMore": "En savoir plus"
   },
   "Gallery": {
     "metadataTitle": "Galerie Publique",
@@ -867,5 +875,24 @@
       "sendText": "Envoyer la réponse",
       "orSheet": "Ou répondre avec une fiche"
     }
+  },
+  "RateApp": {
+    "ctaTitle": "Vous aimez YowPainter ?",
+    "ctaButton": "Donner mon avis",
+    "modalTitle": "Notez YowPainter",
+    "modalSubtitle": "Votre retour nous aide à améliorer la plateforme.",
+    "scoreLabel": "Votre note",
+    "feedbackLabel": "Votre avis (partagé publiquement)",
+    "feedbackPlaceholder": "Qu'avez-vous pensé de votre expérience ?",
+    "submit": "Envoyer",
+    "submitting": "Envoi…",
+    "successTitle": "Merci !",
+    "successMessage": "Votre avis a bien été enregistré.",
+    "errorMessage": "Impossible d'enregistrer votre avis. Réessayez.",
+    "scoreRequired": "Veuillez choisir une note.",
+    "loginRequired": "Connectez-vous pour laisser un avis.",
+    "login": "Se connecter",
+    "anonymous": "Utilisateur",
+    "close": "Fermer"
   }
 }
