@@ -85,3 +85,78 @@ Documentation agents du frontend
 ## Fichiers concernés
 - `.agents/README.md`
 - `.agents/frontend.md`
+
+# Audit du 2026-12-23 — smoke test du site
+
+## Agent
+Copilot SDK dans VS Code
+
+## Sujet
+Frontend — vérification locale du site après la fusion KSM
+
+## Tâches réalisées
+- Vérification dans le navigateur des pages d'accueil, atelier, galerie,
+  boutique, tableau de bord admin et modération.
+- Connexion locale avec le compte admin de démonstration et contrôle des
+  requêtes API.
+
+## Décisions et résultats
+- Les routes frontend testées répondent en HTTP 200.
+- Le backend initialement branché sur le port 8090 appartenait au dépôt voisin
+  `yow-painter/backend`, pas à `YP-backend`; les routes KSM attendues et les
+  témoignages publics y répondaient 404.
+- Après accord de l'utilisateur, ce backend a été arrêté pour tester `YP-backend`.
+  Celui-ci n'a pas démarré à cause de migrations Liquibase manquantes; le port
+  8090 est donc actuellement sans backend.
+
+## Validations effectuées
+- Connexion admin : `POST /api/auth/login` répond 200 sur l'ancien backend.
+- Les pages frontend testées répondent 200; le rendu de la modération avec
+  l'ancien backend échoue sur les routes KSM 404.
+- Le test complet backend a compilé après les correctifs, mais échoue avec
+  16 échecs et 4 erreurs sur 308 tests.
+
+## Points restant à traiter
+- Fournir ou restaurer les migrations Liquibase référencées mais absentes avant
+  de relancer le backend `YP-backend`.
+- Retester l'intégration frontend/backend lorsque le bon backend sera démarré.
+
+## Fichiers concernés
+- `.agents/frontend.md`
+
+# Audit du 2026-12-23 — reprise après restauration des migrations
+
+## Agent
+Copilot SDK dans VS Code
+
+## Sujet
+Frontend — smoke test avec le backend fusionné
+
+## Tâches réalisées
+- Création des migrations Liquibase manquantes après recherche dans l'historique
+  Git, puis démarrage de `YP-backend`.
+- Retest navigateur de l'accueil, de l'atelier et de la modération admin.
+
+## Décisions et résultats
+- Le frontend et le backend fusionné répondent maintenant sur leurs ports
+  respectifs. Les pages d'accueil, atelier, admin et modération sont en 200;
+  l'atelier affiche ses fiches et roadmaps.
+- La modération KSM et les témoignages restent indisponibles : les appels
+  atteignent le backend, mais le faux Kernel local retourne une ressource
+  introuvable (502).
+- La galerie et la boutique s'affichent, mais ne contiennent aucune œuvre ou
+  article dans les données locales actuelles.
+
+## Validations effectuées
+- Pages frontend testées : HTTP 200.
+- Backend `/api/public/health` : HTTP 200.
+- Routes admin KSM : mappées, mais réponses 502 du fait du Kernel stub.
+
+## Points restant à traiter
+- Ajouter les routes Kernel nécessaires au faux serveur local ou le remplacer
+  par un Kernel de test compatible.
+- Charger des données locales d'œuvres/articles si un parcours marchand doit
+  être testé.
+
+## Fichiers concernés
+- `.agents/frontend.md`

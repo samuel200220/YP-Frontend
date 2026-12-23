@@ -2,21 +2,27 @@
 
 ## Organisation des sujets
 
-Chaque dépôt étant spécialisé, tous les journaux restent directement dans
-`.agents/`. Ne pas créer de sous-dossiers `backend/` ou `frontend/` (ni de
-sous-dossiers par sujet). Utiliser un fichier plat par sujet, avec un nom court
-et explicite en `kebab-case` :
+Chaque dépôt étant spécialisé, les journaux sont classés par sujet, sans
+répertoire de premier niveau `backend/` ou `frontend/`. Un dossier de sujet et
+son fichier homonyme portent un nom court, stable et en `kebab-case`. Les
+sous-sujets peuvent être imbriqués selon la même règle :
 
 ```text
 .agents/
   README.md
-  gouvernance.md
-  accessibilite.md
+  agent-docs/
+    agent-docs.md
+  site-validation/
+    site-validation.md
+    kernel-integration/
+      kernel-integration.md
 ```
 
-Avant d'ajouter une entrée, rechercher le fichier du sujet concerné. Si une
-tâche couvre plusieurs sujets, la référencer dans chacun des journaux concernés
-sans recopier inutilement le même contenu.
+Les anciens journaux plats restent en place comme historique. Ajouter les
+nouvelles interventions dans le dossier du sujet concerné, sans déplacer ni
+réécrire les anciennes entrées. Si une tâche couvre plusieurs sujets, la
+référencer dans chacun des journaux concernés sans recopier inutilement le même
+contenu.
 
 ## Historique des interventions
 
@@ -35,7 +41,7 @@ conversation et contenir les sections suivantes :
 Nom ou identifiant de l'agent
 
 ## Sujet
-Nom et chemin du journal (`.agents/<sujet>.md`)
+Nom et chemin du journal (`.agents/<sujet>/<sujet>.md`)
 
 ## Tâches réalisées
 - ...
