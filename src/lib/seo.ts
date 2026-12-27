@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 /** URL publique du site (prod). Surchargée par NEXT_PUBLIC_APP_URL au déploiement. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || 'https://painter.yowyob.com').replace(/\/$/, '');
+export const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || 'https://painter-dev.yowyob.com').replace(/\/$/, '');
 export const SITE_NAME = 'YowPainter';
 
 export const LOCALES = ['fr', 'en', 'de'] as const;
