@@ -56,7 +56,9 @@ export class ShopOrdersService {
      */
     public static checkoutOrder(
         id: string,
-        phoneNumber: string,
+        phoneNumber?: string,
+        provider?: string,
+        method?: string,
     ): CancelablePromise<Record<string, string>> {
         return __request(OpenAPI, {
             method: 'POST',
@@ -66,6 +68,8 @@ export class ShopOrdersService {
             },
             query: {
                 'phoneNumber': phoneNumber,
+                'provider': provider,
+                'method': method,
             },
         });
     }

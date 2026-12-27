@@ -134,4 +134,38 @@ export class AdministrationService {
             },
         });
     }
+
+    public static getAllPlatformPayments(): CancelablePromise<Record<string, any>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/admin/payments',
+        });
+    }
+
+    public static getAllPlatformWallets(): CancelablePromise<Array<Record<string, any>>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/admin/payments/wallets',
+        });
+    }
+
+    public static getKernelPaymentOrders(limit: number = 50): CancelablePromise<Array<Record<string, any>>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/admin/payments/kernel-orders',
+            query: {
+                'limit': limit,
+            },
+        });
+    }
+
+    public static refreshPayment(referenceId: string): CancelablePromise<Record<string, string>> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/admin/payments/{referenceId}/refresh',
+            path: {
+                'referenceId': referenceId,
+            },
+        });
+    }
 }

@@ -99,15 +99,15 @@ export class EventsService {
         });
     }
     /**
-     * Initier le paiement Mobile Money (MOMO/Orange) pour une réservation
+     * Initier le paiement d'une réservation via la Caisse Yowyob (YowYob Payment)
      * @param id
      * @param phoneNumber
-     * @returns string OK
+     * @returns Record<string, string> OK
      * @throws ApiError
      */
     public static checkoutReservation(
         id: string,
-        phoneNumber: string,
+        phoneNumber?: string,
     ): CancelablePromise<Record<string, string>> {
         return __request(OpenAPI, {
             method: 'POST',

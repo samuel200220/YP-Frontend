@@ -42,13 +42,18 @@ const nextConfig: NextConfig = {
         hostname: 'yowpainter-backend-lpbz.onrender.com',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: '**.yowyob.com',
+        pathname: '/**',
+      },
     ],
   },
   async rewrites() {
     return [
       {
         source: '/api/files/:path*',
-        destination: `${process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'development' ? 'http://localhost:8090' : 'https://yowpainter-backend-lpbz.onrender.com')}/api/files/:path*`,
+        destination: `${process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'development' ? 'http://localhost:8090' : 'https://painter-dev.yowyob.com/painter-api')}/api/files/:path*`,
       },
     ];
   },

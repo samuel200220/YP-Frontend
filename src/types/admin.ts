@@ -13,21 +13,8 @@ export interface PendingArtist {
     createdAt: string;
 }
 
-export interface ApproveArtistRequest {
-    bootstrapMfaCode?: string | null;
-    kernelActorId?: string | null;
-}
-
-export interface ApproveArtistMfaRequest {
-    mfaCode: string;
-}
-
-export interface ApproveArtistMfaResponse {
-    status: 'ACTIVE' | 'MFA_REQUIRED' | 'ERROR';
-    message?: string;
-    mfaSessionId?: string;
-    organizationId?: string;
-    kernelActorId?: string;
-}
+// Le nouveau pipeline KSM utilise les types de gouvernance de `@/types/provisioning`
+// (BusinessActorGovernance, OrganizationGovernance). L'ancien flux d'approbation MFA
+// (ApproveArtistRequest / ApproveArtistMfaRequest / ApproveArtistMfaResponse) a été supprimé.
 
 export type AdminRecord = Record<string, unknown>;

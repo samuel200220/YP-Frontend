@@ -11,6 +11,7 @@ import { ShopOrdersService } from '@/lib/services/ShopOrdersService'
 import { getMyTickets } from '@/lib/api/events'
 import Link from 'next/link'
 import { LogOut, User, Loader2, Download, FileText } from 'lucide-react'
+import { toast } from '@/lib/toast'
 import { InvoicesService } from '@/lib/services/InvoicesService'
 import { useRequireRole } from '@/hooks/useRequireRole'
 import Navbar from '@/components/layout/Navbar'
@@ -204,8 +205,7 @@ function PurchasesTab({ purchases, invoices }: { purchases: Purchase[], invoices
   return (
     <div className="flex flex-col gap-3">
       {purchases.map(p => {
-        const inv = invoices?.find(i => i.order?.id === p.id);
-        const pdfUrl = inv ? InvoicesService.getInvoicePdfUrl(inv.invoiceNumber) : null;
+        const inv = invoices?.find(i => i.orderId === p.id || i.order?.id === p.id);
         
         return (
           <div key={p.id} className="flex flex-col gap-3 p-4 rounded-xl border border-black/[0.07] bg-cream hover:border-black/[0.15] transition-colors">
@@ -241,17 +241,26 @@ function PurchasesTab({ purchases, invoices }: { purchases: Purchase[], invoices
                     {inv.status}
                   </span>
                 </div>
-                {pdfUrl && (
-                  <a
-                    href={pdfUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                {inv.invoiceNumber && (
+                  <button
+                    type="button"
+                    onClick={() => InvoicesService.downloadPdf(inv.invoiceNumber).catch((e) => toast.error(e, 'Téléchargement'))}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-ink text-cream hover:bg-accent hover:text-white rounded-lg text-[10px] font-bold uppercase tracking-wider transition-colors shadow-sm"
                   >
                     <Download size={12} />
                     Télécharger PDF
-                  </a>
+                  </button>
                 )}
+              </div>
+            )}
+            {p.status === 'pending' && (
+              <div className="pt-2 flex justify-end">
+                <Link
+                  href="/shop/purchases"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-ink transition-colors"
+                >
+                  Payer cette commande
+                </Link>
               </div>
             )}
           </div>
@@ -600,7 +609,7 @@ export default function AmateurDashboardPage() {
     price: formatPrice(ord.totalAmount || 0),
     bg: GRADIENTS[idx % GRADIENTS.length],
     handleColor: '#6a6058',
-    artist: 'Artiste Yow',
+    artist: ord.artistName || 'Artiste Yow',
     status: ord.status === 'DELIVERED' ? 'delivered' : (ord.status === 'SHIPPED' ? 'shipped' : (ord.status === 'PENDING_PAYMENT' ? 'pending' : 'processing')),
     purchasedAt: new Date(ord.createdAt!).toLocaleDateString(locale === 'fr' ? 'fr-FR' : (locale === 'de' ? 'de-DE' : 'en-US')),
   }))

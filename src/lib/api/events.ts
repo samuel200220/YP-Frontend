@@ -84,14 +84,15 @@ export async function reserveTicket(eventId: string, data: {
     userEmail: string;
     phoneNumber?: string;
     artistSlug?: string;
+    isPaid?: boolean;
 }): Promise<any> {
     const reservation = await EventsService.reserveEvent(eventId);
     if (!reservation.id) throw new Error('Erreur lors de la réservation');
 
-    if (data.phoneNumber) {
+    if (data.isPaid || data.phoneNumber) {
         try {
-            const digitsOnly = data.phoneNumber.replace(/\D/g, '');
-            const formattedPhone = digitsOnly.length === 9 ? `237${digitsOnly}` : digitsOnly;
+            const digitsOnly = data.phoneNumber ? data.phoneNumber.replace(/\D/g, '') : '';
+            const formattedPhone = digitsOnly.length === 9 ? `237${digitsOnly}` : (digitsOnly || undefined);
 
             const checkoutData = await EventsService.checkoutReservation(reservation.id, formattedPhone);
             return {
