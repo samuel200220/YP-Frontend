@@ -9,16 +9,67 @@ function isSupportedLocale(segment: string | undefined) {
   return routing.locales.some((locale) => locale === segment)
 }
 
-function shouldUseSubdomainRouting(hostname: string) {
-  if (!hostname) return false
+const RESERVED_SUBDOMAINS = new Set([
+  'www',
+  'admin',
+  'api',
+  'painter',
+  'painter-dev',
+  'painter-staging',
+  'painter-api',
+])
+
+const APP_ROOT_HOSTS = new Set([
+  'painter.yowyob.com',
+  'www.painter.yowyob.com',
+  'painter-dev.yowyob.com',
+  'www.painter-dev.yowyob.com',
+])
+
+function normalizeHost(raw: string | undefined): string {
+  if (!raw) return ''
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .split('/')[0]
+    .split(':')[0]
+}
+
+function getAppHostname(): string {
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL
+  if (!appUrl) return ''
+  try {
+    return new URL(appUrl).hostname.toLowerCase()
+  } catch {
+    return normalizeHost(appUrl)
+  }
+}
+
+function getSubdomainBaseDomain(hostname: string): string | null {
+  if (!hostname || hostname === 'localhost' || hostname.endsWith('.localhost')) return null
 
   // Hôtes Vercel / previews : pas de multi-tenant par sous-domaine
-  if (hostname.endsWith('.vercel.app')) return false
+  if (hostname.endsWith('.vercel.app')) return null
 
-  const configuredBase = process.env.NEXT_PUBLIC_BASE_DOMAIN
-  if (!configuredBase || configuredBase.includes('localhost')) return false
+  // Ne jamais interpréter l'hôte racine de l'application comme un sous-domaine artiste
+  const appHost = getAppHostname()
+  if (APP_ROOT_HOSTS.has(hostname) || (appHost && hostname === appHost)) {
+    return null
+  }
 
-  return hostname === configuredBase || hostname.endsWith(`.${configuredBase}`)
+  const configuredBase = normalizeHost(process.env.NEXT_PUBLIC_BASE_DOMAIN)
+  // "yowyob.com" est le domaine racine de toute la plateforme YowYob (ex: painter-dev.yowyob.com),
+  // jamais un domaine dédié aux sous-domaines artistes YowPainter.
+  if (!configuredBase || configuredBase.includes('localhost') || configuredBase === 'yowyob.com') {
+    return null
+  }
+
+  if (hostname === configuredBase || !hostname.endsWith(`.${configuredBase}`)) {
+    return null
+  }
+
+  return configuredBase
 }
 
 /**
@@ -26,21 +77,16 @@ function shouldUseSubdomainRouting(hostname: string) {
  */
 export function proxy(request: NextRequest) {
   const url = request.nextUrl
-  const hostname = request.headers.get('host') || ''
+  const hostname = normalizeHost(request.headers.get('host') || '')
 
-  if (!shouldUseSubdomainRouting(hostname)) {
-    return handleI18nRouting(request)
-  }
-
-  const baseDomain = process.env.NEXT_PUBLIC_BASE_DOMAIN!
-
-  if (hostname === baseDomain) {
+  const baseDomain = getSubdomainBaseDomain(hostname)
+  if (!baseDomain) {
     return handleI18nRouting(request)
   }
 
   const slug = hostname.replace(`.${baseDomain}`, '')
 
-  if (slug === 'www' || slug === 'admin') {
+  if (!slug || slug.includes('.') || RESERVED_SUBDOMAINS.has(slug)) {
     return handleI18nRouting(request)
   }
 
