@@ -272,7 +272,10 @@
     "terms": "Conditions d'Utilisation",
     "termsSuffix": ".",
     "alreadyAccount": "Deja un compte ?",
-    "login": "Connectez-vous"
+    "login": "Connectez-vous",
+    "paintingInfo": "Votre type de peinture",
+    "paintingInfoPlaceholder": "Ex. : peinture à l'huile, portraits et paysages, style impressionniste, depuis 5 ans…",
+    "paintingInfoHint": "30 caractères minimum. L'administrateur lit ce texte pour vérifier votre compte."
   },
   "Cart": {
     "emptyTitle": "Votre panier est vide",
@@ -495,6 +498,7 @@
       "draft": "Brouillon",
       "published": "Publié",
       "onSale": "En Vente",
+      "sold": "Vendu",
       "archived": "Archivé"
     },
     "edit": "Modifier",
@@ -626,7 +630,8 @@
     "orderTitle": "Commande",
     "close": "Fermer",
     "artistSpace": "Espace Artiste",
-    "buyerSpace": "Espace Acheteur"
+    "buyerSpace": "Espace Acheteur",
+    "sheets": "Fiches"
   },
   "Chat": {
     "messaging": "Messagerie",
@@ -777,6 +782,99 @@
     "keywords": "art moderne, art contemporain, galerie d’art, acheter œuvre d’art, artistes, peinture, exposition, marketplace art, Cameroun, Afrique",
     "homeOgTitle": "YowPainter — L’art contemporain à portée de clic",
     "homeOgDescription": "Une marketplace élégante pour découvrir des artistes et acquérir des œuvres uniques."
+  },
+  "FicheManager": {
+    "title": "Mes fiches de peinture",
+    "subtitle": "Créez, modifiez et gérez vos contenus techniques.",
+    "newSheet": "Nouvelle fiche",
+    "loading": "Chargement des fiches…",
+    "loadError": "Impossible de charger vos fiches.",
+    "retry": "Réessayer",
+    "empty": "Vous n’avez encore créé aucune fiche.",
+    "status": {
+      "DRAFT": "Brouillon",
+      "REVIEW": "En révision",
+      "PUBLISHED": "Publié",
+      "REJECTED": "Rejeté",
+      "ARCHIVED": "Archivé"
+    },
+    "level": {
+      "BEGINNER": "Débutant",
+      "INTERMEDIATE": "Intermédiaire",
+      "ADVANCED": "Avancé"
+    },
+    "actions": {
+      "withdraw": "Retirer",
+      "archive": "Archiver",
+      "restore": "Republier",
+      "edit": "Modifier",
+      "delete": "Supprimer"
+    },
+    "notices": {
+      "withdrawn": "Fiche retirée de la modération (brouillon).",
+      "archived": "Fiche archivée.",
+      "restored": "Fiche republiée.",
+      "deleted": "Fiche supprimée.",
+      "submitted": "Fiche publiée.",
+      "draftSaved": "Brouillon enregistré."
+    },
+    "reviewHint": "En attente de validation par un administrateur.",
+    "form": {
+      "createTitle": "Créer une fiche",
+      "editTitle": "Modifier la fiche",
+      "publishedWarning": "Une fiche publiée qui est modifiée repasse en brouillon : republiez-la après vos changements.",
+      "rejectionReason": "Motif du rejet : {reason}",
+      "requiredTitleQuestion": "Le titre et la question sont obligatoires.",
+      "requiredCategory": "Choisissez une catégorie.",
+      "requiredTag": "Ajoutez au moins un mot-clé avant d’envoyer la fiche en révision.",
+      "submitFailed": "{error} (le brouillon a bien été enregistré, vous pouvez le corriger puis le renvoyer.)",
+      "fieldTitle": "Titre",
+      "fieldQuestion": "Question",
+      "fieldCategory": "Catégorie",
+      "fieldTool": "Médium",
+      "fieldLevel": "Niveau",
+      "fieldDuration": "Durée",
+      "fieldSummary": "Synthèse",
+      "fieldSectionTitle": "Titre de section",
+      "fieldTags": "Mots-clés, séparés par des virgules",
+      "fieldContent": "Contenu",
+      "cancel": "Annuler",
+      "draft": "Brouillon",
+      "sending": "Envoi…",
+      "submit": "Publier",
+      "exerciseSection": "Devoir de la fiche",
+      "exerciseHint": "Un exercice court en rapport avec cette fiche : le visiteur le fait dans l'atelier, puis une correction lui est donnée. Obligatoire pour publier.",
+      "exerciseKind": "Type de devoir",
+      "kindDRAWING": "Dessin",
+      "kindLINE": "Traits",
+      "kindMIX": "Mélange de couleurs",
+      "exerciseTitle": "Titre du devoir",
+      "exerciseSteps": "Étapes (une par ligne, 4 maximum)",
+      "exerciseTraits": "Nombre de traits",
+      "exerciseColors": "Couleurs à utiliser (au moins une)",
+      "exerciseColorsMix": "Pigments à mélanger (2 ou 3, le premier en plus grande part)",
+      "requiredExercise": "Ajoutez un devoir (titre et étapes) en rapport avec la fiche avant de la publier.",
+      "allRequired": "Complétez tous les champs pour créer la fiche (aucun n’est facultatif).",
+      "missingFields": "Champs à compléter : {fields}."
+    },
+    "deleteModal": {
+      "title": "Supprimer la fiche",
+      "message": "Supprimer définitivement « {title} » ?",
+      "confirm": "Supprimer"
+    },
+    "questions": {
+      "title": "Questions des visiteurs",
+      "hint": "Répondez par un texte, visible tout de suite, ou en reliant une de vos fiches (visible dès sa publication).",
+      "empty": "Aucune question en attente.",
+      "loadError": "Impossible de charger les questions.",
+      "choose": "Choisir une de mes fiches…",
+      "answer": "Répondre",
+      "create": "Créer une fiche pour répondre",
+      "answered": "Réponse enregistrée.",
+      "write": "Écrivez votre réponse…",
+      "sendText": "Envoyer la réponse",
+      "orSheet": "Ou répondre avec une fiche"
+    }
   },
   "RateApp": {
     "ctaTitle": "Vous aimez YowPainter ?",

@@ -88,6 +88,7 @@ export function ArtistPublicSpace({ artist, slug }: ArtistPublicSpaceProps) {
 
   const WORKS: Work[] = (worksData || []).map((w, index) => ({
     id: w.id!,
+    artistId: w.artistId,
     title: w.title!,
     type: (w.videoUrls && w.videoUrls.length > 0) ? 'video' : 'image',
     bg: GRADIENTS[index % GRADIENTS.length],
@@ -249,6 +250,7 @@ export function ArtistPublicSpace({ artist, slug }: ArtistPublicSpaceProps) {
                             } else {
                               const tempWork: Work = {
                                 id: associatedArtwork.id!,
+                                artistId: associatedArtwork.artistId,
                                 title: associatedArtwork.title!,
                                 type: associatedArtwork.imageUrls && associatedArtwork.imageUrls.length > 0 ? 'image' : 'video',
                                 bg: '#000',

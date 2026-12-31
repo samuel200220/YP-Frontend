@@ -1,29 +1,57 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { RefreshCw, Search, CheckCircle, XCircle, ShieldCheck, Building2, BadgeCheck } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { RefreshCw, Search, CheckCircle, XCircle, ShieldCheck, Building2, BadgeCheck, Users, Trash2 } from 'lucide-react';
 import { useBusinessActors, useOrganizations, useGovernBusinessActor, useGovernOrganization } from '@/hooks/admin/useGovernance';
 import { Skeleton } from '@/components/ui/Skeleton';
+import ConfirmModal from '@/components/ui/ConfirmModal';
 import GovernanceActionModal, { type GovernanceTarget } from '@/components/admin/GovernanceActionModal';
+import { AdminArtistService } from '@/services/admin/artist.service';
+import { toast } from '@/lib/toast';
+import type { RegisteredArtist } from '@/types/admin';
 
-type TabKey = 'business-actors' | 'organizations';
+type TabKey = 'business-actors' | 'organizations' | 'artists';
 
 export default function AdminGovernancePage() {
     const [tab, setTab] = useState<TabKey>('business-actors');
     const [search, setSearch] = useState('');
     const [target, setTarget] = useState<GovernanceTarget | null>(null);
+    const [artistToDelete, setArtistToDelete] = useState<RegisteredArtist | null>(null);
+    const queryClient = useQueryClient();
 
     const ba = useBusinessActors('PENDING_REVIEW');
     const orgs = useOrganizations();
     const governBa = useGovernBusinessActor();
     const governOrg = useGovernOrganization();
+    const allArtists = useQuery({
+        queryKey: ['admin', 'artists', 'all'],
+        queryFn: () => AdminArtistService.getAllArtists(),
+        refetchOnWindowFocus: false,
+    });
+    const deleteArtist = useMutation({
+        mutationFn: (id: string) => AdminArtistService.deleteArtist(id),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ['admin', 'artists', 'all'] });
+            setArtistToDelete(null);
+            toast.success('Peintre supprimé');
+        },
+        onError: (error) => toast.error(error, 'Suppression'),
+    });
 
-    const loading = tab === 'business-actors' ? ba.isLoading : orgs.isLoading;
-    const fetching = tab === 'business-actors' ? ba.isFetching : orgs.isFetching;
-    const refetch = () => (tab === 'business-actors' ? ba.refetch() : orgs.refetch());
+    const loading = tab === 'business-actors' ? ba.isLoading : tab === 'organizations' ? orgs.isLoading : allArtists.isLoading;
+    const fetching = tab === 'business-actors' ? ba.isFetching : tab === 'organizations' ? orgs.isFetching : allArtists.isFetching;
+    const refetch = () => (tab === 'business-actors' ? ba.refetch() : tab === 'organizations' ? orgs.refetch() : allArtists.refetch());
 
     const baRows = useMemo(() => filterBa(ba.data ?? [], search), [ba.data, search]);
     const orgRows = useMemo(() => filterOrg(orgs.data ?? [], search), [orgs.data, search]);
+    const artistRows = useMemo(() => {
+        const query = search.trim().toLocaleLowerCase();
+        return [...(allArtists.data ?? [])]
+            .filter((artist) => !query || [artist.name, artist.email, artist.slug, artist.status]
+                .some((value) => value.toLocaleLowerCase().includes(query)))
+            .sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email, 'fr'));
+    }, [allArtists.data, search]);
 
     return (
         <div>
@@ -51,6 +79,9 @@ export default function AdminGovernancePage() {
                 </TabButton>
                 <TabButton active={tab === 'organizations'} onClick={() => setTab('organizations')} icon={<Building2 size={14} />}>
                     Organisations {orgs.data ? `(${orgs.data.length})` : ''}
+                </TabButton>
+                <TabButton active={tab === 'artists'} onClick={() => setTab('artists')} icon={<Users size={14} />}>
+                    Tous les peintres {allArtists.data ? `(${allArtists.data.length})` : ''}
                 </TabButton>
             </div>
 
@@ -85,7 +116,7 @@ export default function AdminGovernancePage() {
                             onReject: () => setTarget({ kind: 'business-actor', id: b.businessActorId, label: b.name || b.artistEmail || b.businessActorId, action: 'reject' }),
                         }))}
                     />
-                ) : (
+                ) : tab === 'organizations' ? (
                     <GovernanceTable
                         columns={['Organisation', 'Code', 'Statut kernel', 'Statut local', 'Actions']}
                         empty="Aucune organisation à gouverner."
@@ -101,6 +132,52 @@ export default function AdminGovernancePage() {
                             onReject: () => setTarget({ kind: 'organization', id: o.organizationId, label: o.shortName || o.artistEmail || o.organizationId, action: 'reject' }),
                         }))}
                     />
+                ) : allArtists.isError ? (
+                    <div className="p-8 text-center text-rose-500">
+                        <p>Impossible de charger la liste des peintres.</p>
+                        <button onClick={() => void allArtists.refetch()} className="mt-3 underline">Réessayer</button>
+                    </div>
+                ) : (
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-sm">
+                            <thead className="bg-foreground/5 text-left">
+                                <tr>
+                                    <th className="px-4 py-3 text-[10px] uppercase tracking-widest font-bold">Peintre</th>
+                                    <th className="px-4 py-3 text-[10px] uppercase tracking-widest font-bold">E-mail</th>
+                                    <th className="px-4 py-3 text-[10px] uppercase tracking-widest font-bold">Statut</th>
+                                    <th className="px-4 py-3 text-[10px] uppercase tracking-widest font-bold">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {artistRows.map((artist) => (
+                                    <tr key={artist.id} className="border-t border-foreground/5 hover:bg-foreground/[0.02]">
+                                        <td className="px-4 py-3">
+                                            <p className="font-semibold">{artist.name || '—'}</p>
+                                            <p className="font-mono text-xs text-foreground/40">@{artist.slug}</p>
+                                        </td>
+                                        <td className="px-4 py-3 text-foreground/60">{artist.email}</td>
+                                        <td className="px-4 py-3">
+                                            <Badge tone="muted">{artist.status}</Badge>
+                                        </td>
+                                        <td className="px-4 py-3">
+                                            <button
+                                                onClick={() => setArtistToDelete(artist)}
+                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-rose-400 text-rose-500 rounded-lg text-xs font-bold hover:bg-rose-500/10"
+                                            >
+                                                <Trash2 size={14} />
+                                                Supprimer
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                        {artistRows.length === 0 && (
+                            <p className="p-8 text-center text-foreground/50 italic">
+                                {search.trim() ? 'Aucun peintre ne correspond à la recherche.' : 'Aucun peintre enregistré.'}
+                            </p>
+                        )}
+                    </div>
                 )}
             </div>
 
@@ -114,6 +191,20 @@ export default function AdminGovernancePage() {
                 onClose={() => setTarget(null)}
                 governBa={governBa}
                 governOrg={governOrg}
+            />
+            <ConfirmModal
+                isOpen={artistToDelete !== null}
+                onClose={() => {
+                    if (!deleteArtist.isPending) setArtistToDelete(null);
+                }}
+                onConfirm={() => {
+                    if (artistToDelete) deleteArtist.mutate(artistToDelete.id);
+                }}
+                title="Supprimer définitivement ce peintre ?"
+                message={`Le compte de ${artistToDelete?.name || artistToDelete?.email || 'ce peintre'} et ses contenus associés seront supprimés définitivement.`}
+                confirmLabel="Supprimer"
+                variant="danger"
+                isLoading={deleteArtist.isPending}
             />
         </div>
     );

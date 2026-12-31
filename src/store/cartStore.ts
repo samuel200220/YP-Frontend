@@ -11,6 +11,7 @@ export interface CartItem {
     artistSlug?: string;
     artistName: string;
     quantity: number;
+    stock?: number;
 }
 
 interface CartStore {
@@ -30,10 +31,11 @@ export const useCartStore = create<CartStore>()(
 
             addItem: (item) => {
                 const existing = get().items.find((i) => i.id === item.id);
+                if (existing && existing.quantity >= (item.stock ?? Infinity)) return;
                 if (existing) {
                     set({
                         items: get().items.map((i) =>
-                            i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i
+                            i.id === item.id ? { ...i, ...item, quantity: i.quantity + 1 } : i
                         ),
                     });
                 } else {
@@ -51,7 +53,7 @@ export const useCartStore = create<CartStore>()(
                 } else {
                     set({
                         items: get().items.map((i) =>
-                            i.id === id ? { ...i, quantity } : i
+                            i.id === id ? { ...i, quantity: Math.min(quantity, i.stock ?? quantity) } : i
                         ),
                     });
                 }

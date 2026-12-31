@@ -1,5 +1,6 @@
 "use client";
 
+import { formatPrice } from "@/lib/utils";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
@@ -64,7 +65,7 @@ export default function Navbar() {
   const [mounted, setMounted] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user, isAuthenticated, logout } = useAuthStore();
-  const { getItemCount } = useCartStore();
+  const { getItemCount, getTotal } = useCartStore();
   const itemCount = getItemCount();
 
   useEffect(() => {
@@ -183,6 +184,11 @@ export default function Navbar() {
             title={t("cart")}
           >
             <ShoppingBag size={20} />
+            {mounted && itemCount > 0 && (
+              <span className="absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap rounded-full bg-background px-1.5 text-[10px] font-black text-accent shadow">
+                {formatPrice(getTotal())}
+              </span>
+            )}
             {mounted && itemCount > 0 && (
               <span className="absolute top-0 right-0 w-4 h-4 bg-accent text-white text-[9px] font-black rounded-full flex items-center justify-center animate-in zoom-in duration-300">
                 {itemCount}

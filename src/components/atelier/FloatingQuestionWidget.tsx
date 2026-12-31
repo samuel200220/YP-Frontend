@@ -1,10 +1,10 @@
 'use client'
 
 import React, { useState, useEffect, useRef } from 'react'
-import { useDemoStore } from '@/lib/atelier/context/DemoStoreContext'
+import { useAskQuestion } from '@/lib/atelier/hooks'
 
 export default function FloatingQuestionWidget() {
-  const { askQuestion } = useDemoStore()
+  const askQuestionMutation = useAskQuestion()
   const [isOpen, setIsOpen] = useState(false)
   
   // Position & size state
@@ -72,12 +72,12 @@ export default function FloatingQuestionWidget() {
     }
   }, [isDragging, isResizing, size])
 
-  function handleQuestionSubmit(event: React.FormEvent) {
+  async function handleQuestionSubmit(event: React.FormEvent) {
     event.preventDefault()
     if (!questionText.trim()) return
 
     try {
-      askQuestion(questionText, visitorName)
+      await askQuestionMutation.mutateAsync({ text: questionText, authorName: visitorName })
       setQuestionText('')
       setVisitorName('')
       setFormMessage({ type: 'success', text: 'Votre question a été enregistrée !' })
@@ -180,9 +180,10 @@ export default function FloatingQuestionWidget() {
 
               <button
                 type="submit"
-                className="mt-auto w-full py-2.5 bg-accent hover:bg-accent/95 text-accent-foreground font-bold text-xs rounded-lg transition-colors cursor-pointer"
+                disabled={askQuestionMutation.isPending}
+                className="mt-auto w-full py-2.5 bg-accent hover:bg-accent/95 text-accent-foreground font-bold text-xs rounded-lg transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                Envoyer ma question
+                {askQuestionMutation.isPending ? 'Envoi...' : 'Envoyer ma question'}
               </button>
 
               {formMessage && (

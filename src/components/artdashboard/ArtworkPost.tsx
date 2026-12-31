@@ -1,5 +1,11 @@
 'use client'
 
+import AddToCartButton from '@/components/shop/AddToCartButton'
+import { ShopOrdersService } from '@/lib/services/ShopOrdersService'
+import { formatPrice } from '@/lib/utils'
+import { useQuery } from '@tanstack/react-query'
+import { useAuthStore } from '@/store/authStore'
+import LikeButton from '@/components/shop/LikeButton'
 import { SafeImage } from '@/components/ui/SafeImage'
 import Link from 'next/link'
 import { useState, useRef } from 'react'
@@ -85,21 +91,21 @@ export default function ArtworkPost({ work, artist, onClick, onDelete, onEdit, o
     ...(work.imageUrls || []).map(url => ({ type: 'image' as const, url })),
     ...(work.videoUrls || []).map(url => ({ type: 'video' as const, url }))
   ]
-  const [liked, setLiked] = useState(false)
-  const [likes, setLikes] = useState(work.likes)
   const [expanded, setExpanded] = useState(false)
+  // Une oeuvre mise en vente peut etre ajoutee au panier directement depuis le fil.
+  const role = useAuthStore((state) => state.user?.role)
+  const { data: products } = useQuery({
+    queryKey: ['shop-global-products'],
+    queryFn: () => ShopOrdersService.getGlobalProducts(),
+    enabled: role !== 'ROLE_ARTIST',
+  })
+  const product = role === 'ROLE_ARTIST' ? undefined : products?.find((p) => p.artworkId === work.id)
   const [commentOpen, setCommentOpen] = useState(false)
   const [commentInput, setCommentInput] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
 
   const DESC_LIMIT = 150
   const isLongDesc = (work.desc?.length || 0) > DESC_LIMIT
-
-  const handleLike = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    setLiked(prev => !prev)
-    setLikes(prev => liked ? prev - 1 : prev + 1)
-  }
 
   const handleCommentToggle = (e: React.MouseEvent) => {
     e.stopPropagation()
@@ -258,18 +264,17 @@ export default function ArtworkPost({ work, artist, onClick, onDelete, onEdit, o
       )}
 
       {/* ── Footer: Actions ── */}
+      {product && (
+        <div className="flex flex-wrap items-center gap-3 px-5 py-3 border-t border-foreground/5">
+          <span className="text-lg font-black text-accent">{formatPrice(product.price || 0)}</span>
+          <AddToCartButton product={product} imageUrl={mainImage} artistName={artist.name} className="w-auto flex-1" />
+        </div>
+      )}
+
       <div className="px-5 py-3 border-t border-foreground/5 flex items-center gap-6 shrink-0">
-        <button
-          onClick={handleLike}
-          className={`flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-widest transition-all duration-200 ${
-            liked ? 'text-accent' : 'text-foreground/40 hover:text-foreground/70'
-          }`}
-        >
-          <svg className="w-4 h-4" fill={liked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-          </svg>
-          {likes > 0 && <span>{likes}</span>}
-        </button>
+        {work.artistId
+          ? <LikeButton artistId={work.artistId} artworkId={work.id} count={work.likes} />
+          : <span className="text-xs text-foreground/40">♥ {work.likes}</span>}
 
         <button
           onClick={handleCommentToggle}

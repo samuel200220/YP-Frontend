@@ -1,9 +1,12 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
+import { exerciseApi } from '@/lib/atelier/api/exerciseApi'
 import { useCallback, useState, use } from 'react'
 import { Link } from '@/i18n/navigation'
-import { useDemoStore } from '@/lib/atelier/context/DemoStoreContext'
-import { countRoadmapFiches } from '@/lib/atelier/utils/roadmapUtils'
+import { isNotFound, useRoadmap } from '@/lib/atelier/hooks'
+import { AtelierError, AtelierLoading } from '@/components/atelier/AtelierState'
+import { countRoadmapFiches, splitRoadmapSource } from '@/lib/atelier/utils/roadmapUtils'
 import { Clock, BarChart3, BookOpen } from 'lucide-react'
 
 type SlideDirection = 'next' | 'prev'
@@ -16,10 +19,7 @@ export default function RoadmapDetailPage({ params }: RoadmapDetailPageProps) {
   const { slug } = use(params)
   const [currentStepIndex, setCurrentStepIndex] = useState(0)
   const [slideDirection, setSlideDirection] = useState<SlideDirection>('next')
-  const { getRoadmapBySlug, publishedFiches, isHydrated } = useDemoStore()
-  
-  const roadmap = getRoadmapBySlug(slug)
-  const isPublished = roadmap?.status === 'published'
+  const { roadmap, isLoading, isError, error, refetch } = useRoadmap(slug)
 
   const goToStep = useCallback((index: number) => {
     setCurrentStepIndex((prev) => {
@@ -29,16 +29,10 @@ export default function RoadmapDetailPage({ params }: RoadmapDetailPageProps) {
     })
   }, [])
 
-  if (!isHydrated) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-        <div className="w-12 h-12 border-4 border-accent border-t-transparent rounded-full animate-spin" />
-        <p className="text-muted-foreground animate-pulse text-sm">Chargement de la roadmap...</p>
-      </div>
-    )
-  }
+  if (isLoading) return <AtelierLoading label="Chargement de la roadmap..." />
+  if (isError && !isNotFound(error)) return <AtelierError onRetry={() => refetch()} />
 
-  if (!roadmap || !isPublished) {
+  if (!roadmap || roadmap.steps.length === 0) {
     return (
       <div className="space-y-8 py-8">
         <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono">
@@ -61,12 +55,11 @@ export default function RoadmapDetailPage({ params }: RoadmapDetailPageProps) {
   }
 
   const linkedCount = countRoadmapFiches(roadmap)
+  const { text: summary, source } = splitRoadmapSource(roadmap.summary)
   const prevStep = currentStepIndex > 0 ? roadmap.steps[currentStepIndex - 1] : null
   const nextStep = currentStepIndex < roadmap.steps.length - 1 ? roadmap.steps[currentStepIndex + 1] : null
   const currentStep = roadmap.steps[currentStepIndex]
-  const stepFiches = currentStep.ficheSlugs
-    .map((ficheSlug) => publishedFiches.find((f) => f.slug === ficheSlug))
-    .filter((f) => f !== undefined)
+  const stepFiches = currentStep.fiches
 
   return (
     <div className="space-y-10 py-8">
@@ -89,8 +82,16 @@ export default function RoadmapDetailPage({ params }: RoadmapDetailPageProps) {
             {roadmap.title}
           </h1>
           <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
-            {roadmap.summary}
+            {summary}
           </p>
+          {source && (
+            <p className="text-xs text-muted-foreground">
+              Adapté de{' '}
+              <a href={source.url} target="_blank" rel="noopener noreferrer" className="text-accent font-semibold underline">
+                {source.name}
+              </a>
+            </p>
+          )}
         </div>
 
         <div className="flex flex-wrap gap-2 pt-2">
@@ -188,7 +189,7 @@ export default function RoadmapDetailPage({ params }: RoadmapDetailPageProps) {
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-muted-foreground italic">Contenu à venir — les fiches correspondantes sont en cours de rédaction.</p>
+                <p className="text-xs text-muted-foreground italic">Aucune fiche liée à cette étape pour le moment.</p>
               )}
             </div>
           </div>
@@ -213,6 +214,37 @@ export default function RoadmapDetailPage({ params }: RoadmapDetailPageProps) {
           </div>
         </div>
       </div>
+
+      <FinalExercise slug={slug} />
     </div>
+  )
+}
+
+/** Exercice final du parcours : s'ouvre dans l'atelier, comme le devoir d'une fiche. */
+function FinalExercise({ slug }: { slug: string }) {
+  const { data: exercise } = useQuery({
+    queryKey: ['atelier', 'exercise', 'roadmaps', slug],
+    queryFn: () => exerciseApi.get('roadmaps', slug),
+    staleTime: Infinity,
+    retry: false,
+    meta: { suppressError: true },
+  })
+  if (!exercise) return null
+
+  return (
+    <section className="rounded-3xl border border-accent/30 bg-accent/5 p-6 md:p-8 space-y-4">
+      <p className="text-xs font-bold uppercase tracking-wider text-accent">Exercice final</p>
+      <h2 className="font-serif text-2xl font-bold">{exercise.title}</h2>
+      <ol className="list-decimal space-y-1 pl-5 text-sm">
+        {exercise.instructions.split('\n').map((step) => <li key={step}>{step}</li>)}
+      </ol>
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new Event('open-paint-canvas'))}
+        className="rounded-xl bg-accent px-5 py-3 text-xs font-bold uppercase tracking-wider text-accent-foreground hover:bg-accent/90"
+      >
+        🎨 Faire l’exercice dans l’atelier
+      </button>
+    </section>
   )
 }

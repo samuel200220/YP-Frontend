@@ -70,8 +70,10 @@ export function initializeApi() {
     };
 
     // Contexte organisation kernel (commerce, fichiers, notifications)
-    OpenAPI.HEADERS = async (): Promise<Record<string, string>> => {
+    OpenAPI.HEADERS = async (options?: { url?: string }): Promise<Record<string, string>> => {
         if (typeof window === 'undefined') return {};
+        // Les contenus publics couvrent tous les peintres : l'en-tete les limiterait a une seule organisation.
+        if (options?.url?.includes('/public/')) return {};
 
         try {
             const storage = localStorage.getItem('yowpainter-auth');
@@ -79,7 +81,8 @@ export function initializeApi() {
 
             const parsed = JSON.parse(storage);
             const orgId = parsed.state?.user?.organizationId;
-            if (orgId) return { 'X-Organization-Id': orgId };
+            // Seul un vendeur travaille dans son organisation ; un acheteur achete chez tous les peintres.
+            if (orgId && parsed.state?.user?.role !== 'ROLE_BUYER') return { 'X-Organization-Id': orgId };
         } catch (e) {
             console.warn('Failed to parse auth storage for org header', e);
         }

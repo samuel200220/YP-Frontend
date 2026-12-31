@@ -272,7 +272,10 @@
     "terms": "Nutzungsbedingungen",
     "termsSuffix": ".",
     "alreadyAccount": "Schon ein Konto?",
-    "login": "Einloggen"
+    "login": "Einloggen",
+    "paintingInfo": "Ihre Art der Malerei",
+    "paintingInfoPlaceholder": "Z. B. Ölmalerei, Porträts und Landschaften, impressionistischer Stil, seit 5 Jahren…",
+    "paintingInfoHint": "Mindestens 30 Zeichen. Der Administrator liest dies, um Ihr Konto zu prüfen."
   },
   "Cart": {
     "emptyTitle": "Ihr Warenkorb ist leer",
@@ -495,6 +498,7 @@
       "draft": "Entwurf",
       "published": "Veröffentlicht",
       "onSale": "Zu verkaufen",
+      "sold": "Verkauft",
       "archived": "Archiviert"
     },
     "edit": "Bearbeiten",
@@ -626,7 +630,8 @@
     "sold": "Sold",
     "close": "Schließen",
     "artistSpace": "Künstlerbereich",
-    "buyerSpace": "Käuferbereich"
+    "buyerSpace": "Käuferbereich",
+    "sheets": "Merkblätter"
   },
   "Chat": {
     "messaging": "Nachrichten",
@@ -777,6 +782,99 @@
     "keywords": "moderne Kunst, zeitgenössische Kunst, Kunstgalerie, Kunstwerk kaufen, Künstler, Malerei, Ausstellung, Kunstmarktplatz, Kamerun, Afrika",
     "homeOgTitle": "YowPainter — Zeitgenössische Kunst per Klick",
     "homeOgDescription": "Ein eleganter Marktplatz, um Künstler zu entdecken und einzigartige Werke zu erwerben."
+  },
+  "FicheManager": {
+    "title": "Meine Mal-Merkblätter",
+    "subtitle": "Erstellen, bearbeiten und verwalten Sie Ihre technischen Inhalte.",
+    "newSheet": "Neues Merkblatt",
+    "loading": "Merkblätter werden geladen…",
+    "loadError": "Ihre Merkblätter konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "empty": "Sie haben noch kein Merkblatt erstellt.",
+    "status": {
+      "DRAFT": "Entwurf",
+      "REVIEW": "In Prüfung",
+      "PUBLISHED": "Veröffentlicht",
+      "REJECTED": "Abgelehnt",
+      "ARCHIVED": "Archiviert"
+    },
+    "level": {
+      "BEGINNER": "Anfänger",
+      "INTERMEDIATE": "Fortgeschritten",
+      "ADVANCED": "Experte"
+    },
+    "actions": {
+      "withdraw": "Zurückziehen",
+      "archive": "Archivieren",
+      "restore": "Erneut veröffentlichen",
+      "edit": "Bearbeiten",
+      "delete": "Löschen"
+    },
+    "notices": {
+      "withdrawn": "Merkblatt aus der Prüfung zurückgezogen (Entwurf).",
+      "archived": "Merkblatt archiviert.",
+      "restored": "Merkblatt erneut veröffentlicht.",
+      "deleted": "Merkblatt gelöscht.",
+      "submitted": "Merkblatt veröffentlicht.",
+      "draftSaved": "Entwurf gespeichert."
+    },
+    "reviewHint": "Wartet auf Freigabe durch einen Administrator.",
+    "form": {
+      "createTitle": "Merkblatt erstellen",
+      "editTitle": "Merkblatt bearbeiten",
+      "publishedWarning": "Ein veröffentlichtes Merkblatt wird bei Änderung wieder zum Entwurf: Veröffentlichen Sie es danach erneut.",
+      "rejectionReason": "Ablehnungsgrund: {reason}",
+      "requiredTitleQuestion": "Titel und Frage sind Pflichtfelder.",
+      "requiredCategory": "Wählen Sie eine Kategorie.",
+      "requiredTag": "Fügen Sie mindestens ein Schlagwort hinzu, bevor Sie das Merkblatt zur Prüfung senden.",
+      "submitFailed": "{error} (Der Entwurf wurde gespeichert; Sie können ihn korrigieren und erneut senden.)",
+      "fieldTitle": "Titel",
+      "fieldQuestion": "Frage",
+      "fieldCategory": "Kategorie",
+      "fieldTool": "Medium",
+      "fieldLevel": "Niveau",
+      "fieldDuration": "Dauer",
+      "fieldSummary": "Zusammenfassung",
+      "fieldSectionTitle": "Abschnittstitel",
+      "fieldTags": "Schlagwörter, durch Kommas getrennt",
+      "fieldContent": "Inhalt",
+      "cancel": "Abbrechen",
+      "draft": "Entwurf",
+      "sending": "Wird gesendet…",
+      "submit": "Veröffentlichen",
+      "exerciseSection": "Übung zum Merkblatt",
+      "exerciseHint": "Eine kurze Übung zu diesem Merkblatt: Besucher machen sie im Atelier und erhalten eine Rückmeldung. Zum Veröffentlichen erforderlich.",
+      "exerciseKind": "Art der Übung",
+      "kindDRAWING": "Zeichnung",
+      "kindLINE": "Striche",
+      "kindMIX": "Farbmischung",
+      "exerciseTitle": "Titel der Übung",
+      "exerciseSteps": "Schritte (eine pro Zeile, höchstens 4)",
+      "exerciseTraits": "Anzahl der Striche",
+      "exerciseColors": "Zu verwendende Farben (mindestens eine)",
+      "exerciseColorsMix": "Zu mischende Pigmente (2 oder 3, das erste mit dem größten Anteil)",
+      "requiredExercise": "Fügen Sie vor der Veröffentlichung eine Übung (Titel und Schritte) zum Merkblatt hinzu.",
+      "allRequired": "Füllen Sie alle Felder aus, um das Merkblatt zu erstellen (keines ist optional).",
+      "missingFields": "Noch auszufüllen: {fields}."
+    },
+    "deleteModal": {
+      "title": "Merkblatt löschen",
+      "message": "„{title}“ endgültig löschen?",
+      "confirm": "Löschen"
+    },
+    "questions": {
+      "title": "Fragen der Besucher",
+      "hint": "Antworten Sie mit einem Text, sofort sichtbar, oder verknüpfen Sie ein Merkblatt (sichtbar nach Veröffentlichung).",
+      "empty": "Keine offene Frage.",
+      "loadError": "Die Fragen konnten nicht geladen werden.",
+      "choose": "Eines meiner Merkblätter wählen…",
+      "answer": "Antworten",
+      "create": "Merkblatt als Antwort erstellen",
+      "answered": "Antwort gespeichert.",
+      "write": "Schreiben Sie Ihre Antwort…",
+      "sendText": "Antwort senden",
+      "orSheet": "Oder mit einem Merkblatt antworten"
+    }
   },
   "RateApp": {
     "ctaTitle": "Gefällt Ihnen YowPainter?",

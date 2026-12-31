@@ -9,6 +9,8 @@ export type RegisterRequest = {
     password: string;
     role?: RegisterRequest.role;
     artistName?: string;
+    /** Genre de peinture, obligatoire pour un peintre. */
+    paintingInfo?: string;
     /**
      * Slug unique (URL). Sera auto-généré si vide.
      */

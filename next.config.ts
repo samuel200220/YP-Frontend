@@ -6,11 +6,21 @@ import { fileURLToPath } from "url";
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // Le cache disque de Turbopack peut rester incomplet apres un arret brutal :
+    // des sous-pages repondent alors 404 au redemarrage.
+    turbopackFileSystemCacheForDev: false,
+  },
   turbopack: {
     root: projectRoot,
   },
   images: {
+    // En local, le faux kernel (localhost:8080) heberge les images : Next refuse par defaut les IP locales.
+    dangerouslyAllowLocalIP: process.env.NODE_ENV === 'development',
     remotePatterns: [
+      ...(process.env.NODE_ENV === 'development'
+        ? [{ protocol: 'http' as const, hostname: 'localhost', port: '8080', pathname: '/api/public/files/**' }]
+        : []),
       {
         protocol: 'https',
         hostname: 'images.unsplash.com',

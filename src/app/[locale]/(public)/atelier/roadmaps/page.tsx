@@ -1,12 +1,14 @@
 'use client'
 
+import OnlineResults from '@/components/atelier/OnlineResults'
 import { useMemo, useState } from 'react'
 import { Link } from '@/i18n/navigation'
-import { useDemoStore } from '@/lib/atelier/context/DemoStoreContext'
+import { usePublishedRoadmaps } from '@/lib/atelier/hooks'
+import { AtelierError, AtelierLoading } from '@/components/atelier/AtelierState'
 import { Clock, BarChart3 } from 'lucide-react'
 
 export default function RoadmapsPage() {
-  const { publishedRoadmaps, isHydrated } = useDemoStore()
+  const { roadmaps: publishedRoadmaps, isLoading, isError, refetch } = usePublishedRoadmaps()
   const [searchQuery, setSearchQuery] = useState('')
 
   const filtered = useMemo(() => {
@@ -17,21 +19,13 @@ export default function RoadmapsPage() {
       let match = false
       match ||= r.title.toLowerCase().includes(q)
       match ||= r.summary.toLowerCase().includes(q)
-      match ||= r.steps.some(
-        (s) => s.title.toLowerCase().includes(q) || s.description.toLowerCase().includes(q),
-      )
+      match ||= r.audience.toLowerCase().includes(q)
       return match
     })
   }, [publishedRoadmaps, searchQuery])
 
-  if (!isHydrated) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-        <div className="w-12 h-12 border-4 border-accent border-t-transparent rounded-full animate-spin" />
-        <p className="text-muted-foreground animate-pulse text-sm">Chargement de l'Atelier...</p>
-      </div>
-    )
-  }
+  if (isLoading) return <AtelierLoading />
+  if (isError) return <AtelierError onRetry={() => refetch()} />
 
   return (
     <div className="space-y-12 py-8">
@@ -74,7 +68,7 @@ export default function RoadmapsPage() {
           </p>
           <div className="pt-2">
             <Link 
-              href="/artdashboard" 
+              href="/artdashboard?tab=fiches&section=roadmaps" 
               className="block w-full text-center py-2.5 bg-accent hover:bg-accent/95 text-accent-foreground font-bold text-xs rounded-xl shadow transition-colors"
             >
               Créer une roadmap
@@ -91,6 +85,7 @@ export default function RoadmapsPage() {
                   ? 'Aucune roadmap ne correspond à votre recherche.'
                   : 'Aucune roadmap publiée pour le moment.'}
               </p>
+              {searchQuery.trim() && <OnlineResults query={searchQuery} />}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -106,7 +101,7 @@ export default function RoadmapsPage() {
                         #{String(index + 1).padStart(2, '0')}
                       </span>
                       <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/60">
-                        {roadmap.steps.length} étapes
+                        {roadmap.stepCount} étapes
                       </span>
                     </div>
 
@@ -123,7 +118,7 @@ export default function RoadmapsPage() {
                     <div className="w-full h-1.5 rounded-full bg-foreground/5 overflow-hidden">
                       <div 
                         className="h-full bg-accent transition-all duration-500" 
-                        style={{ width: `${Math.min(100, roadmap.steps.length * 20)}%` }}
+                        style={{ width: `${Math.min(100, roadmap.stepCount * 20)}%` }}
                       />
                     </div>
                   </div>
@@ -137,7 +132,7 @@ export default function RoadmapsPage() {
 
               {/* Creator Card */}
               <Link 
-                href="/artdashboard" 
+                href="/artdashboard?tab=fiches&section=roadmaps" 
                 className="flex flex-col items-center justify-center border-2 border-dashed border-foreground/10 hover:border-accent/50 rounded-2xl p-6 text-center group transition-colors min-h-[180px]"
               >
                 <span className="text-3xl text-muted-foreground group-hover:text-accent transition-colors mb-2">+</span>

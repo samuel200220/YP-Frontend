@@ -5,6 +5,9 @@ export interface PendingArtist {
     lastName: string;
     artistName: string;
     slug: string;
+    location?: string | null;
+    specialties?: string[];
+    bio?: string | null;
     status: string;
     kernelUserId?: string;
     kernelActorId?: string;
@@ -13,8 +16,12 @@ export interface PendingArtist {
     createdAt: string;
 }
 
-// Le nouveau pipeline KSM utilise les types de gouvernance de `@/types/provisioning`
-// (BusinessActorGovernance, OrganizationGovernance). L'ancien flux d'approbation MFA
-// (ApproveArtistRequest / ApproveArtistMfaRequest / ApproveArtistMfaResponse) a été supprimé.
+export interface RegisteredArtist {
+    id: string;
+    name: string;
+    slug: string;
+    email: string;
+    status: string;
+}
 
 export type AdminRecord = Record<string, unknown>;

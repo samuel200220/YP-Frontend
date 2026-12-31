@@ -272,7 +272,10 @@
     "terms": "Terms of Use",
     "termsSuffix": ".",
     "alreadyAccount": "Already have an account?",
-    "login": "Sign in"
+    "login": "Sign in",
+    "paintingInfo": "Your type of painting",
+    "paintingInfoPlaceholder": "E.g. oil painting, portraits and landscapes, impressionist style, for 5 years…",
+    "paintingInfoHint": "At least 30 characters. The administrator reads this to verify your account."
   },
   "Cart": {
     "emptyTitle": "Your cart is empty",
@@ -495,6 +498,7 @@
       "draft": "Draft",
       "published": "Published",
       "onSale": "On Sale",
+      "sold": "Sold",
       "archived": "Archived"
     },
     "edit": "Edit",
@@ -626,7 +630,8 @@
     "orderTitle": "Order",
     "close": "Close",
     "artistSpace": "Artist Space",
-    "buyerSpace": "Buyer Space"
+    "buyerSpace": "Buyer Space",
+    "sheets": "Sheets"
   },
   "Chat": {
     "messaging": "Messaging",
@@ -777,6 +782,99 @@
     "keywords": "modern art, contemporary art, art gallery, buy artwork, artists, painting, exhibition, art marketplace, Cameroon, Africa",
     "homeOgTitle": "YowPainter — Contemporary art at your fingertips",
     "homeOgDescription": "An elegant marketplace to discover artists and acquire unique works."
+  },
+  "FicheManager": {
+    "title": "My painting sheets",
+    "subtitle": "Create, edit and manage your technical content.",
+    "newSheet": "New sheet",
+    "loading": "Loading sheets…",
+    "loadError": "Unable to load your sheets.",
+    "retry": "Try again",
+    "empty": "You haven’t created any sheet yet.",
+    "status": {
+      "DRAFT": "Draft",
+      "REVIEW": "In review",
+      "PUBLISHED": "Published",
+      "REJECTED": "Rejected",
+      "ARCHIVED": "Archived"
+    },
+    "level": {
+      "BEGINNER": "Beginner",
+      "INTERMEDIATE": "Intermediate",
+      "ADVANCED": "Advanced"
+    },
+    "actions": {
+      "withdraw": "Withdraw",
+      "archive": "Archive",
+      "restore": "Republish",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "notices": {
+      "withdrawn": "Sheet withdrawn from review (draft).",
+      "archived": "Sheet archived.",
+      "restored": "Sheet republished.",
+      "deleted": "Sheet deleted.",
+      "submitted": "Sheet published.",
+      "draftSaved": "Draft saved."
+    },
+    "reviewHint": "Waiting for approval by an administrator.",
+    "form": {
+      "createTitle": "Create a sheet",
+      "editTitle": "Edit sheet",
+      "publishedWarning": "Editing a published sheet turns it back into a draft: publish it again after your changes.",
+      "rejectionReason": "Rejection reason: {reason}",
+      "requiredTitleQuestion": "Title and question are required.",
+      "requiredCategory": "Choose a category.",
+      "requiredTag": "Add at least one keyword before sending the sheet for review.",
+      "submitFailed": "{error} (the draft was saved; you can fix it and send it again.)",
+      "fieldTitle": "Title",
+      "fieldQuestion": "Question",
+      "fieldCategory": "Category",
+      "fieldTool": "Medium",
+      "fieldLevel": "Level",
+      "fieldDuration": "Duration",
+      "fieldSummary": "Summary",
+      "fieldSectionTitle": "Section title",
+      "fieldTags": "Keywords, comma-separated",
+      "fieldContent": "Content",
+      "cancel": "Cancel",
+      "draft": "Draft",
+      "sending": "Sending…",
+      "submit": "Publish",
+      "exerciseSection": "Sheet exercise",
+      "exerciseHint": "A short exercise related to this sheet: visitors do it in the workshop, then get feedback. Required to publish.",
+      "exerciseKind": "Exercise type",
+      "kindDRAWING": "Drawing",
+      "kindLINE": "Strokes",
+      "kindMIX": "Colour mixing",
+      "exerciseTitle": "Exercise title",
+      "exerciseSteps": "Steps (one per line, 4 maximum)",
+      "exerciseTraits": "Number of strokes",
+      "exerciseColors": "Colours to use (at least one)",
+      "exerciseColorsMix": "Pigments to mix (2 or 3, the first in the largest share)",
+      "requiredExercise": "Add an exercise (title and steps) related to the sheet before publishing it.",
+      "allRequired": "Fill in every field to create the sheet (none is optional).",
+      "missingFields": "Fields to complete: {fields}."
+    },
+    "deleteModal": {
+      "title": "Delete sheet",
+      "message": "Permanently delete “{title}”?",
+      "confirm": "Delete"
+    },
+    "questions": {
+      "title": "Visitor questions",
+      "hint": "Answer with a text, visible right away, or link one of your sheets (visible once published).",
+      "empty": "No pending question.",
+      "loadError": "Could not load the questions.",
+      "choose": "Choose one of my sheets…",
+      "answer": "Answer",
+      "create": "Create a sheet to answer",
+      "answered": "Answer saved.",
+      "write": "Write your answer…",
+      "sendText": "Send answer",
+      "orSheet": "Or answer with a sheet"
+    }
   },
   "RateApp": {
     "ctaTitle": "Enjoying YowPainter?",

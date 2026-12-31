@@ -10,13 +10,16 @@ export function useRequireRole(allowedRole: string, redirectTo = '/login') {
     const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
     useEffect(() => {
-        if (!isAuthenticated) {
+        // Au rechargement d'une page, le rendu d'hydratation voit encore une session vide :
+        // on lit l'etat courant du store pour ne pas renvoyer un utilisateur connecte.
+        const session = useAuthStore.getState();
+        if (!session.isAuthenticated) {
             router.replace(redirectTo);
             return;
         }
 
-        if (user?.role !== allowedRole) {
-            router.replace(getDashboardRoute(user?.role));
+        if (session.user?.role !== allowedRole) {
+            router.replace(getDashboardRoute(session.user?.role));
         }
     }, [isAuthenticated, user?.role, allowedRole, redirectTo, router]);
 

@@ -94,7 +94,9 @@ export default function CartPage() {
                     <span className="w-8 text-center text-sm font-bold">{item.quantity}</span>
                     <button 
                       onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                      className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-foreground/5 transition-colors"
+                      disabled={item.quantity >= (item.stock ?? Infinity)}
+                      title={item.quantity >= (item.stock ?? Infinity) ? 'Stock maximum atteint' : undefined}
+                      className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-foreground/5 transition-colors disabled:opacity-25"
                     >
                       <Plus size={14} />
                     </button>
@@ -106,6 +108,7 @@ export default function CartPage() {
                     <span className="font-display text-xl sm:text-2xl font-black text-accent tracking-tighter">
                       {formatPrice(item.price)}
                     </span>
+                    <span className="block text-xs font-bold text-foreground/50">Total : {formatPrice(item.price * item.quantity)}</span>
                   </div>
                 </div>
               </div>

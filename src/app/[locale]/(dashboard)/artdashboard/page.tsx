@@ -28,6 +28,7 @@ import ActuCard from '@/components/artdashboard/ActuCard'
 import ConfirmModal from '@/components/ui/ConfirmModal'
 import WalletTab from '@/components/artdashboard/WalletTab'
 import DashboardSidebar from '@/components/dashboard/DashboardSidebar'
+import FicheManager from '@/components/artdashboard/FicheManager'
 import ProvisioningStepper from '@/components/artist/ProvisioningStepper'
 import { useProvisioningStatus } from '@/hooks/artist/useProvisioning'
 
@@ -66,7 +67,7 @@ const GRADIENTS = [
 ]
 
 /* ── Petits composants inline ── */
-type Tab = 'oeuvres' | 'articles' | 'evenements' | 'actu' | 'portefeuille'
+type Tab = 'oeuvres' | 'articles' | 'evenements' | 'actu' | 'portefeuille' | 'fiches'
 type ModalState = { dataset: (Work | Article)[]; index: number } | null
 
 function PlusIcon() {
@@ -128,6 +129,15 @@ function ArtistDashboardInner() {
   const [tab, setTab] = useState<Tab>('oeuvres')
   const [currentPage, setCurrentPage] = useState(1)
   const ITEMS_PER_PAGE = 6
+
+  // Permet d'ouvrir directement un onglet depuis un lien (ex: /artdashboard?tab=fiches&section=roadmaps)
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const tabParam = new URLSearchParams(window.location.search).get('tab') as Tab | null
+    if (tabParam && ['oeuvres', 'articles', 'evenements', 'actu', 'portefeuille', 'fiches'].includes(tabParam)) {
+      setTab(tabParam)
+    }
+  }, [])
 
 
   // Reset pagination on tab change
@@ -407,6 +417,7 @@ function ArtistDashboardInner() {
     { id: 'evenements', label: t('events'), icon: <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24"><path d="M2 9a2 2 0 0 1 0-4V3h20v2a2 2 0 0 1 0 4v2a2 2 0 0 1 0 4v2H2v-2a2 2 0 0 1 0-4V9z" /></svg> },
     { id: 'actu', label: t('actu'), icon: <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z" /><path d="M3 9h18" /><path d="M9 21V9" /></svg> },
     { id: 'portefeuille', label: t('wallet'), icon: <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4" /><path d="M4 6v12c0 1.1.9 2 2 2h14v-4" /><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z" /></svg> },
+    { id: 'fiches', label: t('sheets'), icon: <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24"><path d="M9 2H5a2 2 0 0 0-2 2v4m18-4h-4m4 0v18H5V8m0 0H2" /></svg> },
   ]
 
   if (!isReady) {
@@ -417,7 +428,8 @@ function ArtistDashboardInner() {
     )
   }
 
-  const showPendingScreen = false;
+  // Tant que le super admin n'a pas verifie le compte, le tableau de bord reste ferme.
+  const showPendingScreen = user?.canAccessDashboard === false;
 
   if (showPendingScreen) {
     const handleRefresh = async () => {
@@ -480,11 +492,11 @@ function ArtistDashboardInner() {
             </div>
 
             <h1 className="font-serif text-3xl md:text-4xl font-medium tracking-tight mb-4 text-foreground">
-              Organisation en attente
+              Compte en cours de vérification
             </h1>
 
             <p className="text-foreground/70 font-light leading-relaxed mb-8">
-              Votre compte artiste a bien été créé, mais votre organisation n'est pas encore activée ou validée par notre équipe sur le Kernel Core.
+              Votre compte peintre a bien été créé. Un administrateur doit vérifier votre dossier avant que vous puissiez publier quoi que ce soit.
             </p>
 
             <div className="space-y-4">
@@ -785,6 +797,9 @@ function ArtistDashboardInner() {
           </div>
         )}
         {tab === 'portefeuille' && <WalletTab />}
+        {tab === 'fiches' && (
+          <FicheManager />
+        )}
         </div>
       </div>
 
