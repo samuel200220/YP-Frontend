@@ -1,8 +1,9 @@
 'use client'
 
 import { BASE_PIGMENTS } from '@/components/atelier/ColorMixer'
+import RoadmapManager from './RoadmapManager'
 import VisitorQuestions from './VisitorQuestions'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { Archive, ChevronDown, Edit3, Plus, RotateCcw, Trash2, Undo2 } from 'lucide-react'
 import ConfirmModal from '@/components/ui/ConfirmModal'
@@ -182,6 +183,13 @@ export default function FicheManager() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [deleteTarget, setDeleteTarget] = useState<KnowledgeSheet | null>(null)
+  const [section, setSection] = useState<'sheets' | 'roadmaps'>('sheets')
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const param = new URLSearchParams(window.location.search).get('section')
+    if (param === 'roadmaps') setSection('roadmaps')
+  }, [])
 
   const defaultCategoryId = categories.find((category) => category.slug === 'technique')?.id ?? categories[0]?.id ?? ''
 
@@ -266,6 +274,35 @@ export default function FicheManager() {
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap gap-2 border-b border-foreground/10 pb-4">
+        <button
+          type="button"
+          onClick={() => setSection('sheets')}
+          className={`px-4 py-2 rounded-full text-xs font-bold transition-colors ${
+            section === 'sheets'
+              ? 'bg-accent text-white'
+              : 'border border-foreground/10 text-foreground/60 hover:text-foreground'
+          }`}
+        >
+          Fiches techniques ({sheets.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setSection('roadmaps')}
+          className={`px-4 py-2 rounded-full text-xs font-bold transition-colors ${
+            section === 'roadmaps'
+              ? 'bg-accent text-white'
+              : 'border border-foreground/10 text-foreground/60 hover:text-foreground'
+          }`}
+        >
+          Roadmaps (parcours)
+        </button>
+      </div>
+
+      {section === 'roadmaps' ? (
+        <RoadmapManager mySheets={sheets} />
+      ) : (
+        <>
       <div className="flex items-center justify-between gap-4">
         <div>
           <h2 className="font-serif text-2xl font-semibold">{t('title')}</h2>
@@ -448,6 +485,8 @@ export default function FicheManager() {
         message={t('deleteModal.message', { title: deleteTarget?.title ?? '' })}
         confirmLabel={t('deleteModal.confirm')}
       />
+        </>
+      )}
     </div>
   )
 }

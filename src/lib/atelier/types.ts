@@ -59,6 +59,7 @@ export type Roadmap = {
 
 export type AtelierCategory = {
   id: string
+  parentId: string | null
   slug: string
   /** Discipline racine (Peinture, Dessin...) par opposition aux sous-categories (Technique, Pigment...). */
   isRoot: boolean

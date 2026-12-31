@@ -1,8 +1,9 @@
 'use client'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { artistKnowledgeApi, type QuestionAnswer } from './api/artistApi'
-import type { KnowledgeSheetRequest } from './api/types'
+import { artistKnowledgeApi, artistRoadmapApi, type QuestionAnswer } from './api/artistApi'
+import { fetchAllPages, knowledgeApi } from './api/knowledgeApi'
+import type { KnowledgeRoadmapRequest, KnowledgeSheetRequest } from './api/types'
 
 const KEY = ['atelier', 'artist', 'sheets'] as const
 
@@ -63,6 +64,44 @@ export function useAnswerQuestion() {
   return useMutation({
     mutationFn: ({ id, answer }: { id: string; answer: QuestionAnswer }) =>
       artistKnowledgeApi.answerQuestion(id, answer),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['atelier'] }),
+    meta: { suppressError: true },
+  })
+}
+
+const ROADMAPS_KEY = ['atelier', 'artist', 'roadmaps'] as const
+
+export function useMyRoadmaps() {
+  const query = useQuery({ queryKey: ROADMAPS_KEY, queryFn: () => artistRoadmapApi.listMine(), refetchOnMount: 'always' })
+  return { roadmaps: query.data ?? [], isLoading: query.isLoading, isError: query.isError, refetch: query.refetch }
+}
+
+export function usePublishedSheetsCatalog() {
+  const query = useQuery({
+    queryKey: ['atelier', 'published-sheets-catalog'],
+    queryFn: () => fetchAllPages((page) => knowledgeApi.listSheets({ page, sort: 'title' })),
+  })
+  return { sheets: query.data ?? [], isLoading: query.isLoading }
+}
+
+export function useSaveRoadmap() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, body, submit }: { id?: string; body: KnowledgeRoadmapRequest; submit: boolean }) => {
+      const saved = id ? await artistRoadmapApi.update(id, body) : await artistRoadmapApi.create(body)
+      return submit ? artistRoadmapApi.submit(saved.id) : saved
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['atelier'] }),
+    meta: { suppressError: true },
+  })
+}
+
+export function useRoadmapAction(action: 'withdraw' | 'archive' | 'restore' | 'remove') {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await artistRoadmapApi[action](id)
+    },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['atelier'] }),
     meta: { suppressError: true },
   })

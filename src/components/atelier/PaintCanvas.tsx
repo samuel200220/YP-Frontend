@@ -2,9 +2,6 @@
 
 import React, { useRef, useState, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
-import { generatePaintCommands, type AIContext, type DrawCommand } from '@/lib/atelier/aiPaintService'
-import { useQueryClient } from '@tanstack/react-query'
-import { ficheQuery, roadmapQuery } from '@/lib/atelier/hooks'
 import ColorMixer, { nameOf, type Pigment } from './ColorMixer'
 import ExercisePanel from './ExercisePanel'
 import { mixPigments } from '@/lib/atelier/kubelkaMunk'
@@ -165,9 +162,6 @@ function PanelContent({
   handleUndo, handleRedo,
   handleClearCanvas,
   handleDownload,
-  isAiPainting,
-  aiStatusMessage,
-  handleAiPaint,
   onMouseDown,
   onMouseMove,
   onMouseUp,
@@ -206,9 +200,6 @@ function PanelContent({
   handleRedo: () => void
   handleClearCanvas: () => void
   handleDownload: () => void
-  isAiPainting: boolean
-  aiStatusMessage: string
-  handleAiPaint: () => void
   onMouseDown: (e: React.MouseEvent<HTMLCanvasElement>) => void
   onMouseMove: (e: React.MouseEvent<HTMLCanvasElement>) => void
   onMouseUp: (e: React.MouseEvent<HTMLCanvasElement>) => void
@@ -224,7 +215,7 @@ function PanelContent({
   function updateToolCursor(e: React.MouseEvent<HTMLCanvasElement>) {
     const canvasArea = canvasAreaRef.current
     const cursor = toolCursorRef.current
-    if (!canvasArea || !cursor || isAiPainting) return
+    if (!canvasArea || !cursor) return
 
     const areaRect = canvasArea.getBoundingClientRect()
     // The cursor origin is the exact mouse position used by getPos() to draw.
@@ -260,11 +251,11 @@ function PanelContent({
         <div className="flex gap-1.5 items-center">
           <button
             onClick={handleUndo}
-            disabled={!canUndo || isAiPainting}
+            disabled={!canUndo}
             title="Annuler (Ctrl+Z)"
             className={`w-8 h-8 rounded flex items-center justify-center text-sm border transition-colors ${
-              canUndo && !isAiPainting 
-                ? 'bg-[#d6b189]/20 border-[#d6b189]/30 text-[#d6b189] hover:bg-[#d6b189]/30' 
+              canUndo
+                ? 'bg-[#d6b189]/20 border-[#d6b189]/30 text-[#d6b189] hover:bg-[#d6b189]/30'
                 : 'border-[#d6b189]/10 text-[#d6b189]/30 cursor-not-allowed'
             }`}
           >
@@ -273,31 +264,15 @@ function PanelContent({
 
           <button
             onClick={handleRedo}
-            disabled={!canRedo || isAiPainting}
+            disabled={!canRedo}
             title="Rétablir (Ctrl+Y)"
             className={`w-8 h-8 rounded flex items-center justify-center text-sm border transition-colors ${
-              canRedo && !isAiPainting 
-                ? 'bg-[#d6b189]/20 border-[#d6b189]/30 text-[#d6b189] hover:bg-[#d6b189]/30' 
+              canRedo
+                ? 'bg-[#d6b189]/20 border-[#d6b189]/30 text-[#d6b189] hover:bg-[#d6b189]/30'
                 : 'border-[#d6b189]/10 text-[#d6b189]/30 cursor-not-allowed'
             }`}
           >
             ↪️
-          </button>
-
-          <div className="w-[1px] h-5 bg-[#d6b189]/20 mx-1" />
-
-          {/* AI Inspiration Button */}
-          <button
-            onClick={handleAiPaint}
-            disabled={isAiPainting}
-            title="Peinture guidée par l'IA"
-            className={`w-8 h-8 rounded flex items-center justify-center text-sm border transition-all duration-300 ${
-              isAiPainting 
-                ? 'bg-emerald-500/30 border-emerald-500 text-emerald-300 animate-pulse' 
-                : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/25'
-            }`}
-          >
-            💡
           </button>
 
           <div className="w-[1px] h-5 bg-[#d6b189]/20 mx-1" />
@@ -309,13 +284,6 @@ function PanelContent({
           >
             🖼️
           </button>
-          <input
-            type="file"
-            ref={fileInputRef}
-            onChange={() => {}}
-            accept="image/*"
-            style={{ display: 'none' }}
-          />
 
           <button
             onClick={handleDownload}
@@ -354,7 +322,6 @@ function PanelContent({
               key={id}
               role="tab"
               aria-selected={active}
-              disabled={isAiPainting}
               onClick={() => setView(id)}
               className={`border-b-4 py-2 ${active ? 'border-[#9d6a3b] bg-[#fff9f0]' : 'border-transparent opacity-60'}`}
             >
@@ -476,12 +443,6 @@ function PanelContent({
 
       {/* Canvas Drawing Area */}
       <div className={`${view === 'mix' ? 'hidden' : 'flex'} relative min-h-[340px] shrink-0 flex-1 items-center justify-center overflow-hidden bg-[#cbd2c7] p-2 sm:p-3`}>
-        <style>{`
-          @keyframes aiPulse {
-            0%, 100% { transform: scale(1); opacity: 0.8; }
-            50% { transform: scale(1.03); opacity: 1; }
-          }
-        `}</style>
         <div ref={canvasAreaRef} className="relative h-full max-h-[480px] w-auto max-w-full aspect-[4/3]">
           {/* Background canvas */}
           <canvas
@@ -495,45 +456,31 @@ function PanelContent({
             ref={drawCanvasRef}
             width={640}
             height={480}
-            onMouseDown={isAiPainting ? undefined : onMouseDown}
-            onMouseEnter={isAiPainting ? undefined : updateToolCursor}
-            onMouseMove={isAiPainting ? undefined : (e) => {
+            onMouseDown={onMouseDown}
+            onMouseEnter={updateToolCursor}
+            onMouseMove={(e) => {
               updateToolCursor(e)
               onMouseMove(e)
             }}
-            onMouseUp={isAiPainting ? undefined : onMouseUp}
-            onMouseLeave={isAiPainting ? undefined : handleCanvasLeave}
-            onTouchStart={isAiPainting ? undefined : onTouchStart}
-            onTouchMove={isAiPainting ? undefined : onTouchMove}
-            onTouchEnd={isAiPainting ? undefined : onTouchEnd}
+            onMouseUp={onMouseUp}
+            onMouseLeave={handleCanvasLeave}
+            onTouchStart={onTouchStart}
+            onTouchMove={onTouchMove}
+            onTouchEnd={onTouchEnd}
             className="relative block w-full h-full touch-none shadow-lg border border-black/10"
-            style={{ cursor: isAiPainting ? 'not-allowed' : 'none' }}
+            style={{ cursor: 'none' }}
           />
 
-          {!isAiPainting && (
-            <div
-              ref={toolCursorRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute z-20 transition-opacity duration-75"
-              style={{ left: 0, top: 0, width: 0, height: 0, opacity: 0 }}
-            >
-              <span className={`absolute whitespace-nowrap text-base leading-none drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)] ${tool === 'pencil' ? '-left-3 -top-4' : '-left-2 -top-3'}`}>
-                {selectedTool.icon}
-              </span>
-            </div>
-          )}
-
-          {/* AI Painting Overlay */}
-          {isAiPainting && aiStatusMessage && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/35 z-10 pointer-events-none">
-              <div
-                className="bg-[#2a2019]/90 text-[#d6b189] px-6 py-3.5 rounded-xl text-sm font-semibold text-center border border-[#d6b189]/30 max-w-[85%]"
-                style={{ animation: 'aiPulse 1.5s ease-in-out infinite' }}
-              >
-                {aiStatusMessage}
-              </div>
-            </div>
-          )}
+          <div
+            ref={toolCursorRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute z-20 transition-opacity duration-75"
+            style={{ left: 0, top: 0, width: 0, height: 0, opacity: 0 }}
+          >
+            <span className={`absolute whitespace-nowrap text-base leading-none drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)] ${tool === 'pencil' ? '-left-3 -top-4' : '-left-2 -top-3'}`}>
+              {selectedTool.icon}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -652,11 +599,7 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
   const [view, setView] = useState<CanvasView>('draw')
   const [pigments, setPigments] = useState<Pigment[]>([])
 
-  const [isAiPainting, setIsAiPainting] = useState(false)
-  const [aiStatusMessage, setAiStatusMessage] = useState('')
-  const aiCancelRef = useRef(false)
-  const queryClient = useQueryClient()
-  // Un devoir n'est propose que sur la page d'une fiche ; ailleurs l'atelier est inchange.
+  // Un devoir n'est propose que sur la page d'une fiche ou d'une roadmap ; ailleurs l'atelier est inchange.
   const exerciseMatch = usePathname().match(/^\/atelier\/(fiches|roadmaps)\/([^/]+)/)
   const ficheSlug = exerciseMatch?.[2]
   const exerciseTarget = exerciseMatch?.[1] === 'roadmaps' ? 'roadmaps' : 'sheets'
@@ -675,47 +618,6 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
       window.removeEventListener('keydown', closeCanvasWithEscape)
     }
   }, [])
-
-  /** Contexte de la page ouverte (fiche ou roadmap), lu dans le cache react-query ou charge a la demande. */
-  async function detectPageContext(): Promise<AIContext | null> {
-    if (typeof window === 'undefined') return null
-    const path = window.location.pathname
-
-    const ficheMatch = path.match(/\/atelier\/fiches\/([^/]+)/)
-    if (ficheMatch) {
-      const slug = ficheMatch[1]
-      const fiche = await queryClient.fetchQuery(ficheQuery(slug)).catch(() => null)
-      if (fiche) {
-        return {
-          type: 'fiche',
-          title: fiche.title,
-          summary: fiche.summary,
-          tags: fiche.tags,
-          category: fiche.category,
-          tool: fiche.tool,
-          level: fiche.level,
-        }
-      }
-    }
-
-    const roadmapMatch = path.match(/\/atelier\/roadmaps\/([^/]+)/)
-    if (roadmapMatch) {
-      const slug = roadmapMatch[1]
-      const roadmap = await queryClient.fetchQuery(roadmapQuery(slug)).catch(() => null)
-      if (roadmap) {
-        return {
-          type: 'roadmap',
-          title: roadmap.title,
-          summary: roadmap.summary,
-          tags: [],
-          category: roadmap.level,
-          level: roadmap.level,
-        }
-      }
-    }
-
-    return null
-  }
 
   const drawCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const bgCanvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -746,107 +648,6 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
     setCanUndo(true)
     setCanRedo(false)
   }, [])
-
-  function executeCommand(ctx: CanvasRenderingContext2D, bgCtx: CanvasRenderingContext2D, cmd: DrawCommand) {
-    switch (cmd.action) {
-      case 'setBg':
-        bgCtx.fillStyle = cmd.color
-        bgCtx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height)
-        break
-      case 'setColor':
-        ctx.strokeStyle = cmd.color
-        ctx.fillStyle = cmd.color
-        break
-      case 'setSize':
-        ctx.lineWidth = cmd.size
-        break
-      case 'setOpacity':
-        ctx.globalAlpha = cmd.opacity
-        break
-      case 'clear':
-        ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
-        break
-      case 'line':
-        ctx.beginPath()
-        ctx.moveTo(cmd.x1, cmd.y1)
-        ctx.lineTo(cmd.x2, cmd.y2)
-        ctx.stroke()
-        break
-      case 'circle':
-        ctx.beginPath()
-        ctx.ellipse(cmd.cx, cmd.cy, cmd.r, cmd.r, 0, 0, Math.PI * 2)
-        ctx.stroke()
-        break
-      case 'rect':
-        ctx.strokeRect(cmd.x, cmd.y, cmd.w, cmd.h)
-        break
-      case 'fill':
-        floodFill(ctx, cmd.x, cmd.y, cmd.color)
-        break
-      case 'dot': {
-        const r = Math.max(ctx.lineWidth, 2) / 2
-        ctx.beginPath()
-        ctx.ellipse(cmd.x, cmd.y, r, r, 0, 0, Math.PI * 2)
-        ctx.fill()
-        break
-      }
-      case 'spray': {
-        const density = cmd.density ?? 20
-        const radius = cmd.radius ?? 30
-        for (let i = 0; i < density; i++) {
-          const angle = seededUnit(i * 17 + Math.round(cmd.x) * 31) * Math.PI * 2
-          const r = Math.sqrt(seededUnit(i * 23 + Math.round(cmd.y) * 43)) * radius
-          ctx.fillRect(cmd.x + Math.cos(angle) * r, cmd.y + Math.sin(angle) * r, 1.5, 1.5)
-        }
-        break
-      }
-    }
-  }
-
-  async function animateAiPaint(commands: DrawCommand[]) {
-    const canvas = drawCanvasRef.current
-    const bgCanvas = bgCanvasRef.current
-    if (!canvas || !bgCanvas) return
-
-    const ctx = canvas.getContext('2d')
-    const bgCtx = bgCanvas.getContext('2d')
-    if (!ctx || !bgCtx) return
-
-    for (let i = 0; i < commands.length; i++) {
-      if (aiCancelRef.current) break
-      setAiStatusMessage(`L'IA dessine… ${Math.round((i / commands.length) * 100)}%`)
-      executeCommand(ctx, bgCtx, commands[i])
-      await new Promise(resolve => setTimeout(resolve, 100))
-    }
-
-    if (!aiCancelRef.current) {
-      setAiStatusMessage('✨ Œuvre terminée !')
-      await new Promise(resolve => setTimeout(resolve, 1000))
-    }
-
-    setIsAiPainting(false)
-    setAiStatusMessage('')
-    aiCancelRef.current = false
-  }
-
-  const handleAiPaint = useCallback(async () => {
-    const context = await detectPageContext()
-    if (!context) {
-      setAiStatusMessage('ℹ️ Ouvrez une fiche pour lancer le dessin automatique')
-      setIsAiPainting(true)
-      await new Promise(resolve => setTimeout(resolve, 2000))
-      setIsAiPainting(false)
-      setAiStatusMessage('')
-      return
-    }
-
-    aiCancelRef.current = false
-    setAiStatusMessage('🤔 Inspiration créative en cours…')
-    setIsAiPainting(true)
-
-    const commands = await generatePaintCommands(context)
-    await animateAiPaint(commands)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleUndo = useCallback(() => {
     const canvas = drawCanvasRef.current
@@ -1256,64 +1057,6 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
     return `#${toHex(r)}${toHex(g)}${toHex(b)}`
   }
 
-  const draw = (ctx: CanvasRenderingContext2D, commands: DrawCommand[]) => {
-    ctx.save()
-    commands.forEach(cmd => {
-      if (cmd.action === 'setBg') {
-        ctx.save()
-        ctx.fillStyle = cmd.color
-        ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height)
-        ctx.restore()
-        return
-      }
-      if (cmd.action === 'setColor') {
-        ctx.fillStyle = cmd.color
-        ctx.strokeStyle = cmd.color
-        return
-      }
-      if (cmd.action === 'setSize') {
-        ctx.lineWidth = cmd.size
-        return
-      }
-      if (cmd.action === 'setOpacity') {
-        ctx.globalAlpha = cmd.opacity
-        return
-      }
-      if (cmd.action === 'clear') {
-        ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
-        return
-      }
-      if (cmd.action === 'line') {
-        ctx.beginPath()
-        ctx.moveTo(cmd.x1, cmd.y1)
-        ctx.lineTo(cmd.x2, cmd.y2)
-        ctx.stroke()
-      } else if (cmd.action === 'circle') {
-        ctx.beginPath()
-        ctx.ellipse(cmd.cx, cmd.cy, cmd.r, cmd.r, 0, 0, Math.PI * 2)
-        ctx.stroke()
-      } else if (cmd.action === 'rect') {
-        ctx.strokeRect(cmd.x, cmd.y, cmd.w, cmd.h)
-      } else if (cmd.action === 'fill') {
-        floodFill(ctx, cmd.x, cmd.y, cmd.color)
-      } else if (cmd.action === 'dot') {
-        const r = Math.max(ctx.lineWidth, 2) / 2
-        ctx.beginPath()
-        ctx.ellipse(cmd.x, cmd.y, r, r, 0, 0, Math.PI * 2)
-        ctx.fill()
-      } else if (cmd.action === 'spray') {
-        const density = cmd.density ?? 20
-        const radius = cmd.radius ?? 30
-        for (let i = 0; i < density; i++) {
-          const angle = seededUnit(i * 17 + Math.round(cmd.x) * 31) * Math.PI * 2
-          const r = Math.sqrt(seededUnit(i * 23 + Math.round(cmd.y) * 43)) * radius
-          ctx.fillRect(cmd.x + Math.cos(angle) * r, cmd.y + Math.sin(angle) * r, 1.5, 1.5)
-        }
-      }
-    })
-    ctx.restore()
-  }
-
   if (mode === 'panel') {
     return (
       <div className="w-full h-full min-h-[520px]">
@@ -1348,9 +1091,6 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
           handleRedo={handleRedo}
           handleClearCanvas={handleClearCanvas}
           handleDownload={handleDownload}
-          isAiPainting={isAiPainting}
-          aiStatusMessage={aiStatusMessage}
-          handleAiPaint={handleAiPaint}
           onMouseDown={onDown}
           onMouseMove={onMove}
           onMouseUp={onUp}
@@ -1428,9 +1168,6 @@ export default function PaintCanvas({ mode = 'floating' }: { mode?: 'floating' |
               handleRedo={handleRedo}
               handleClearCanvas={handleClearCanvas}
               handleDownload={handleDownload}
-              isAiPainting={isAiPainting}
-              aiStatusMessage={aiStatusMessage}
-              handleAiPaint={handleAiPaint}
               onMouseDown={onDown}
               onMouseMove={onMove}
               onMouseUp={onUp}

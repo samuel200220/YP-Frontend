@@ -1,21 +1,32 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
 import { Link } from '@/i18n/navigation'
-import { User } from 'lucide-react'
+import { ArtworksService } from '@/lib/services/ArtworksService'
+import { AtelierError, AtelierLoading } from '@/components/atelier/AtelierState'
+import { Palette, User } from 'lucide-react'
 
-const oeuvres = [
-  { id: 1, title: 'Composition en bleu', artist: 'Marie Durand', technique: 'Huile sur toile', year: '2024', img: '/assets/img/AdobeStock_343421667.jpeg' },
-  { id: 2, title: 'Paysage automnal', artist: 'Marc Renaud', technique: 'Aquarelle', year: '2023', img: '/assets/img/AdobeStock_374970185.jpeg' },
-  { id: 3, title: 'Abstraction minérale', artist: 'Sophie Dumas', technique: 'Acrylique', year: '2025', img: '/assets/img/joseph-morris-Tac8FvqAnEw-unsplash.jpg' },
-  { id: 4, title: 'Nature morte aux pigments', artist: 'Pierre Lavigne', technique: 'Huile sur panneau', year: '2024', img: '/assets/img/mick-haupt-8tN0Uq0GjCs-unsplash.jpg' },
-  { id: 5, title: 'Fresque urbaine', artist: 'Jean-Marc Olivier', technique: 'Fresque', year: '2023', img: '/assets/img/steptodown.com255980.jpg' },
-  { id: 6, title: 'Étude botanique', artist: 'Marie-Hélène Vu', technique: 'Aquarelle', year: '2025', img: '/assets/img/steptodown.com559072.jpg' },
-  { id: 7, title: 'Portrait en glacis', artist: 'Nathalie Perrin', technique: 'Huile', year: '2024', img: '/assets/img/steptodown.com917188.jpg' },
-  { id: 8, title: 'Gravure atmosphérique', artist: 'Thomas Collet', technique: 'Linogravure', year: '2025', img: '/assets/img/steptodown.com999905.jpg' },
-  { id: 9, title: 'Pastel provençal', artist: 'Élise Pontier', technique: 'Pastel sec', year: '2023', img: '/assets/img/378583.png' },
-]
+const TECHNIQUE_LABELS: Record<string, string> = {
+  OIL: 'Huile',
+  ACRYLIC: 'Acrylique',
+  WATERCOLOR: 'Aquarelle',
+  GOUACHE: 'Gouache',
+  PASTEL: 'Pastel',
+  CHARCOAL: 'Fusain',
+  PENCIL: 'Crayon',
+  MIXED_MEDIA: 'Technique mixte',
+  OTHER: 'Autre',
+}
 
 export default function OeuvresPage() {
+  const { data: oeuvres = [], isLoading, isError, refetch } = useQuery({
+    queryKey: ['atelier', 'public-artworks'],
+    queryFn: () => ArtworksService.getLatestArtworks(),
+  })
+
+  if (isLoading) return <AtelierLoading label="Chargement des œuvres de la communauté…" />
+  if (isError) return <AtelierError onRetry={() => refetch()} />
+
   return (
     <div className="space-y-12 py-8">
       {/* Breadcrumb & Header */}
@@ -25,55 +36,97 @@ export default function OeuvresPage() {
           <span>/</span>
           <span className="text-foreground">Œuvres</span>
         </div>
-        
-        <div className="space-y-2 border-b border-foreground/5 pb-6">
-          <span className="text-xs uppercase tracking-[0.2em] font-bold text-accent">Galerie Exposition</span>
-          <h1 className="font-serif text-3xl md:text-4xl font-medium tracking-tight">Exposition d'œuvres</h1>
-          <p className="text-muted-foreground text-sm max-w-2xl leading-relaxed">
-            Découvrez les créations virtuelles des peintres de notre communauté — une vitrine de savoir-faire technique et de sensibilité artistique.
-          </p>
+
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-foreground/5 pb-6">
+          <div className="space-y-2">
+            <span className="text-xs uppercase tracking-[0.2em] font-bold text-accent">Galerie Exposition</span>
+            <h1 className="font-serif text-3xl md:text-4xl font-medium tracking-tight">Exposition d&apos;œuvres</h1>
+            <p className="text-muted-foreground text-sm max-w-2xl leading-relaxed">
+              Découvrez les créations publiées par les peintres de la communauté — une vitrine de savoir-faire technique et de sensibilité artistique.
+            </p>
+          </div>
+          <Link
+            href="/galerie"
+            className="text-sm font-semibold text-accent hover:underline shrink-0"
+          >
+            Ouvrir la galerie complète &rarr;
+          </Link>
         </div>
       </div>
 
       {/* Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-        {oeuvres.map((oeuvre) => (
-          <article 
-            key={oeuvre.id} 
-            className="group bg-card border border-foreground/5 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-500"
+      {oeuvres.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-foreground/10 py-14 text-center space-y-3">
+          <p className="text-sm text-muted-foreground italic">
+            Aucune œuvre publiée pour le moment.
+          </p>
+          <Link
+            href="/atelier/fiches"
+            className="inline-block px-4 py-2 rounded-lg bg-accent text-accent-foreground text-xs font-bold"
           >
-            {/* Image Container with Hover zoom */}
-            <div className="relative aspect-[4/3] overflow-hidden bg-muted">
-              <img 
-                src={oeuvre.img} 
-                alt={oeuvre.title}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                <span className="px-4 py-2 bg-white text-black font-serif text-xs rounded-full shadow">
-                  Aperçu de l'œuvre
-                </span>
-              </div>
-            </div>
+            Explorer les fiches techniques
+          </Link>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          {oeuvres.map((oeuvre) => {
+            const cover = oeuvre.imageUrls?.[0]
+            const dateRaw = oeuvre.publishedAt || oeuvre.createdAt
+            const year = dateRaw ? new Date(dateRaw).getFullYear() : null
+            const techniqueLabel = oeuvre.technique ? (TECHNIQUE_LABELS[oeuvre.technique] ?? oeuvre.technique) : null
 
-            {/* Info */}
-            <div className="p-5 space-y-2">
-              <h3 className="font-serif text-lg font-bold truncate group-hover:text-accent transition-colors">
-                {oeuvre.title}
-              </h3>
-              <p className="text-xs text-accent font-medium flex items-center gap-1.5"><User className="w-3.5 h-3.5" /> {oeuvre.artist}</p>
-              <p className="text-[11px] text-muted-foreground">
-                {oeuvre.technique} &middot; {oeuvre.year}
-              </p>
-            </div>
-          </article>
-        ))}
-      </div>
+            return (
+              <Link
+                key={oeuvre.id}
+                href="/galerie"
+                className="group block bg-card border border-foreground/5 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-500"
+              >
+                <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+                  {cover ? (
+                    <img
+                      src={cover}
+                      alt={oeuvre.title || 'Œuvre'}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-accent/10 to-amber-500/10">
+                      <Palette className="w-10 h-10 text-accent/60" />
+                    </div>
+                  )}
+                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                    <span className="px-4 py-2 bg-white text-black font-serif text-xs rounded-full shadow">
+                      Voir dans la galerie
+                    </span>
+                  </div>
+                </div>
+
+                <div className="p-5 space-y-2">
+                  <h3 className="font-serif text-lg font-bold truncate group-hover:text-accent transition-colors">
+                    {oeuvre.title || 'Sans titre'}
+                  </h3>
+                  <p className="text-xs text-accent font-medium flex items-center gap-1.5">
+                    <User className="w-3.5 h-3.5" /> {oeuvre.artistName || 'Artiste YowPainter'}
+                  </p>
+                  {(techniqueLabel || year) && (
+                    <p className="text-[11px] text-muted-foreground">
+                      {[techniqueLabel, year].filter(Boolean).join(' · ')}
+                    </p>
+                  )}
+                </div>
+              </Link>
+            )
+          })}
+        </div>
+      )}
 
       {/* Footer Note */}
       <div className="text-center p-6 bg-accent/5 rounded-2xl border border-accent/10 max-w-xl mx-auto mt-8">
         <p className="text-xs text-muted-foreground">
-          Ces œuvres sont présentées à titre d'exposition virtuelle. Pour contribuer et proposer vos créations, veuillez vous connecter ou créer un compte.
+          Envie de publier vos propres œuvres ?{' '}
+          <Link href="/artdashboard" className="text-accent font-semibold underline">
+            Accédez à votre tableau de bord artiste
+          </Link>
+          .
         </p>
       </div>
     </div>

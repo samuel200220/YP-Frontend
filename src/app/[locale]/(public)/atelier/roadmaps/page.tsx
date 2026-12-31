@@ -68,7 +68,7 @@ export default function RoadmapsPage() {
           </p>
           <div className="pt-2">
             <Link 
-              href="/artdashboard" 
+              href="/artdashboard?tab=fiches&section=roadmaps" 
               className="block w-full text-center py-2.5 bg-accent hover:bg-accent/95 text-accent-foreground font-bold text-xs rounded-xl shadow transition-colors"
             >
               Créer une roadmap
@@ -132,7 +132,7 @@ export default function RoadmapsPage() {
 
               {/* Creator Card */}
               <Link 
-                href="/artdashboard" 
+                href="/artdashboard?tab=fiches&section=roadmaps" 
                 className="flex flex-col items-center justify-center border-2 border-dashed border-foreground/10 hover:border-accent/50 rounded-2xl p-6 text-center group transition-colors min-h-[180px]"
               >
                 <span className="text-3xl text-muted-foreground group-hover:text-accent transition-colors mb-2">+</span>

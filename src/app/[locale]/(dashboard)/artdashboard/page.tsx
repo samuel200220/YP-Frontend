@@ -130,6 +130,15 @@ function ArtistDashboardInner() {
   const [currentPage, setCurrentPage] = useState(1)
   const ITEMS_PER_PAGE = 6
 
+  // Permet d'ouvrir directement un onglet depuis un lien (ex: /artdashboard?tab=fiches&section=roadmaps)
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const tabParam = new URLSearchParams(window.location.search).get('tab') as Tab | null
+    if (tabParam && ['oeuvres', 'articles', 'evenements', 'actu', 'portefeuille', 'fiches'].includes(tabParam)) {
+      setTab(tabParam)
+    }
+  }, [])
+
 
   // Reset pagination on tab change
   useEffect(() => {

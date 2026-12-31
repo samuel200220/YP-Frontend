@@ -4,7 +4,7 @@ import OnlineResults from '@/components/atelier/OnlineResults'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from '@/i18n/navigation'
 import { useSearchParams } from 'next/navigation'
-import { usePublishedFiches } from '@/lib/atelier/hooks'
+import { useCategories, usePublishedFiches } from '@/lib/atelier/hooks'
 import { AtelierError, AtelierLoading } from '@/components/atelier/AtelierState'
 import { HelpCircle, Clock, BarChart3 } from 'lucide-react'
 
@@ -18,25 +18,55 @@ const LEVEL_ORDER: Record<string, number> = {
 export default function FichesClient() {
   const searchParams = useSearchParams()
   const { fiches: publishedFiches, isLoading, isError, refetch } = usePublishedFiches()
+  const { categories: knownCategories } = useCategories()
 
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategories, setSelectedCategories] = useState<Set<string>>(new Set())
   const [sortBy, setSortBy] = useState<string>('alpha')
 
-  // Set category filter from URL search params if present
+  // Set category filter from URL search params if present (including descendant sub-categories for root disciplines)
   useEffect(() => {
     const catParam = searchParams.get('cat') || searchParams.get('categorie')
-    if (catParam) {
-      // Find matching category in database (case insensitive match)
-      const wanted = catParam.toLowerCase()
-      const matched = publishedFiches.find(
-        (f) => f.category.toLowerCase() === wanted || f.categorySlug === wanted
+    if (!catParam) return
+
+    const wanted = catParam.toLowerCase()
+    const targetCategory = knownCategories.find(
+      (c) => c.slug.toLowerCase() === wanted || c.name.toLowerCase() === wanted
+    )
+
+    if (targetCategory) {
+      const includedIds = new Set<string>([targetCategory.id])
+      let added = true
+      while (added) {
+        added = false
+        for (const cat of knownCategories) {
+          if (cat.parentId && includedIds.has(cat.parentId) && !includedIds.has(cat.id)) {
+            includedIds.add(cat.id)
+            added = true
+          }
+        }
+      }
+      const includedSlugs = new Set(
+        knownCategories.filter((c) => includedIds.has(c.id)).map((c) => c.slug.toLowerCase())
       )
-      if (matched) {
-        setSelectedCategories(new Set([matched.category]))
+      const matchedNames = new Set(
+        publishedFiches
+          .filter((f) => f.categorySlug && includedSlugs.has(f.categorySlug.toLowerCase()))
+          .map((f) => f.category)
+      )
+      if (matchedNames.size > 0) {
+        setSelectedCategories(matchedNames)
+        return
       }
     }
-  }, [searchParams, publishedFiches])
+
+    const matched = publishedFiches.find(
+      (f) => f.category.toLowerCase() === wanted || f.categorySlug?.toLowerCase() === wanted
+    )
+    if (matched) {
+      setSelectedCategories(new Set([matched.category]))
+    }
+  }, [searchParams, publishedFiches, knownCategories])
 
   const allCategories = useMemo(() => {
     return [...new Set(publishedFiches.map((f) => f.category))].sort()

@@ -82,6 +82,7 @@ export function toRoadmap(roadmap: KnowledgeRoadmap): Roadmap {
 export function toCategory(category: KnowledgeCategory): AtelierCategory {
   return {
     id: category.id,
+    parentId: category.parentId ?? null,
     slug: category.slug,
     isRoot: !category.parentId,
     name: category.name,

@@ -88,6 +88,7 @@ export type KnowledgeRoadmap = {
   publishedAt?: string | null
   updatedAt?: string | null
   // --- detail uniquement
+  exercise?: ExerciseDefinition | null
   steps?: KnowledgeRoadmapStep[] | null
   rejectionReason?: string | null
   submittedAt?: string | null
@@ -162,6 +163,24 @@ export type KnowledgeSheetRequest = {
   sections?: { label?: string; title: string; paragraphs: string[] }[]
   /** Obligatoire pour publier. */
   exercise?: ExerciseInput
+}
+
+export type KnowledgeRoadmapStepInput = {
+  title: string
+  description?: string
+  sheetIds: string[]
+}
+
+/** Corps de creation / modification d'une roadmap (espace artiste). */
+export type KnowledgeRoadmapRequest = {
+  title: string
+  summary?: string
+  audience?: string
+  durationLabel?: string
+  level: KnowledgeLevel
+  categoryId?: string
+  exercise?: ExerciseInput
+  steps: KnowledgeRoadmapStepInput[]
 }
 
 export interface OnlineReference {
